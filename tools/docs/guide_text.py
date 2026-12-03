@@ -369,7 +369,7 @@ Facts reach GovOS in four ways, and each one is labelled:
 - **Machine-read:** GovOS's reader visits the commission's website, finds the right documents and pulls
   out dates, the pattern, the syllabus, admit-card and result notices. Each fact keeps the words it was
   read from. Nothing is published unless it passes the checks. This is TGPSC.
-- **Live feeds:** the server re-reads SSC's notice board, UPSC's "What's New" page and YouTube channel
+- **Live feeds:** the server re-reads SSC's notice board, UPSC's active examination pages and YouTube channel
   feeds every few hours, and checks the library's links twice a day.
 - **A verifier's approved change:** the owner can add a resource or revise a syllabus topic from the Trust
   Panel, always citing the notice. Such changes stay marked "verification pending".""",

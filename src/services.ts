@@ -2988,15 +2988,17 @@ export const resourceLiveService = {
     return null;
   },
 
-  /** UPSC's What's New list, mapped to the same shape as SSC's board; items are dated by first sighting. */
+  /** UPSC's live board (each active examination's page), mapped to the same shape as SSC's board; an item
+   *  carries UPSC's own upload date, or the day GovOS first saw it where UPSC printed none. */
   async upscNotices(scope: 'cse' | 'all' = 'cse', limit: number = 8): Promise<SscNoticeFeed | null> {
     try {
       const res = await fetch(`/api/resources/live/upsc-notices?scope=${scope}&limit=${limit}`);
       if (!res.ok) return null;
       const data = await res.json();
       return {
-        items: (data.items || []).map((i: { id: string; headline: string; firstSeen: string; url: string; kind: string }) => ({
-          id: i.id, headline: i.headline, createdAt: i.firstSeen, isCgl: false,
+        items: (data.items || []).map((i: { id: string; headline: string; firstSeen: string; publishedDate?: string | null; url: string; kind: string }) => ({
+          id: i.id, headline: i.headline, createdAt: i.publishedDate || i.firstSeen, isCgl: false,
+          dateIsFirstSeen: !i.publishedDate,
           files: [{ name: i.kind || 'Open', url: i.url, sizeKb: 0 }]
         })),
         total: data.total || 0,
@@ -3004,7 +3006,7 @@ export const resourceLiveService = {
         fetchedAt: data.fetchedAt || null,
         stale: !!data.stale,
         error: data.error || null,
-        source: data.source || 'https://www.upsc.gov.in/whats-new',
+        source: data.source || 'https://www.upsc.gov.in/active-examinations/',
         intervalHours: data.intervalHours || 6
       };
     } catch {

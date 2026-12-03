@@ -19884,7 +19884,7 @@ export const SectionSourcesPanel: React.FC<{ exam: Exam; section: ResourceSectio
   );
 };
 
-/** The authorities' live boards (SSC's notice board, UPSC's What's New): official notices, not study material. */
+/** The authorities' live boards (SSC's notice board, UPSC's examination pages): official notices, not study material. */
 export const OfficialNoticeBoards: React.FC<{ exam: Exam }> = ({ exam }) => {
   const [sscFeed, setSscFeed] = useState<SscNoticeFeed | null>(null);
   const [noticeScope, setNoticeScope] = useState<'cgl' | 'all'>('cgl');
@@ -19912,18 +19912,18 @@ export const OfficialNoticeBoards: React.FC<{ exam: Exam }> = ({ exam }) => {
   if (!isSscExam && !isUpscExam) return null;
   return (
     <>
-      {/* Live: UPSC's What's New, for a UPSC exam. The list carries no dates, so the badge says
-          when GovOS first saw each item rather than pretending to a publication date. */}
+      {/* Live: UPSC's examination pages, for a UPSC exam. Each item carries UPSC's own upload date; one
+          UPSC left undated says when GovOS first saw it rather than pretending to a publication date. */}
       {isUpscExam && upscFeed && (
         <div className="glass-card" style={{ padding: '20px', background: 'linear-gradient(135deg, rgba(99,102,241,0.10) 0%, #ffffff 60%)', border: '1px solid rgba(99,102,241,0.35)' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', marginBottom: '12px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
               <Bell size={18} color="#4f46e5" />
-              <h4 style={{ fontSize: '1.05rem', fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>Latest from UPSC's What's New — Civil Services</h4>
+              <h4 style={{ fontSize: '1.05rem', fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>Latest from UPSC's examination pages — Civil Services</h4>
               <span className="badge badge-verified" style={{ fontSize: '0.62rem' }}>LIVE · OFFICIAL</span>
             </div>
             <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-              Read {formatFetched(upscFeed.fetchedAt)}{upscFeed.stale ? ' · last good copy' : ''} · <a href={upscFeed.source} target="_blank" rel="noreferrer" style={{ color: '#4f46e5' }}>upsc.gov.in/whats-new</a>
+              Read {formatFetched(upscFeed.fetchedAt)}{upscFeed.stale ? ' · last good copy' : ''} · <a href={upscFeed.source} target="_blank" rel="noreferrer" style={{ color: '#4f46e5' }}>upsc.gov.in/active-examinations</a>
             </span>
           </div>
           {upscFeed.error && upscFeed.items.length === 0 && (
@@ -19931,14 +19931,14 @@ export const OfficialNoticeBoards: React.FC<{ exam: Exam }> = ({ exam }) => {
           )}
           {!upscFeed.error && upscFeed.items.length === 0 && (
             <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
-              Nothing about the Civil Services Examination among the {upscFeed.total} latest items on UPSC's What's New page right now. The page is re-read every {upscFeed.intervalHours} h; anything new appears here, dated by when GovOS first saw it.
+              Nothing about the Civil Services Examination among the {upscFeed.total} latest items on UPSC's active examination pages right now. They are re-read every {upscFeed.intervalHours} h; anything new appears here with the date UPSC uploaded it.
             </div>
           )}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
             {upscFeed.items.map(n => (
               <a key={n.id} href={n.files[0]?.url || upscFeed.source} target="_blank" rel="noreferrer" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', padding: '10px 12px', borderRadius: 'var(--radius-sm)', background: 'var(--surface-2)', border: '1px solid var(--border-color)', textDecoration: 'none' }}>
                 <span style={{ fontSize: '0.86rem', color: '#334155' }}>{n.headline}</span>
-                <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>first seen {n.createdAt} <ExternalLink size={11} /></span>
+                <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>{n.dateIsFirstSeen ? 'first seen' : 'uploaded'} {n.createdAt} <ExternalLink size={11} /></span>
               </a>
             ))}
           </div>

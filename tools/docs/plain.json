@@ -141,10 +141,20 @@
    "tech": "('.ac.in', '.edu', '.edu.in', '.res.in', '.org.in'); hosts ending in these classify as TRUSTED_PUBLIC in _classify_trust.",
    "hash": "ce2632835adf"
   },
-  "app.py::UPSC_WHATS_NEW_URL": {
-   "text": "The address of UPSC's 'What's New' page that GovOS reads for new items.",
-   "tech": "'https://www.upsc.gov.in/whats-new'; fetched by _fetch_upsc_whatsnew.",
-   "hash": "ae2fc0f53042"
+  "app.py::UPSC_ACTIVE_EXAMS_URL": {
+   "text": "The address of UPSC's 'Active Examinations' page, where GovOS starts reading UPSC's live board.",
+   "tech": "UPSC_ROOT + '/active-examinations/'. Replaced the old What's New page, which went when upsc.gov.in was rebuilt on 19 Nov 2026; also the `source` of the upsc-notices route and the syllabus watch.",
+   "hash": "c9b29219922f"
+  },
+  "app.py::UPSC_MAX_EXAM_PAGES": {
+   "text": "The most examination pages GovOS reads from UPSC's site on one refresh: 15.",
+   "tech": "Caps the per-exam loop in _fetch_upsc_notices so one refresh never walks an unbounded list.",
+   "hash": "65a710a746a5"
+  },
+  "app.py::UPSC_ROOT": {
+   "text": "The address of UPSC's website, which every UPSC page GovOS reads is built from.",
+   "tech": "'https://www.upsc.gov.in'; prefixes the exam-page links found on the Active Examinations page.",
+   "hash": "a1eb95629dee"
   },
   "app.py::_OutboundBudget": {
    "text": "A rationing counter for outgoing link checks: it holds a number of 'tokens' that refill steadily each minute, and each check spends one.",
@@ -202,9 +212,9 @@
    "hash": "264a30eb398d"
   },
   "app.py::_background_refresh_loop": {
-   "text": "The background routine that runs every hour once the server is up: it re-checks links that are due (up to 80 at a time), refreshes SSC's notices, UPSC's What's New and the YouTube uploads. Each step runs on its own, so one failure does not skip the others.",
-   "tech": "Sleeps 20 s, then loops forever: steps link health (_recheck_links(_health_due()[:80])), _ssc_notices_cached(in_request=False), _upsc_whatsnew_cached(in_request=False), _background_channel_refresh, each in its own try/except with a log line; sleeps 3600 s. Feeds only re-fetch when past their own interval.",
-   "hash": "0b48bdfcafd8"
+   "text": "The background routine that runs every hour once the server is up: it re-checks links that are due (up to 80 at a time), refreshes SSC's notices, UPSC's examination pages and the YouTube uploads. Each step runs on its own, so one failure does not skip the others.",
+   "tech": "Sleeps 20 s, then loops forever: steps link health (_recheck_links(_health_due()[:80])), _ssc_notices_cached(in_request=False), _upsc_notices_cached(in_request=False), _background_channel_refresh, each in its own try/except with a log line; sleeps 3600 s. Feeds only re-fetch when past their own interval.",
+   "hash": "10e7ffdf32a3"
   },
   "app.py::_bind_host": {
    "text": "Decides which network address the server listens on. By default only this computer can reach it; a deployment that must be reachable from other machines has to set GOVOS_HOST deliberately.",
@@ -356,10 +366,10 @@
    "tech": "GET SSC_NOTICE_API with page=1, limit=40, createdAt DESC, attachments, English and the required attributes list (timeout 25 s). Raises ValueError if data['data'] is not a list. Returns [{id, headline (whitespace-collapsed), createdAt (yyyy-mm-dd), files:[{name, url: SSC_ATTACHMENT_BASE+path, sizeKb}], isCgl ('combined graduate level' or 'cgl' in headline)}].",
    "hash": "cdfd0053fcd7"
   },
-  "app.py::_fetch_upsc_whatsnew": {
-   "text": "Reads UPSC's 'What's New' page and lists its items, newest first. The page shows no dates, so GovOS records the day it first saw each item and keeps that date across refreshes. Items about the Civil Services exam are flagged. A page without the usual list counts as a failure, not as 'nothing new'.",
-   "tech": "_fetch_upsc_whatsnew(previous): GET UPSC_WHATS_NEW_URL (25 s); raises ValueError if 'class=\"views-row' is absent. Splits on views-row blocks (4000 chars each), takes the first href, strips tags and unescapes, absolutises the URL against www.upsc.gov.in and encodes spaces. id = sha1(url)[:16]; headline (300), kind/examName split on the first ':', isCse by /civil services/i, firstSeen carried from previous by id else today.",
-   "hash": "d0a4868ec0eb"
+  "app.py::_fetch_upsc_notices": {
+   "text": "Builds UPSC's live board from its website: the Active Examinations list, then each examination's own page. Each item is one examination's documents of one kind on one day, dated by UPSC itself (a day's many question papers become one item linked to the exam's page). Items about the Civil Services exam are flagged. If the list or every exam page comes back without its usual content, the read counts as failed, not as 'nothing new'.",
+   "tech": "_fetch_upsc_notices(previous): exams = _upsc_active_exams(GET UPSC_ACTIVE_EXAMS_URL), ValueError if none; reads up to UPSC_MAX_EXAM_PAGES pages with _upsc_exam_documents (a page that raises is skipped), ValueError if no page had documents. Groups by (page, type, date); url = the single document, else the exam page; headline 'Type: Exam' + ' (N documents)'. Item {id (sha1 of page|type|date|url)[:16], headline, kind, examName, examPage, url, documents, publishedDate (ISO or None), isCse (/civil services/i on the exam name), firstSeen (carried from previous by id, else today)}; sorted newest first by publishedDate or firstSeen.",
+   "hash": "94523180cfae"
   },
   "app.py::_finding_row_to_dict": {
    "text": "Turns one stored research result from the database into the format the Trust Panel shows, including what the server itself checked about the source.",
@@ -522,19 +532,34 @@
    "hash": "bd2d7937072a"
   },
   "app.py::_syllabus_watch_items": {
-   "text": "Finds notices on an exam's official board that could change its syllabus and are newer than the date the syllabus was last verified. It works for SSC exams (using SSC's own notice dates) and UPSC exams (using the date GovOS first saw each item, since UPSC prints none); other exams have no board wired yet.",
-   "tech": "_syllabus_watch_items(exam_id, since): exam_id starting 'exam-ssc' -> cached SSC items with isCgl, createdAt > since and SYLLABUS_CHANGE_WORDS match; 'exam-upsc' -> UPSC items with isCse, firstSeen > since and a match, reshaped into SSC-shaped {id, headline, createdAt: firstSeen, files:[{name, url, sizeKb:0}], isCgl:false} plus a note. Returns {items, fetchedAt, stale, error, source[, note]} or None. Note the SSC branch filters on isCgl for every SSC exam.",
-   "hash": "afecdc24373a"
+   "text": "Finds notices on an exam's official board that could change its syllabus and are newer than the date the syllabus was last verified. It works for SSC exams and UPSC exams, both by the authority's own date (for a UPSC item UPSC left undated, the day GovOS first saw it); other exams have no board wired yet.",
+   "tech": "_syllabus_watch_items(exam_id, since): exam_id starting 'exam-ssc' -> cached SSC items with isCgl, createdAt > since and SYLLABUS_CHANGE_WORDS match; 'exam-upsc' -> UPSC items with isCse, (publishedDate or firstSeen) > since and a match, reshaped into SSC-shaped {id, headline, createdAt, files:[{name, url, sizeKb:0}], isCgl:false} plus a note. Returns {items, fetchedAt, stale, error, source[, note]} or None. Note the SSC branch filters on isCgl for every SSC exam.",
+   "hash": "afe43c9fb4f0"
   },
   "app.py::_to_iso": {
    "text": "Turns a day, month and year into a standard date (like 2026-02-27), treating two-digit years as 2000s; returns nothing for an impossible date.",
    "tech": "_to_iso(day, mon, year): adds 2000 when year < 100; returns datetime(year, mon, day).date().isoformat() or None on ValueError.",
    "hash": "ee54efd82c4e"
   },
-  "app.py::_upsc_whatsnew_cached": {
-   "text": "Reads UPSC's What's New list through the shared feed cache.",
-   "tech": "_feed_cached('upsc-whatsnew', _fetch_upsc_whatsnew, force, in_request).",
-   "hash": "c86038aa0cd8"
+  "app.py::_upsc_active_exams": {
+   "text": "Reads the list of examinations on UPSC's Active Examinations page: each one's name and the address of its own page.",
+   "tech": "_upsc_active_exams(page): every <a href=\"/active-examinations/<slug>/\">, named from its aria-label \"View details for …\" (else the link text, unescaped); de-duplicated by URL in page order; returns [(name, absolute URL)].",
+   "hash": "c7b94f3b2270"
+  },
+  "app.py::_upsc_exam_documents": {
+   "text": "Reads every document an examination page lists (its type, title, address and the date UPSC uploaded it). On UPSC's rebuilt site the table only shows a 'View' button, so the addresses come from the data the page carries with it. The site's logo and the Hindi copy of a notification are left out.",
+   "tech": "_upsc_exam_documents(page): unescapes \\\" and \\/ , then takes each {…} object with a \"url\":\"https://www.upsc.gov.in/uploads/…\" and reads id, type, title, url, uploadDate|dateOfUpload. Skips objects with no type (images), ids ending '-hin', repeated URLs. Dates 'dd/mm/yyyy' and 'd Mon yyyy' become ISO; anything else ''. Returns [{type, title, url (spaces as %20), date}].",
+   "hash": "f38838e9a966"
+  },
+  "app.py::_upsc_get": {
+   "text": "Fetches one page of UPSC's website as text.",
+   "tech": "_upsc_get(url): urllib GET with _LIVE_UA and Accept text/html, 25 s timeout, reads at most 4 MB, decodes UTF-8 ignoring errors.",
+   "hash": "108049c7875a"
+  },
+  "app.py::_upsc_notices_cached": {
+   "text": "Reads UPSC's live board through the shared feed cache.",
+   "tech": "_feed_cached('upsc-notices', _fetch_upsc_notices, force, in_request).",
+   "hash": "c0c3e4c9d9df"
   },
   "app.py::_upsert_profile": {
    "text": "Saves only the profile details a request actually contains. Earlier versions filled every missing detail with an SSC default, which erased the candidate's choices; this one leaves absent details untouched and translates an old exam code to the current one.",
@@ -653,8 +678,8 @@
   },
   "app.py::live_resources_status": {
    "text": "Reports when SSC's and UPSC's notice feeds were last fetched, when links were last checked, how many links are on the check list and how many have not been checked yet.",
-   "tech": "GET /api/resources/live/status: reads the 'ssc-notices' and 'upsc-whatsnew' cache rows and resource_link_health. Returns {sscFetchedAt, upscFetchedAt, healthLastRun (max checked_at), healthTracked, healthPending, feedIntervalHours, healthIntervalHours}.",
-   "hash": "730fbe152c40"
+   "tech": "GET /api/resources/live/status: reads the 'ssc-notices' and 'upsc-notices' cache rows and resource_link_health. Returns {sscFetchedAt, upscFetchedAt, healthLastRun (max checked_at), healthTracked, healthPending, feedIntervalHours, healthIntervalHours}.",
+   "hash": "0189669bfbe9"
   },
   "app.py::live_ssc_notices": {
    "text": "Returns the latest notices from SSC's notice board, by default only those about the CGL exam, with when they were fetched and whether the copy is out of date or the last refresh failed.",
@@ -662,9 +687,9 @@
    "hash": "1d5189c601a9"
   },
   "app.py::live_upsc_notices": {
-   "text": "Returns the latest items from UPSC's What's New page, by default only those about the Civil Services exam. Because UPSC's page shows no dates, it notes that each item is dated by when GovOS first saw it.",
-   "tech": "GET /api/resources/live/upsc-notices?scope=cse|all&limit=(1-40, default 8)&refresh=1. Uses _upsc_whatsnew_cached; scope 'cse' keeps isCse items. Returns {items, total, scope, fetchedAt, stale, error, source: UPSC_WHATS_NEW_URL, intervalHours, note}.",
-   "hash": "4cddcf5a84e9"
+   "text": "Returns the latest items from UPSC's examination pages, by default only those about the Civil Services exam, each with the date UPSC uploaded it.",
+   "tech": "GET /api/resources/live/upsc-notices?scope=cse|all&limit=(1-40, default 8)&refresh=1. Uses _upsc_notices_cached; scope 'cse' keeps isCse items. Returns {items, total, scope, fetchedAt, stale, error, source: UPSC_ACTIVE_EXAMS_URL, intervalHours, note}.",
+   "hash": "087d83905080"
   },
   "app.py::llm_health_removed": {
    "text": "An old address for checking a local AI model, which GovOS no longer has. It now answers 'removed' and points to the Claude health check instead.",
@@ -1323,13 +1348,18 @@
   },
   "src/data.ts::UPSC_CSE_EXAM": {
    "text": "GovOS's full record of the UPSC Civil Services Examination 2026, written from UPSC's own notice, press notes, calendar and cut-off sheets. It holds 23 services, 14 dates (one replaced by a later extension), eligibility highlights, official links, the exam pattern and three stages, a very detailed official syllabus tree plus 18 study topics, 140 official question papers (2025 and 2026, all scans whose questions cannot be read), an admit-card event, two Prelims result declarations, two corrigenda, cut-offs for 2021-2025 (without 2024), 32 resources, eight FAQs, the application guide and three roadmaps.",
-   "tech": "`Exam` id 'exam-upsc-cse-2026' (lines 4516-17624). Fields: overview, `vacanciesTotal` '1,016 (revised ...)', `syllabusSourceNote`, `posts` (23 via `upscGroupA`/`upscGroupB`), `dates` (14, 1 SUPERSEDED: the 24 Feb close), `globalRuleGroup`, `eligibilityHighlights` (4), `officialLinks` (6), `patternTree`, `stages` (3), `syllabusTree` (~7,500 lines, nodes with `upscSyllabusSource`), `officialPapers` (140: 100 for cycle 2026, 40 for 2025, contentsStatus NOT_EXTRACTED), `admitCardEvents` (1), `resultDeclarations` (2), `syllabus` (18), `practiceQuestions` ([]), `corrigendums` (2), `cutoffsHistory` (24 rows), `resources` (32), `faqs` (8), `applicationGuide`, `roadmapTracks` (3), `admitCardDetails`. Second entry of `ALL_EXAMS`.",
-   "hash": "84f2161fcfa2"
+   "tech": "`Exam` id 'exam-upsc-cse-2026'. Fields: overview, `vacanciesTotal` '1,016 (revised ...)', `syllabusSourceNote`, `posts` (23 via `upscGroupA`/`upscGroupB`), `dates` (14, 1 SUPERSEDED: the 24 Feb close), `globalRuleGroup`, `eligibilityHighlights` (4), `officialLinks` (6), `patternTree`, `stages` (3), `syllabusTree` (~7,500 lines, nodes with `upscSyllabusSource`), `officialPapers` (140: 100 for cycle 2026, 40 for 2025, contentsStatus NOT_EXTRACTED), `admitCardEvents` (1), `resultDeclarations` (2), `syllabus` (18), `practiceQuestions` ([]), `corrigendums` (2), `cutoffsHistory` (24 rows), `resources` (32), `faqs` (8), `applicationGuide`, `roadmapTracks` (3), `admitCardDetails`. Second entry of `ALL_EXAMS`.",
+   "hash": "6c03d49350d1"
   },
   "src/data.ts::UPSC_CSE_PAGE_URL": {
-   "text": "The web address of UPSC's own examination page for Civil Services (Preliminary) 2026, which carries the extended last date.",
-   "tech": "Module-private string, the officialUrl of `upscProvenanceLastDate`.",
-   "hash": "03190aaea988"
+   "text": "The web address of UPSC's own table of notified examinations (Archived Examination Notifications), which prints the extended CSE 2026 last date. UPSC's old examination page for the exam, where GovOS first read it, went when the site was rebuilt.",
+   "tech": "Module-private 'https://www.upsc.gov.in/exam-notification/archives/', the officialUrl of `upscProvenanceLastDate` and the `pdfUrl` of corrigendum corr-upsc-02.",
+   "hash": "6cbe40a22028"
+  },
+  "src/data.ts::UPSC_LINK_CHECK": {
+   "text": "The day GovOS re-pointed and re-checked every UPSC link after upsc.gov.in was rebuilt: 3 December 2026.",
+   "tech": "Module-private '2026-12-03'; the `linkVerifiedDate` of the UPSC library's cards and the `verifiedDate` of the provenances re-read from the rebuilt site (`upscProvenanceLastDate`, the two Prelims result declarations).",
+   "hash": "d7fc718ad5c4"
   },
   "src/data.ts::UPSC_NOTICE_TITLE": {
    "text": "The full official name of UPSC's Examination Notice No. 05/2026-CSE (dated 4 February 2026, revised 6 February 2026).",
@@ -1338,8 +1368,8 @@
   },
   "src/data.ts::UPSC_NOTICE_URL": {
    "text": "The web address of UPSC's Civil Services 2026 examination notice PDF (the revised version) on upsc.gov.in.",
-   "tech": "Module-private string (Notif-CSP-2026-Engl-060226Rev.pdf), the officialUrl of `upscNotice` and the simulator's `sourceDocumentUrl`.",
-   "hash": "e83006486c76"
+   "tech": "Module-private string (/uploads/2026/05/Civil-Services-Preliminary-Examination-2026-Notice-E.pdf: the rebuilt site's name for the byte-identical Notif-CSP-2026-Engl-060226Rev.pdf), the officialUrl of `upscNotice` and the simulator's `sourceDocumentUrl`.",
+   "hash": "d82fa204061d"
   },
   "src/data.ts::UPSC_OFFICIAL_QUESTIONS": {
    "text": "The eight essay topics UPSC printed in the 2026 Mains Essay paper: four in Section A and four in Section B, 125 marks each, with candidates writing one from each section. There is no answer key, because essays are marked by examiners, so GovOS does not score them.",
@@ -2963,33 +2993,33 @@
   },
   "src/data.ts::upscCutoff2021": {
    "text": "Source record for UPSC's 2021 cut-off sheet (published 30 May 2022). There is no 2024 sheet because it was not on UPSC's cut-off page.",
-   "tech": "`upscCutoff(2021, CutOff-CSE-21-engl-300522.pdf, '2022-05-30', ...)`.",
-   "hash": "3930821cb05e"
+   "tech": "`upscCutoff(2021, …/uploads/2026/07/civil-services-examination-2021-1.pdf, '2022-05-30', ...)` — the rebuilt site's file for CutOff-CSE-21-engl-300522.pdf, filed under 'Civil Services Examination, 2021'.",
+   "hash": "c8fef42e956d"
   },
   "src/data.ts::upscCutoff2022": {
    "text": "Source record for UPSC's 2022 cut-off sheet (published 23 May 2023).",
-   "tech": "`upscCutoff(2022, CutOff-CSE-22-Engl-230523.pdf, '2023-05-23', ...)`.",
-   "hash": "4a06b437a4a4"
+   "tech": "`upscCutoff(2022, …/civil-services-examination-2022-1.pdf, '2023-05-23', ...)` — formerly CutOff-CSE-22-Engl-230523.pdf.",
+   "hash": "83c511e62646"
   },
   "src/data.ts::upscCutoff2023": {
    "text": "Source record for UPSC's 2023 cut-off sheet (published 18 April 2024).",
-   "tech": "`upscCutoff(2023, CutOff-CSE-23-engl-180424.pdf, '2024-04-18', ...)`.",
-   "hash": "adadf0ed013b"
+   "tech": "`upscCutoff(2023, …/civil-services-examination-2023-1.pdf, '2024-04-18', ...)` — formerly CutOff-CSE-23-engl-180424.pdf.",
+   "hash": "db757fd79f08"
   },
   "src/data.ts::upscCutoff2025": {
    "text": "Source record for UPSC's 2025 cut-off sheet (published 9 March 2026), quoting Prelims, Mains and Final marks by category; Prelims is based on GS Paper-I only.",
-   "tech": "`upscCutoff(2025, CSE_2025_Cut-OffMks_Eng_09032026.pdf, '2026-03-09', ...)`.",
-   "hash": "cd1107ebd312"
+   "tech": "`upscCutoff(2025, …/uploads/2026/07/civil-services-examination-2025-1.pdf, '2026-03-09', ...)` — formerly CSE_2025_Cut-OffMks_Eng_09032026.pdf.",
+   "hash": "7e0dfb407de9"
   },
   "src/data.ts::upscDocument": {
    "text": "Builds a source record for a UPSC document other than the notice, such as a press note, the exam calendar or a cut-off sheet, with its title, link, date and quoted words.",
    "tech": "`(id, documentTitle, officialUrl, publishedDate, excerptText, clauseNumber='Whole document') => DataProvenance`, pageNumber 1, verifiedDate `UPSC_CHECK`, FACT / OFFICIALLY_VERIFIED. Used by the press-note provenances and `upscCutoff`.",
-   "hash": "4f7ecebb0eb6"
+   "hash": "2b26f4470a7a"
   },
   "src/data.ts::upscEssayProvenance": {
    "text": "Builds the source record for one page of UPSC's 2026 Mains Essay paper PDF. It is marked 'under verification' because the text was read by machine (OCR) and still needs a person to check it against the page.",
-   "tech": "`(page) => DataProvenance` id `prov-upsc-essay-p<page>`, URL QP-CSM-26-010926-ESSAY.pdf, published 2026-09-01, verified 2026-09-15, FACT / UNDER_VERIFICATION, excerpt of the paper's instruction line. Used by `UPSC_OFFICIAL_QUESTIONS`.",
-   "hash": "410d580c23b0"
+   "tech": "`(page) => DataProvenance` id `prov-upsc-essay-p<page>`, URL QP-CSM-26-010926-ESSAY-1.pdf on the rebuilt site, published 2026-09-01, verified 2026-09-15, FACT / UNDER_VERIFICATION, excerpt of the paper's instruction line. Used by `UPSC_OFFICIAL_QUESTIONS`.",
+   "hash": "b1f80ee10930"
   },
   "src/data.ts::upscGroupA": {
    "text": "A shortcut for writing one Group A UPSC service (such as the IAS) in the record: entry pay level 10, pay Rs 56,100-1,77,500, age 21-32, and physical standards where they apply.",
@@ -3029,17 +3059,17 @@
   "src/data.ts::upscProvenanceCalendar2027": {
    "text": "Source record from UPSC's 2027 exam calendar giving next year's dates: notification 13 January, last date 2 February, Prelims 23 May and Mains from 20 August 2027.",
    "tech": "`upscDocument('prov-upsc-cal-2027', ..., '2026-05-20', ...)`; backs the tentative next-cycle dates.",
-   "hash": "df8ee11ddec1"
+   "hash": "ebb7c57c6f48"
   },
   "src/data.ts::upscProvenanceCentres": {
    "text": "Source record for exam centres: 83 Prelims and 27 Mains centres, which the Commission may change at its discretion.",
    "tech": "`upscNotice('prov-upsc-centres', 'Section: Centres of Examination', 9, ...)`.",
-   "hash": "219705f9a5f3"
+   "hash": "be9359a6812d"
   },
   "src/data.ts::upscProvenanceEAdmit": {
-   "text": "Source record from UPSC's 15 May 2026 press note that e-Admit Cards for the 24 May Prelims were uploaded and no paper admit card would be issued.",
-   "tech": "`upscDocument('prov-upsc-eadmit', ..., '2026-05-15', ...)`.",
-   "hash": "ade6ffaeea72"
+   "text": "Source record from UPSC's 15 May 2026 press note that e-Admit Cards for the 24 May Prelims were uploaded and no paper admit card would be issued. UPSC's rebuilt site no longer lists the note and no copy exists, so it has no link and is not shown as verified.",
+   "tech": "`upscDocument('prov-upsc-eadmit', …, '', '2026-05-15', ...)`: empty officialUrl, so the Evidence panel reads 'Source incomplete'.",
+   "hash": "290f199ffb2a"
   },
   "src/data.ts::upscProvenanceEligibility": {
    "text": "Source record for the age rule: 21 to 32 years on 1 August 2026, meaning born between 2 August 1994 and 1 August 2005.",
@@ -3052,24 +3082,24 @@
    "hash": "c226d85a732d"
   },
   "src/data.ts::upscProvenanceLastDate": {
-   "text": "Source record for the real application deadline: UPSC's examination page shows 27 February 2026, 6 pm, three days later than the date printed in the notice. Because the page is newer, it outranks the notice on this point.",
-   "tech": "`DataProvenance` 'prov-upsc-lastdate' citing `UPSC_CSE_PAGE_URL`'s details table, verified 2026-09-15, FACT / OFFICIALLY_VERIFIED; cites the operative 27 Feb close while the notice's 24 Feb date is kept as SUPERSEDED.",
-   "hash": "56c5205aed28"
+   "text": "Source record for the real application deadline: 27 February 2026, 6 pm, three days later than the date printed in the notice. GovOS first read it on UPSC's examination page; since UPSC's site was rebuilt it cites the Commission's Archived Examination Notifications table, which prints the same date. Because it is the later statement, it outranks the notice on this point.",
+   "tech": "`DataProvenance` 'prov-upsc-lastdate' citing `UPSC_CSE_PAGE_URL`'s row for CS(P) 2026, verified `UPSC_LINK_CHECK`, FACT / OFFICIALLY_VERIFIED; cites the operative 27 Feb close while the notice's 24 Feb date is kept as SUPERSEDED.",
+   "hash": "3869fdc41408"
   },
   "src/data.ts::upscProvenanceMains": {
    "text": "Source record from UPSC's 19 August 2026 press note: Mains on 21-23 and 29-30 August 2026, with the question-paper representation portal open 31 August to 4 September.",
    "tech": "`upscDocument('prov-upsc-mains', ..., '2026-08-19', ...)`.",
-   "hash": "395280f5c8c1"
+   "hash": "1ec13e029f4c"
   },
   "src/data.ts::upscProvenancePrelimsResult": {
-   "text": "Source record from UPSC's 18 June 2026 press note on the Prelims result: 13,343 candidates shortlisted for Mains against 1,016 vacancies, and a 19-28 June window to submit details.",
-   "tech": "`upscDocument('prov-upsc-prelims-result', ..., WR-NameList PDF, '2026-06-18', ...)`.",
-   "hash": "8b25035ad042"
+   "text": "Source record from UPSC's 18 June 2026 press note on the Prelims result: 13,343 candidates shortlisted for Mains against 1,016 vacancies, and a 19-28 June window to submit details. UPSC's rebuilt site no longer lists it, so it links to the Internet Archive's copy of UPSC's file and says so.",
+   "tech": "`upscDocument('prov-upsc-prelims-result', ..., web.archive.org/web/20261001115554/…/WR-NameList-CSP-2026-Engl-18062026.pdf, '2026-06-18', ...)`.",
+   "hash": "2c05d48a5733"
   },
   "src/data.ts::upscProvenanceQP2026": {
    "text": "Source record from the 2026 Prelims question booklets' back covers: GS Paper-I has 100 questions, Paper-II (CSAT) 80, each two hours and 200 marks, with one-third of a question's marks taken off for a wrong answer.",
    "tech": "`upscDocument('prov-upsc-qp-2026', ..., '2026-05-25', ..., 'Back-cover instructions of each booklet')`.",
-   "hash": "17f19b66c3a1"
+   "hash": "a2a1954d4e26"
   },
   "src/data.ts::upscProvenanceScheme": {
    "text": "Source record for the exam's scheme: two 200-mark Prelims papers, a 1,750-mark written Mains, a 275-mark interview and 2,025 marks in total.",
@@ -3089,12 +3119,12 @@
   "src/data.ts::upscSyllabusSource": {
    "text": "The shared source details used by every item in UPSC's official syllabus tree: the 2026 notice PDF, read by GovOS's exam builder on 22 September 2026 with the hierarchy as UPSC printed it.",
    "tech": "`Omit<DataProvenance, 'id'|'clauseNumber'|'excerptText'>` with the notice title/URL, pageNumber 1, empty publishedDate, verifiedDate '2026-09-22', FACT / OFFICIALLY_VERIFIED; spread into the provenance of each `UPSC_CSE_EXAM.syllabusTree` node (about 1,000 uses).",
-   "hash": "5709d5838ae9"
+   "hash": "f96f91ae3d0d"
   },
   "src/data.ts::upscWeightageProvenance": {
    "text": "The source note for UPSC topic weightage. UPSC publishes none, so these shares are GovOS's own count from the official 2021-2026 Prelims papers, meant only as rough guidance.",
-   "tech": "`DataProvenance` 'prov-upsc-weightage' citing UPSC's previous-question-papers page, INTERPRETATION / UNDER_VERIFICATION; attached to the UPSC syllabus topics' weightage.",
-   "hash": "0b9fb37d35d4"
+   "tech": "`DataProvenance` 'prov-upsc-weightage' citing UPSC's question-papers page (/exam-documents/question-papers/), INTERPRETATION / UNDER_VERIFICATION; attached to the UPSC syllabus topics' weightage.",
+   "hash": "bf7075c53d99"
   },
   "src/main.tsx::App": {
    "text": "The whole GovOS app in one place: it decides which screen is showing (home, an exam's page, compare, timeline, Ask AI, Trust Panel and so on), remembers which exam the candidate is working on, and holds the pop-up windows that every screen shares (evidence, report-an-error, notifications, notification settings, the resource reader). Every 'go to' button in the app ends up here. It also loads the candidate's tracked exams, alert settings and alerts when the app opens, rebuilds the alerts once the server's exams arrive, and keeps the exam's syllabus up to date with any changes a verifier has approved.",
@@ -4243,8 +4273,8 @@
   },
   "src/services.ts::resourceLiveService": {
    "text": "The browser's link to the parts of the Resource Library that refresh on the server: link health checks, SSC's and UPSC's live notice boards, the latest videos from YouTube channels, and resources a verifier has added. Every call fails quietly, so the library falls back to its built-in list when the server is down.",
-   "tech": "Object: `healthSync(urls)` (POST /api/resources/health/sync), `recheck(urls)` (POST .../health/recheck, results[]), `sscNotices(scope='cgl', limit=8)`, `upscNotices(scope='cse', limit=8)` (maps UPSC What's New items into the `SscNoticeFeed` shape with `createdAt = firstSeen`), `channelUploads(ids)`, `additions(examId?)` (per-exam via `additionReads`, all exams when omitted), `addResource(payload)` (POST, clears cache), `retireResource(id)` (admin, clears cache) and `status()`. Errors return null, [] or {}.",
-   "hash": "90dc0b599311"
+   "tech": "Object: `healthSync(urls)` (POST /api/resources/health/sync), `recheck(urls)` (POST .../health/recheck, results[]), `sscNotices(scope='cgl', limit=8)`, `upscNotices(scope='cse', limit=8)` (maps UPSC's examination-page items into the `SscNoticeFeed` shape with `createdAt = publishedDate || firstSeen`), `channelUploads(ids)`, `additions(examId?)` (per-exam via `additionReads`, all exams when omitted), `addResource(payload)` (POST, clears cache), `retireResource(id)` (admin, clears cache) and `status()`. Errors return null, [] or {}.",
+   "hash": "46487367aed1"
   },
   "src/services.ts::resourceLiveService.addResource": {
    "text": "For verifiers: adds a new resource link to one exam's library, and refreshes the shared list so it shows straight away.",
@@ -4279,7 +4309,7 @@
   "src/services.ts::resourceLiveService.sscNotices": {
    "text": "Fetches the latest notices from SSC's own notice board (just the CGL ones, or all), as cached by the GovOS server.",
    "tech": "GETs /api/resources/live/ssc-notices?scope=<cgl|all>&limit=<n> (defaults 'cgl', 8) and returns the SscNoticeFeed JSON; null on a non-OK reply or network error.",
-   "hash": "9d7718f08654"
+   "hash": "f64832be8dce"
   },
   "src/services.ts::resourceLiveService.status": {
    "text": "Asks the server how fresh its live resource feeds and link checks are.",
@@ -4287,9 +4317,9 @@
    "hash": "33a8e010d430"
   },
   "src/services.ts::resourceLiveService.upscNotices": {
-   "text": "Fetches the latest items from UPSC's What's New page and reshapes them like SSC's notices. UPSC prints no dates there, so each item is dated by when GovOS first saw it.",
-   "tech": "GETs /api/resources/live/upsc-notices?scope=<cse|all>&limit=<n> (defaults 'cse', 8) and maps items to SscNoticeFeed shape: createdAt = firstSeen, isCgl false, one file {name: kind || 'Open', url, sizeKb: 0}; total, fetchedAt, stale, error, source (default https://www.upsc.gov.in/whats-new), intervalHours (default 6); scope is always set to 'all'. Returns null on a non-OK reply or network error.",
-   "hash": "276ef0d443ad"
+   "text": "Fetches the latest items from UPSC's examination pages and reshapes them like SSC's notices, each dated by UPSC's own upload date (or, where UPSC printed none, by when GovOS first saw it).",
+   "tech": "GETs /api/resources/live/upsc-notices?scope=<cse|all>&limit=<n> (defaults 'cse', 8) and maps items to SscNoticeFeed shape: createdAt = publishedDate || firstSeen, dateIsFirstSeen when there is no publishedDate, isCgl false, one file {name: kind || 'Open', url, sizeKb: 0}; total, fetchedAt, stale, error, source (default https://www.upsc.gov.in/active-examinations/), intervalHours (default 6); scope is always set to 'all'. Returns null on a non-OK reply or network error.",
+   "hash": "ab6c1a5f2640"
   },
   "src/services.ts::runtimeRegistryExams": {
    "text": "The list of extra exams GovOS has built automatically and fetched from the server, kept in memory for this page.",
@@ -4947,9 +4977,9 @@
    "hash": "a1b2fdc9830f"
   },
   "src/types.ts::SscNotice": {
-   "text": "One entry from SSC's own notice board: its headline, date, attached files, and whether it is about the CGL exam.",
-   "tech": "Interface {id, headline, createdAt (YYYY-MM-DD), files: SscNoticeFile[], isCgl}. Read by app.py from SSC's public notice-board API; also used for UPSC What's New items in SyllabusWatch.",
-   "hash": "17c2ae932311"
+   "text": "One entry from an authority's live board (SSC's notice board, or UPSC's examination pages in the same shape): its headline, date, attached files, whether it is about the CGL exam, and whether the date is only when GovOS first saw it.",
+   "tech": "Interface {id, headline, createdAt (YYYY-MM-DD), files: SscNoticeFile[], isCgl, dateIsFirstSeen?}. Read by app.py from SSC's public notice-board API; also used for UPSC's items in OfficialNoticeBoards and SyllabusWatch.",
+   "hash": "bc021a7620ed"
   },
   "src/types.ts::SscNoticeFeed": {
    "text": "The latest SSC notice-board entries as served by GovOS's server: the items, total, whether it shows CGL only or all, when it was fetched, whether the copy is out of date, any error, the source and the refresh interval.",
@@ -5712,9 +5742,9 @@
    "hash": "7ef5f3283656"
   },
   "src/ui.tsx::OfficialNoticeBoards": {
-   "text": "Shows the authority's live notice boards inside the exam page: SSC's own notice board for SSC exams (with a switch between CGL-only and all SSC notices) and UPSC's 'What's New' page for UPSC exams. Each says when it was last read, flags an old copy or a failed read, and opens every notice on the authority's own site. Since UPSC's page prints no dates, items are dated by when GovOS first saw them.",
-   "tech": "isSscExam / isUpscExam are substring checks on exam.id ('ssc' / 'upsc'); returns null for any other exam. Fetches resourceLiveService.upscNotices('cse', 8) and resourceLiveService.sscNotices(noticeScope, 8) (scope 'cgl' | 'all') in cancellable effects keyed on exam.id and scope. Renders headline, createdAt / 'first seen', file links with sizeKb, fetchedAt via formatFetched, stale and error states, and intervalHours.",
-   "hash": "5d2cd761a7ac"
+   "text": "Shows the authority's live notice boards inside the exam page: SSC's own notice board for SSC exams (with a switch between CGL-only and all SSC notices) and UPSC's examination pages for UPSC exams. Each says when it was last read, flags an old copy or a failed read, and opens every notice on the authority's own site. UPSC items show the date UPSC uploaded them ('first seen' only where UPSC printed none).",
+   "tech": "isSscExam / isUpscExam are substring checks on exam.id ('ssc' / 'upsc'); returns null for any other exam. Fetches resourceLiveService.upscNotices('cse', 8) and resourceLiveService.sscNotices(noticeScope, 8) (scope 'cgl' | 'all') in cancellable effects keyed on exam.id and scope. Renders headline, 'uploaded' / 'first seen' createdAt (by dateIsFirstSeen), file links with sizeKb, fetchedAt via formatFetched, stale and error states, and intervalHours.",
+   "hash": "452c7671a62a"
   },
   "src/ui.tsx::OfficialPaperCatalogue": {
    "text": "The list of past question papers the exam's authority itself publishes, filtered to this exam only by each file's own naming. Candidates can filter by exam year and open each paper on the authority's site. Where a paper has not been turned into practice questions, the card says why.",
@@ -6099,7 +6129,7 @@
   "src/ui.tsx::SectionSourcesPanel": {
    "text": "A general document panel for one section of the exam page (for example Results or Syllabus). It shows that section's official documents from GovOS's list and from GovOS's walk of the authority's website, each appearing in only one section.",
    "tech": "Props { exam, section, onOpenProvenanceModal }; docs = examResourcesFor(..., section); groups = discoveredForSection(discovered, section) minus URLs already in docs. Returns null when SECTION_PANEL_COPY has no entry for the section or there is nothing to show; heading uses copy.title and the authority name.",
-   "hash": "e7ff5ee1cdd6"
+   "hash": "76cc9de339a0"
   },
   "src/ui.tsx::SectionStateNote": {
    "text": "The coloured note at the top of a section on a machine-read exam that tells the candidate, in words, what GovOS knows about that section, for example 'Not published yet' or 'Source unreadable'. Nothing is shown for exams written by hand or for sections already verified.",
@@ -9229,7 +9259,7 @@
   "tools/docs/guide_text.py::STORY": {
    "text": "The hand-written heart of chapter 1: 32 topics, each told in simple words and then under the hood, covering every screen, every part of an exam's page and every mechanism of GovOS.",
    "tech": "List of (title, id, simple, tech) tuples in the rich() markup; [[name]] links must name a real declaration and {{doc:Heading}} a real CLAUDE.md heading, or the build warns.",
-   "hash": "95e30e32c69a"
+   "hash": "0b092bf8dba1"
   },
   "tools/docs/guide_text.py::TECH_WORDS": {
    "text": "Everyday explanations of the technical words the guide uses (React, component, API, database, OCR, hash and so on), shown in chapter 2.",

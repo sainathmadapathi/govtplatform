@@ -78,7 +78,7 @@ The browser's `localStorage` is the candidate's source of truth; the server copy
 
 ## 3. Live flows — background and admin (`app.py`, `tools/claude_cli`)
 
-- **Notice boards and channel feeds**: SSC's notice-board API, UPSC's What's New page and YouTube
+- **Notice boards and channel feeds**: SSC's notice-board API, UPSC's active examination pages and YouTube
   Atom feeds, cached 6 h in `live_feed_cache`, refreshed hourly by a daemon thread.
 - **Link health**: every library URL registered on load, re-checked when older than 12 h.
 - **Research → candidates**: Claude proposes candidate sources (`DISCOVER_SOURCES` job); the server

@@ -311,13 +311,128 @@ class FeedsKeepTheirLastGoodCopy(_ScratchDb):
     def test_upsc_page_without_rows_and_non_atom_channel_reply_are_failures(self):
         with patch.object(urllib.request, 'urlopen', return_value=_Resp(b'<html><body>Maintenance</body></html>')):
             with self.assertRaises(ValueError):
-                govos._fetch_upsc_whatsnew([])
+                govos._fetch_upsc_notices([])
         with patch.object(urllib.request, 'urlopen', return_value=_Resp(b'<html><body>consent</body></html>')):
             with self.assertRaises(Exception):
                 govos._fetch_channel_uploads('UCxyz')
         empty_feed = b'<feed xmlns="http://www.w3.org/2005/Atom"><title>c</title></feed>'
         with patch.object(urllib.request, 'urlopen', return_value=_Resp(empty_feed)):
             self.assertEqual(govos._fetch_channel_uploads('UCxyz'), [], 'a channel with no uploads is empty')
+
+
+def _upsc_record(**fields):
+    """One document record as upsc.gov.in embeds it in a page's data: JSON inside a script string, so
+    every quote is escaped."""
+    return json.dumps(fields, separators=(',', ':')).replace('"', '\\"')
+
+
+# The shape of upsc.gov.in since its rebuild (19 Nov 2026): an Active Examinations page of cards, and
+# each examination's page with its documents only in the embedded data (the table shows a button).
+UPSC_LISTING = (
+    '<html><body>'
+    '<a class="exam-card-link" aria-label="View details for Civil Services (Main) Examination, 2026" '
+    'href="/active-examinations/civil-services-main-examination-2026/"><h3>Civil Services (Main) Examination, 2026</h3></a>'
+    '<a aria-label="View details for Engineering Services (Preliminary) Examination, 2027" '
+    'href="/active-examinations/engineering-services-preliminary-examination-2027/">ESE</a>'
+    '<a aria-label="View details for Civil Services (Main) Examination, 2026" '
+    'href="/active-examinations/civil-services-main-examination-2026/">again in the table</a>'
+    '</body></html>')
+UPSC_CSE_PAGE = (
+    '<html><body><table><tr><td>Written Result</td><td>05/11/2026</td><td><button title="WR.pdf">View</button></td></tr></table>'
+    '<script>self.__next_f.push([1,"' + ','.join([
+        _upsc_record(url='https://www.upsc.gov.in/uploads/2026/03/logo.png', alt='UPSC Logo'),
+        _upsc_record(id='22368-0', type='Press Note', title='Press Note',
+                     url='https://www.upsc.gov.in/uploads/2026/09/PressNote-CSM-2026-Engl-190826.pdf', uploadDate='19/08/2026'),
+        _upsc_record(id='9-0', type='Written Result', title='Written Result',
+                     url='https://www.upsc.gov.in/uploads/2026/11/WR-CSM-2026-Engl-RollList-05112026.pdf', uploadDate='05/11/2026'),
+        _upsc_record(id='9-1', type='Question Paper', title='Essay',
+                     url='https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-ESSAY-1.pdf', dateOfUpload='01/09/2026'),
+        _upsc_record(id='9-2', type='Question Paper', title='General Studies Paper - I',
+                     url='https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-GENERAL-STUDIES-PAPER-I-2.pdf', dateOfUpload='01/09/2026'),
+    ]) + '"])</script></body></html>')
+UPSC_ESE_PAGE = (
+    '<html><body><script>self.__next_f.push([1,"' + ','.join([
+        _upsc_record(id='0-eng', type='Notification', title='Examination Notification',
+                     url='https://www.upsc.gov.in/uploads/2026/09/Notif-ESEP-2027-Engl-160926.pdf', uploadDate='16 Sep 2026'),
+        _upsc_record(id='0-hin', type='Notification', title='Examination Notification (Hindi)',
+                     url='https://www.upsc.gov.in/uploads/2026/09/Notif-ESEP-2027-Hindi-160926.pdf', uploadDate='16 Sep 2026'),
+    ]) + '"])</script></body></html>')
+
+
+def _upsc_site(pages):
+    def urlopen(req, timeout=None):
+        url = getattr(req, 'full_url', req)
+        if url not in pages:
+            raise OSError('404 ' + url)
+        return _Resp(pages[url].encode('utf-8'))
+    return urlopen
+
+
+UPSC_SITE = {
+    'https://www.upsc.gov.in/active-examinations/': UPSC_LISTING,
+    'https://www.upsc.gov.in/active-examinations/civil-services-main-examination-2026/': UPSC_CSE_PAGE,
+    'https://www.upsc.gov.in/active-examinations/engineering-services-preliminary-examination-2027/': UPSC_ESE_PAGE,
+}
+
+
+class UpscBoardReadsTheRebuiltSite(_ScratchDb):
+    """upsc.gov.in's What's New page went with its rebuild; the board is read from each active exam's page."""
+
+    def fetch(self, pages=UPSC_SITE, previous=None):
+        with patch.object(urllib.request, 'urlopen', side_effect=_upsc_site(pages)):
+            return govos._fetch_upsc_notices(previous or [])
+
+    def test_documents_carry_upscs_own_dates_newest_first(self):
+        items = self.fetch()
+        self.assertEqual([(i['publishedDate'], i['kind']) for i in items], [
+            ('2026-11-05', 'Written Result'), ('2026-09-16', 'Notification'),
+            ('2026-09-01', 'Question Paper'), ('2026-08-19', 'Press Note')])
+        result = items[0]
+        self.assertEqual(result['examName'], 'Civil Services (Main) Examination, 2026')
+        self.assertEqual(result['url'], 'https://www.upsc.gov.in/uploads/2026/11/WR-CSM-2026-Engl-RollList-05112026.pdf')
+        self.assertTrue(result['isCse'])
+        self.assertFalse(items[1]['isCse'], 'the ESE notification is not a Civil Services item')
+
+    def test_a_days_papers_are_one_item_linked_to_the_exam_page(self):
+        papers = [i for i in self.fetch() if i['kind'] == 'Question Paper']
+        self.assertEqual(len(papers), 1)
+        self.assertEqual(papers[0]['documents'], 2)
+        self.assertEqual(papers[0]['url'], 'https://www.upsc.gov.in/active-examinations/civil-services-main-examination-2026/')
+        self.assertIn('(2 documents)', papers[0]['headline'])
+
+    def test_the_logo_and_the_hindi_copy_are_not_documents(self):
+        urls = [i['url'] for i in self.fetch()]
+        self.assertFalse(any('logo' in u or 'Hindi' in u for u in urls), urls)
+
+    def test_an_exam_page_that_fails_does_not_fail_the_board(self):
+        pages = dict(UPSC_SITE)
+        del pages['https://www.upsc.gov.in/active-examinations/engineering-services-preliminary-examination-2027/']
+        self.assertEqual({i['examName'] for i in self.fetch(pages)}, {'Civil Services (Main) Examination, 2026'})
+
+    def test_no_exams_or_no_document_data_is_a_failed_read_not_an_empty_board(self):
+        with self.assertRaises(ValueError):
+            self.fetch({'https://www.upsc.gov.in/active-examinations/': '<html>Maintenance</html>'})
+        bare = {url: '<html><body>no data</body></html>' for url in UPSC_SITE}
+        bare['https://www.upsc.gov.in/active-examinations/'] = UPSC_LISTING
+        with self.assertRaises(ValueError):
+            self.fetch(bare)
+
+    def test_first_seen_is_carried_across_refreshes(self):
+        first = self.fetch()
+        previous = [dict(i, firstSeen='2026-11-20') for i in first]
+        self.assertEqual({i['firstSeen'] for i in self.fetch(previous=previous)}, {'2026-11-20'})
+
+    def test_the_route_and_the_syllabus_watch_use_upscs_dates(self):
+        govos._feed_failures.pop('upsc-notices', None)
+        with patch.object(urllib.request, 'urlopen', side_effect=_upsc_site(UPSC_SITE)):
+            body = self.client.get('/api/resources/live/upsc-notices?scope=cse&refresh=1').get_json()
+        self.assertEqual(body['source'], 'https://www.upsc.gov.in/active-examinations/')
+        self.assertEqual(len(body['items']), 3, 'CSE only')
+        self.assertIsNone(body['error'])
+        with patch.object(govos, 'SYLLABUS_CHANGE_WORDS', __import__('re').compile('result|press', __import__('re').I)):
+            watch = govos._syllabus_watch_items('exam-upsc-cse-2026', '2026-09-01')
+        self.assertEqual([i['createdAt'] for i in watch['items']], ['2026-11-05'],
+                         'judged by UPSC’s upload date: the 19 Aug press note predates the syllabus check')
 
 
 class LinkHealth(_ScratchDb):

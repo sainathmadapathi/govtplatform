@@ -3845,7 +3845,7 @@ provenance: sscNotice('prov-pattern-ssc-t2-p3', 'Para 13.9 — Scheme of Tier-II
 // ============================================================================
 
 const UPSC_CHECK = '2026-09-12';
-const UPSC_NOTICE_URL = 'https://www.upsc.gov.in/sites/default/files/Notif-CSP-2026-Engl-060226Rev.pdf';
+const UPSC_NOTICE_URL = 'https://www.upsc.gov.in/uploads/2026/05/Civil-Services-Preliminary-Examination-2026-Notice-E.pdf';
 const UPSC_NOTICE_TITLE = 'UPSC Examination Notice No. 05/2026-CSE — Civil Services (Preliminary) Examination, 2026 (dated 04.02.2026, revised 06.02.2026)';
 
 /** A clause of the 2026 notice, cited by section and page. */
@@ -3879,23 +3879,27 @@ const upscDocument = (id: string, documentTitle: string, officialUrl: string, pu
 });
 
 /**
- * UPSC's own examination page for CSE 2026. It is a different source from the notice and it
- * outranks it on the application deadline: the page carries the extended last date, which the
- * notice PDF (revised 06.02.2026) predates.
+ * UPSC's own record of the CSE 2026 application window. It is a different source from the notice and
+ * it outranks it on the application deadline: it carries the extended last date, which the notice PDF
+ * (revised 06.02.2026) predates. Read first from the Commission's examination page for CS(P) 2026 on
+ * 2026-09-15 ("27/02/2026 - 6:00pm"); upsc.gov.in was rebuilt on 19 Nov 2026, that page is gone, and
+ * the same date is now printed in the Commission's Archived Examination Notifications table, which is
+ * what this cites (re-read 2026-12-03).
  */
-const UPSC_CSE_PAGE_URL = 'https://www.upsc.gov.in/examinations/Civil%20Services%20%28Preliminary%29%20Examination%2C%202026';
+const UPSC_CSE_PAGE_URL = 'https://www.upsc.gov.in/exam-notification/archives/';
+const UPSC_LINK_CHECK = '2026-12-03';
 const upscProvenanceLastDate: DataProvenance = {
   id: 'prov-upsc-lastdate',
-  documentTitle: 'UPSC — Civil Services (Preliminary) Examination, 2026 (the Commission’s own examination page)',
+  documentTitle: 'UPSC — Archived Examination Notifications (the Commission’s own table of notified examinations)',
   officialUrl: UPSC_CSE_PAGE_URL,
   pageNumber: 1,
-  clauseNumber: 'Examination details table — Last Date for Receipt of Applications',
+  clauseNumber: 'Row: Civil Services (Preliminary) Examination, 2026 — Last date for submission of Application',
   publishedDate: '2026-02-04',
-  verifiedDate: '2026-09-15',
-  verifiedBy: 'GovOS verifier — read from the Commission’s examination page on 2026-09-15',
+  verifiedDate: UPSC_LINK_CHECK,
+  verifiedBy: 'GovOS verifier — read from the Commission’s examination page on 2026-09-15 and from its Archived Examination Notifications table on 2026-12-03',
   taxonomyType: 'FACT',
   verificationLevel: 'OFFICIALLY_VERIFIED',
-  excerptText: 'Date of Notification 04/02/2026 · Date of Commencement of Examination 24/05/2026 · Last Date for Receipt of Applications 27/02/2026 - 6:00pm.'
+  excerptText: 'Civil Services (Preliminary) Examination, 2026 · Notification Date 04/02/2026 · Date of Commencement of Examination 24/05/2026 · Last date for submission of Application 27/02/2026, 06:00 PM'
 };
 
 const upscProvenance = upscNotice('prov-upsc-01', 'Cover and Section I', 1,
@@ -3917,37 +3921,42 @@ const upscProvenanceVacancy = upscNotice('prov-upsc-vac', 'Section I — Service
 const upscProvenanceCentres = upscNotice('prov-upsc-centres', 'Section: Centres of Examination — (i) Preliminary (83 centres), (ii) Main (27 centres)', 9,
   'The Centres and the date of holding the examination as mentioned above are liable to be changed at the discretion of the Commission.');
 
+// UPSC's rebuilt site (19 Nov 2026) lists the 15 June roll-number result but not this 18 June name list,
+// so it is linked as the Internet Archive's copy of UPSC's own file (captured 01 Oct 2026).
 const upscProvenancePrelimsResult = upscDocument('prov-upsc-prelims-result',
-  'UPSC Press Note — Result of the Civil Services (Preliminary) Examination, 2026 (names), dated 18 June 2026',
-  'https://www.upsc.gov.in/sites/default/files/WR-NameList-CSP-2026-Engl-18062026.pdf', '2026-06-18',
+  'UPSC Press Note — Result of the Civil Services (Preliminary) Examination, 2026 (names), dated 18 June 2026 — the Internet Archive’s copy of UPSC’s file; UPSC’s rebuilt site no longer lists it',
+  'https://web.archive.org/web/20261001115554/https://www.upsc.gov.in/sites/default/files/WR-NameList-CSP-2026-Engl-18062026.pdf', '2026-06-18',
   'In continuation of the Press Note dated 15/06/2026 declaring the Roll Number Wise Result of the Civil Services (Preliminary) Examination, 2026 held on 24/05/2026 … The Window for filling up these details and submission thereof will be available on the Commission’s website from 19th to 28th June, 2026 … This year, against 1016 vacancies notified for the Civil Services Examination, 2026, a total of 13,343 candidates have been shortlisted for the Civil Services (Main) Examination, 2026.');
+// UPSC's rebuilt site (19 Nov 2026) no longer lists this press note and no archived copy exists, so it
+// carries no link: its words were read on 2026-09-12 and can no longer be opened from GovOS, and the
+// Evidence panel says the source is incomplete rather than presenting it as verified.
 const upscProvenanceEAdmit = upscDocument('prov-upsc-eadmit',
-  'UPSC Press Note — Civil Services (Preliminary) Examination, 2026: e-Admit Cards uploaded, dated 15 May 2026',
-  'https://www.upsc.gov.in/sites/default/files/Press_Note_CSPE_2026_Eng_15052026.pdf', '2026-05-15',
+  'UPSC Press Note — Civil Services (Preliminary) Examination, 2026: e-Admit Cards uploaded, dated 15 May 2026 (no longer on upsc.gov.in; read 2026-09-12)',
+  '', '2026-05-15',
   'Union Public Service Commission will be conducting the Civil Services (Preliminary) Examination, 2026 on 24th May, 2026 (Sunday) all over India. The Commission has uploaded the e-Admit Cards of the admitted candidates on its website (http://upsconline.nic.in) … No paper Admit Card will be issued for this Examination.');
 const upscProvenanceMains = upscDocument('prov-upsc-mains',
   'UPSC Press Note — Civil Services (Main) Examination, 2026, dated 19 August 2026',
-  'https://www.upsc.gov.in/sites/default/files/PressNote-CSM-2026-Engl-190826.pdf', '2026-08-19',
+  'https://www.upsc.gov.in/uploads/2026/09/PressNote-CSM-2026-Engl-190826.pdf', '2026-08-19',
   'The Civil Services (Main) Examination, 2026 is scheduled to be held from 21.08.2026 to 23.08.2026 and from 29.08.2026 to 30.08.2026. After the conclusion of the Examination, Question Paper Representation Portal (QPReP) will be made available … from 31.08.2026 to 04.09.2026.');
 const upscProvenanceCalendar2027 = upscDocument('prov-upsc-cal-2027',
   'UPSC Calendar of Examinations for the year 2027 (published 20 May 2026)',
-  'https://www.upsc.gov.in/sites/default/files/Calendar-Year-2027-Engl-200526.pdf', '2026-05-20',
+  'https://www.upsc.gov.in/uploads/2026/06/Calendar-Year-2027-Engl-200526.pdf', '2026-05-20',
   '9. Civil Services (Preliminary) Examination, 2027 — Date of Notification 13.01.2027; Last date for receipt of applications 02.02.2027; Date of commencement of Exam 23.05.2027. 19. Civil Services (Main) Examination, 2027 — 20.08.2027 (Friday), 5 DAYS.');
 const upscProvenanceQP2026 = upscDocument('prov-upsc-qp-2026',
   'UPSC — Civil Services (Preliminary) Examination, 2026: General Studies Paper-I and Paper-II question booklets (Series A), published 25 May 2026',
-  'https://www.upsc.gov.in/sites/default/files/QP_CSP_2026_GENERAL_STUDIES_PAPER-I_25052026.pdf', '2026-05-25',
+  'https://www.upsc.gov.in/uploads/2026/07/QP_CSP_2026_GENERAL_STUDIES_PAPER-I_25052026.pdf', '2026-05-25',
   'GENERAL STUDIES PAPER-I: Time Allowed: Two Hours; Maximum Marks: 200; This Test Booklet contains 100 items (questions). GENERAL STUDIES Paper-II: Time Allowed: Two Hours; Maximum Marks: 200; This Test Booklet contains 80 items (questions). For each question for which a wrong answer has been given by the candidate, one-third of the marks assigned to that question will be deducted as penalty.',
   'Back-cover instructions of each booklet');
 const upscCutoff = (year: number, url: string, publishedDate: string, excerptText: string): DataProvenance => upscDocument(`prov-upsc-cutoff-${year}`,
   `UPSC — Civil Services Examination, ${year}: minimum qualifying marks (official sheet)`, url, publishedDate, excerptText,
   'Table: minimum qualifying standards/marks secured by the last recommended candidate');
-const upscCutoff2025 = upscCutoff(2025, 'https://www.upsc.gov.in/sites/default/files/CSE_2025_Cut-OffMks_Eng_09032026.pdf', '2026-03-09',
+const upscCutoff2025 = upscCutoff(2025, 'https://www.upsc.gov.in/uploads/2026/07/civil-services-examination-2025-1.pdf', '2026-03-09',
   'CS(Prelim)* 92.66 (General) 89.34 (EWS) 92.00 (OBC) 84.00 (SC) 82.66 (ST) … CS(Main)# 739 706 717 700 694 … CS(Final) 963 926 931 905 902. *Cut off marks on the basis of GS Paper-I only. GS Paper-II is of qualifying nature with 33% marks.');
-const upscCutoff2023 = upscCutoff(2023, 'https://www.upsc.gov.in/sites/default/files/CutOff-CSE-23-engl-180424.pdf', '2024-04-18',
+const upscCutoff2023 = upscCutoff(2023, 'https://www.upsc.gov.in/uploads/2026/07/civil-services-examination-2023-1.pdf', '2024-04-18',
   'CS (Prelim)* 75.41 68.02 74.75 59.25 47.82 … CS (Main)# 741 706 712 694 692 … CS (Final) 953 923 919 890 891.');
-const upscCutoff2022 = upscCutoff(2022, 'https://www.upsc.gov.in/sites/default/files/CutOff-CSE-22-Engl-230523.pdf', '2023-05-23',
+const upscCutoff2022 = upscCutoff(2022, 'https://www.upsc.gov.in/uploads/2026/07/civil-services-examination-2022-1.pdf', '2023-05-23',
   'CS(Prelim)* 88.22 82.83 87.54 74.08 69.35 … CS(Main)** 748 715 714 699 706 … CS(Final) 960 926 923 893 900.');
-const upscCutoff2021 = upscCutoff(2021, 'https://www.upsc.gov.in/sites/default/files/CutOff-CSE-21-engl-300522.pdf', '2022-05-30',
+const upscCutoff2021 = upscCutoff(2021, 'https://www.upsc.gov.in/uploads/2026/07/civil-services-examination-2021-1.pdf', '2022-05-30',
   'CS(Prelim)* 87.54 80.14 84.85 75.41 70.71 … CS(Main)** 745 713 707 700 700 … CS(Final) 953 916 910 886 883.');
 
 /** Pay is not in the CSE notice; it is set by each service's rules on the 7th CPC matrix. Said so. */
@@ -3966,8 +3975,8 @@ const upscPayProvenance: DataProvenance = {
 /** Topic weightage is GovOS’s reading of the official papers, not an official figure. */
 const upscWeightageProvenance: DataProvenance = {
   id: 'prov-upsc-weightage',
-  documentTitle: 'GovOS reading of UPSC’s official Preliminary question papers, 2021–2026 (upsc.gov.in/examinations/previous-question-papers)',
-  officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+  documentTitle: 'GovOS reading of UPSC’s official Preliminary question papers, 2021–2026 (upsc.gov.in/exam-documents/question-papers)',
+  officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
   clauseNumber: 'Approximate share of GS Paper-I questions by area',
   publishedDate: '2026-05-25',
   verifiedDate: UPSC_CHECK,
@@ -4542,7 +4551,7 @@ export const CLASSIFICATION_CONFIRMED: Record<string, DataProvenance> = {
 
 const upscSyllabusSource: Omit<DataProvenance, 'id' | 'clauseNumber' | 'excerptText'> = {
   documentTitle: 'Union Public Service Commission — Notif-CSP-2026-Engl-060226Rev.pdf',
-  officialUrl: 'https://www.upsc.gov.in/sites/default/files/Notif-CSP-2026-Engl-060226Rev.pdf',
+  officialUrl: 'https://www.upsc.gov.in/uploads/2026/05/Civil-Services-Preliminary-Examination-2026-Notice-E.pdf',
   pageNumber: 1,
   publishedDate: '',
   verifiedDate: '2026-09-22',
@@ -4648,10 +4657,10 @@ export const UPSC_CSE_EXAM: Exam = {
   officialLinks: [
     { title: 'Union Public Service Commission', url: 'https://www.upsc.gov.in', note: 'upsc.gov.in — notices, question papers, results, cut-offs' },
     { title: 'UPSC Online Application Portal', url: 'https://upsconline.nic.in', note: 'upsconline.nic.in — URN registration, application, e-Admit Card, QPReP' },
-    { title: 'Examination Notifications', url: 'https://www.upsc.gov.in/exams-related-info/exam-notification', note: 'Every active notice, with the PDF' },
-    { title: 'Calendar of Examinations', url: 'https://www.upsc.gov.in/examinations/exam-calendar', note: 'Annual calendar — the 2027 cycle dates come from here' },
-    { title: 'Previous Question Papers', url: 'https://www.upsc.gov.in/examinations/previous-question-papers', note: 'Official booklets for every stage, every year' },
-    { title: 'Cut-off Marks', url: 'https://www.upsc.gov.in/examinations/cutoff-marks', note: 'Minimum qualifying marks by category and stage, year by year' }
+    { title: 'Examination Notifications', url: 'https://www.upsc.gov.in/exam-notification/', note: 'Every active notice, with the PDF' },
+    { title: 'Calendar of Examinations', url: 'https://www.upsc.gov.in/examination-calendar/', note: 'Annual calendar — the 2027 cycle dates come from here' },
+    { title: 'Previous Question Papers', url: 'https://www.upsc.gov.in/exam-documents/question-papers/', note: 'Official booklets for every stage, every year' },
+    { title: 'Cut-off Marks', url: 'https://www.upsc.gov.in/exam-documents/cut-off-marks/', note: 'Minimum qualifying marks by category and stage, year by year' }
   ],
 
   patternTree: [
@@ -4680,7 +4689,7 @@ export const UPSC_CSE_EXAM: Exam = {
       provenance: {
         id: 'prov-stage-civil-services-preliminary-examination-objec',
         documentTitle: 'Union Public Service Commission — Notif-CSP-2026-Engl-060226Rev.pdf',
-        officialUrl: 'https://www.upsc.gov.in/sites/default/files/Notif-CSP-2026-Engl-060226Rev.pdf',
+        officialUrl: 'https://www.upsc.gov.in/uploads/2026/05/Civil-Services-Preliminary-Examination-2026-Notice-E.pdf',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-20T14:18:58',
@@ -4707,7 +4716,7 @@ export const UPSC_CSE_EXAM: Exam = {
       provenance: {
         id: 'prov-stage-main-examination',
         documentTitle: 'Union Public Service Commission — Notif-CSP-2026-Engl-060226Rev.pdf',
-        officialUrl: 'https://www.upsc.gov.in/sites/default/files/Notif-CSP-2026-Engl-060226Rev.pdf',
+        officialUrl: 'https://www.upsc.gov.in/uploads/2026/05/Civil-Services-Preliminary-Examination-2026-Notice-E.pdf',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-20T14:18:58',
@@ -4735,7 +4744,7 @@ export const UPSC_CSE_EXAM: Exam = {
           provenance: {
             id: 'prov-stage-main-examination-paper-a',
             documentTitle: 'Union Public Service Commission — Notif-CSP-2026-Engl-060226Rev.pdf',
-            officialUrl: 'https://www.upsc.gov.in/sites/default/files/Notif-CSP-2026-Engl-060226Rev.pdf',
+            officialUrl: 'https://www.upsc.gov.in/uploads/2026/05/Civil-Services-Preliminary-Examination-2026-Notice-E.pdf',
             pageNumber: 1,
             clauseNumber: 'pattern',
             publishedDate: '2026-09-20T14:18:58',
@@ -4763,7 +4772,7 @@ export const UPSC_CSE_EXAM: Exam = {
           provenance: {
             id: 'prov-stage-main-examination-paper-b',
             documentTitle: 'Union Public Service Commission — Notif-CSP-2026-Engl-060226Rev.pdf',
-            officialUrl: 'https://www.upsc.gov.in/sites/default/files/Notif-CSP-2026-Engl-060226Rev.pdf',
+            officialUrl: 'https://www.upsc.gov.in/uploads/2026/05/Civil-Services-Preliminary-Examination-2026-Notice-E.pdf',
             pageNumber: 1,
             clauseNumber: 'pattern',
             publishedDate: '2026-09-20T14:18:58',
@@ -4792,7 +4801,7 @@ export const UPSC_CSE_EXAM: Exam = {
           provenance: {
             id: 'prov-stage-main-examination-paper-i',
             documentTitle: 'Union Public Service Commission — Notif-CSP-2026-Engl-060226Rev.pdf',
-            officialUrl: 'https://www.upsc.gov.in/sites/default/files/Notif-CSP-2026-Engl-060226Rev.pdf',
+            officialUrl: 'https://www.upsc.gov.in/uploads/2026/05/Civil-Services-Preliminary-Examination-2026-Notice-E.pdf',
             pageNumber: 1,
             clauseNumber: 'pattern',
             publishedDate: '2026-09-20T14:18:58',
@@ -4821,7 +4830,7 @@ export const UPSC_CSE_EXAM: Exam = {
           provenance: {
             id: 'prov-stage-main-examination-paper-ii',
             documentTitle: 'Union Public Service Commission — Notif-CSP-2026-Engl-060226Rev.pdf',
-            officialUrl: 'https://www.upsc.gov.in/sites/default/files/Notif-CSP-2026-Engl-060226Rev.pdf',
+            officialUrl: 'https://www.upsc.gov.in/uploads/2026/05/Civil-Services-Preliminary-Examination-2026-Notice-E.pdf',
             pageNumber: 1,
             clauseNumber: 'pattern',
             publishedDate: '2026-09-20T14:18:58',
@@ -4849,7 +4858,7 @@ export const UPSC_CSE_EXAM: Exam = {
           provenance: {
             id: 'prov-stage-main-examination-paper-iii',
             documentTitle: 'Union Public Service Commission — Notif-CSP-2026-Engl-060226Rev.pdf',
-            officialUrl: 'https://www.upsc.gov.in/sites/default/files/Notif-CSP-2026-Engl-060226Rev.pdf',
+            officialUrl: 'https://www.upsc.gov.in/uploads/2026/05/Civil-Services-Preliminary-Examination-2026-Notice-E.pdf',
             pageNumber: 1,
             clauseNumber: 'pattern',
             publishedDate: '2026-09-20T14:18:58',
@@ -4877,7 +4886,7 @@ export const UPSC_CSE_EXAM: Exam = {
           provenance: {
             id: 'prov-stage-main-examination-paper-iv',
             documentTitle: 'Union Public Service Commission — Notif-CSP-2026-Engl-060226Rev.pdf',
-            officialUrl: 'https://www.upsc.gov.in/sites/default/files/Notif-CSP-2026-Engl-060226Rev.pdf',
+            officialUrl: 'https://www.upsc.gov.in/uploads/2026/05/Civil-Services-Preliminary-Examination-2026-Notice-E.pdf',
             pageNumber: 1,
             clauseNumber: 'pattern',
             publishedDate: '2026-09-20T14:18:58',
@@ -4905,7 +4914,7 @@ export const UPSC_CSE_EXAM: Exam = {
           provenance: {
             id: 'prov-stage-main-examination-paper-v',
             documentTitle: 'Union Public Service Commission — Notif-CSP-2026-Engl-060226Rev.pdf',
-            officialUrl: 'https://www.upsc.gov.in/sites/default/files/Notif-CSP-2026-Engl-060226Rev.pdf',
+            officialUrl: 'https://www.upsc.gov.in/uploads/2026/05/Civil-Services-Preliminary-Examination-2026-Notice-E.pdf',
             pageNumber: 1,
             clauseNumber: 'pattern',
             publishedDate: '2026-09-20T14:18:58',
@@ -4933,7 +4942,7 @@ export const UPSC_CSE_EXAM: Exam = {
           provenance: {
             id: 'prov-stage-main-examination-paper-vi',
             documentTitle: 'Union Public Service Commission — Notif-CSP-2026-Engl-060226Rev.pdf',
-            officialUrl: 'https://www.upsc.gov.in/sites/default/files/Notif-CSP-2026-Engl-060226Rev.pdf',
+            officialUrl: 'https://www.upsc.gov.in/uploads/2026/05/Civil-Services-Preliminary-Examination-2026-Notice-E.pdf',
             pageNumber: 1,
             clauseNumber: 'pattern',
             publishedDate: '2026-09-20T14:18:58',
@@ -4961,7 +4970,7 @@ export const UPSC_CSE_EXAM: Exam = {
           provenance: {
             id: 'prov-stage-main-examination-paper-vii',
             documentTitle: 'Union Public Service Commission — Notif-CSP-2026-Engl-060226Rev.pdf',
-            officialUrl: 'https://www.upsc.gov.in/sites/default/files/Notif-CSP-2026-Engl-060226Rev.pdf',
+            officialUrl: 'https://www.upsc.gov.in/uploads/2026/05/Civil-Services-Preliminary-Examination-2026-Notice-E.pdf',
             pageNumber: 1,
             clauseNumber: 'pattern',
             publishedDate: '2026-09-20T14:18:58',
@@ -4986,7 +4995,7 @@ export const UPSC_CSE_EXAM: Exam = {
       provenance: {
         id: 'prov-stage-interview-personality-test',
         documentTitle: 'Union Public Service Commission — Notif-CSP-2026-Engl-060226Rev.pdf',
-        officialUrl: 'https://www.upsc.gov.in/sites/default/files/Notif-CSP-2026-Engl-060226Rev.pdf',
+        officialUrl: 'https://www.upsc.gov.in/uploads/2026/05/Civil-Services-Preliminary-Examination-2026-Notice-E.pdf',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-20T14:18:58',
@@ -12591,14 +12600,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Zoology'
       },
       title: 'QP-CSM-26-010926-Optional-ZOOLOGY-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-ZOOLOGY-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-ZOOLOGY-PAPER_II-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-zoology-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -12606,7 +12615,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-ZOOLOGY-PAPER_II.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-ZOOLOGY-PAPER_II-1.pdf'
       }
     },
     {
@@ -12620,14 +12629,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Zoology'
       },
       title: 'QP-CSM-26-010926-Optional-ZOOLOGY-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-ZOOLOGY-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-ZOOLOGY-PAPER_I-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-zoology-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -12635,7 +12644,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-ZOOLOGY-PAPER_I.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-ZOOLOGY-PAPER_I-1.pdf'
       }
     },
     {
@@ -12649,14 +12658,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Statistics'
       },
       title: 'QP-CSM-26-010926-Optional-STATISTICS-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-STATISTICS-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-STATISTICS-PAPER_II-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-statistics-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -12678,14 +12687,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Statistics'
       },
       title: 'QP-CSM-26-010926-Optional-STATISTICS-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-STATISTICS-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-STATISTICS-PAPER_I-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-statistics-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -12707,14 +12716,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Sociology'
       },
       title: 'QP-CSM-26-010926-Optional-SOCIOLOGY-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-SOCIOLOGY-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-SOCIOLOGY-PAPER_II-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-sociology-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -12736,14 +12745,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Sociology'
       },
       title: 'QP-CSM-26-010926-Optional-SOCIOLOGY-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-SOCIOLOGY-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-SOCIOLOGY-PAPER_I-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-sociology-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -12765,14 +12774,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Public Administration'
       },
       title: 'QP-CSM-26-010926-Optional-PUBLIC-ADMINISTRATION-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-PUBLIC-ADMINISTRATION-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-PUBLIC-ADMINISTRATION-PAPER_II-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-public-administration-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -12794,14 +12803,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Public Administration'
       },
       title: 'QP-CSM-26-010926-Optional-PUBLIC-ADMINISTRATION-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-PUBLIC-ADMINISTRATION-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-PUBLIC-ADMINISTRATION-PAPER_I-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-public-administration-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -12823,14 +12832,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Psychology'
       },
       title: 'QP-CSM-26-010926-Optional-PSYCHOLOGY-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-PSYCHOLOGY-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-PSYCHOLOGY-PAPER_II-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-psychology-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -12852,14 +12861,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Psychology'
       },
       title: 'QP-CSM-26-010926-Optional-PSYCHOLOGY-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-PSYCHOLOGY-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-PSYCHOLOGY-PAPER_I-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-psychology-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -12881,14 +12890,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Political Science International Relations'
       },
       title: 'QP-CSM-26-010926-Optional-POLITICAL-SCIENCE-INTERNATIONAL-RELATIONS-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-POLITICAL-SCIENCE-INTERNATIONAL-RELATIONS-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-POLITICAL-SCIENCE-INTERNATIONAL-RELATIONS-PAPER_II-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-political-science-inte',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -12910,14 +12919,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Political Science International Relations'
       },
       title: 'QP-CSM-26-010926-Optional-POLITICAL-SCIENCE-INTERNATIONAL-RELATIONS PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-POLITICAL-SCIENCE-INTERNATIONAL-RELATIONS%20PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-POLITICAL-SCIENCE-INTERNATIONAL-RELATIONS-PAPER_I-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-political-science-inter',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -12939,14 +12948,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Physics'
       },
       title: 'QP-CSM-26-010926-Optional-PHYSICS_PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-PHYSICS_PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-PHYSICS_PAPER_II-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-physics-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -12954,7 +12963,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-PHYSICS_PAPER_II.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-PHYSICS_PAPER_II-1.pdf'
       }
     },
     {
@@ -12968,14 +12977,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Physics'
       },
       title: 'QP-CSM-26-010926-Optional-PHYSICS-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-PHYSICS-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-PHYSICS-PAPER_I-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-physics-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -12983,7 +12992,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-PHYSICS-PAPER_I.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-PHYSICS-PAPER_I-1.pdf'
       }
     },
     {
@@ -12997,14 +13006,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Philosophy'
       },
       title: 'QP-CSM-26-010926-Optional-PHILOSOPHY-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-PHILOSOPHY-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-PHILOSOPHY-PAPER_II-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-philosophy-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13026,14 +13035,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Philosophy'
       },
       title: 'QP-CSM-26-010926-Optional-PHILOSOPHY-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-PHILOSOPHY-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-PHILOSOPHY-PAPER_I-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-philosophy-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13055,14 +13064,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Medical Science'
       },
       title: 'QP-CSM-26-010926-Optional-MEDICAL-SCIENCE-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-MEDICAL-SCIENCE-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-MEDICAL-SCIENCE-PAPER_II-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-medical-science-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13084,14 +13093,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Medical Science'
       },
       title: 'QP-CSM-26-010926-Optional-MEDICAL-SCIENCE-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-MEDICAL-SCIENCE-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-MEDICAL-SCIENCE-PAPER_I-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-medical-science-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13113,14 +13122,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Mechanical Engineering'
       },
       title: 'QP-CSM-26-010926-Optional-MECHANICAL-ENGINEERING-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-MECHANICAL-ENGINEERING-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-MECHANICAL-ENGINEERING-PAPER_II-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-mechanical-engineering',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13142,14 +13151,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Mechanical Engineering'
       },
       title: 'QP-CSM-26-010926-Optional-MECHANICAL-ENGINEERING-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-MECHANICAL-ENGINEERING-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-MECHANICAL-ENGINEERING-PAPER_I-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-mechanical-engineering-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13171,14 +13180,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Mathematics'
       },
       title: 'QP-CSM-26-010926-Optional-MATHEMATICS-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-MATHEMATICS-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-MATHEMATICS-PAPER_II-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-mathematics-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13200,14 +13209,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Mathematics'
       },
       title: 'QP-CSM-26-010926-Optional-MATHEMATICS-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-MATHEMATICS-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-MATHEMATICS-PAPER_I-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-mathematics-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13229,14 +13238,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Management'
       },
       title: 'QP-CSM-26-010926-Optional-MANAGEMENT-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-MANAGEMENT-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-MANAGEMENT-PAPER_II-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-management-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13258,14 +13267,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Management'
       },
       title: 'QP-CSM-26-010926-Optional-MANAGEMENT-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-MANAGEMENT-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-MANAGEMENT-PAPER_I-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-management-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13286,14 +13295,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II'
       },
       title: 'QP-CSM-26-010926-Optional-LAW-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-LAW-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-LAW-PAPER_II-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13301,7 +13310,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-LAW-PAPER_II.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-LAW-PAPER_II-1.pdf'
       }
     },
     {
@@ -13314,14 +13323,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I'
       },
       title: 'QP-CSM-26-010926-Optional-LAW-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-LAW-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-LAW-PAPER_I-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13329,7 +13338,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-LAW-PAPER_I.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-LAW-PAPER_I-1.pdf'
       }
     },
     {
@@ -13343,14 +13352,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · History'
       },
       title: 'QP-CSM-26-010926-Optional-HISTORY-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-HISTORY-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-HISTORY-PAPER_II-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-history-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13358,7 +13367,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-HISTORY-PAPER_II.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-HISTORY-PAPER_II-1.pdf'
       }
     },
     {
@@ -13372,14 +13381,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · History'
       },
       title: 'QP-CSM-26-010926-Optional-HISTORY-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-HISTORY-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-HISTORY-PAPER_I-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-history-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13387,7 +13396,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-HISTORY-PAPER_I.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-HISTORY-PAPER_I-1.pdf'
       }
     },
     {
@@ -13401,14 +13410,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Geology'
       },
       title: 'QP-CSM-26-010926-Optional-GEOLOGY-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-GEOLOGY-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-GEOLOGY-PAPER_II-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-geology-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13416,7 +13425,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-GEOLOGY-PAPER_II.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-GEOLOGY-PAPER_II-1.pdf'
       }
     },
     {
@@ -13430,14 +13439,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Geology'
       },
       title: 'QP-CSM-26-010926-Optional-GEOLOGY-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-GEOLOGY-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-GEOLOGY-PAPER_I-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-geology-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13445,7 +13454,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-GEOLOGY-PAPER_I.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-GEOLOGY-PAPER_I-1.pdf'
       }
     },
     {
@@ -13459,14 +13468,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Geography'
       },
       title: 'QP-CSM-26-010926-Optional-GEOGRAPHY_PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-GEOGRAPHY_PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-GEOGRAPHY_PAPER_II-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-geography-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13488,14 +13497,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Geography'
       },
       title: 'QP-CSM-26-010926-Optional-GEOGRAPHY_PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-GEOGRAPHY_PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-GEOGRAPHY_PAPER_I-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-geography-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13517,14 +13526,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Electrical Engineering'
       },
       title: 'QP-CSM-26-010926-Optional-ELECTRICAL-ENGINEERING-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-ELECTRICAL-ENGINEERING-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-ELECTRICAL-ENGINEERING-PAPER_II-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-electrical-engineering',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13546,14 +13555,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Electrical Engineering'
       },
       title: 'QP-CSM-26-010926-Optional-ELECTRICAL-ENGINEERING-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-ELECTRICAL-ENGINEERING-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-ELECTRICAL-ENGINEERING-PAPER_I-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-electrical-engineering-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13575,14 +13584,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Economics'
       },
       title: 'QP-CSM-26-010926-Optional-ECONOMICS-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-ECONOMICS-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-ECONOMICS-PAPER_II-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-economics-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13604,14 +13613,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Economics'
       },
       title: 'QP-CSM-26-010926-Optional-ECONOMICS-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-ECONOMICS-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-ECONOMICS-PAPER_I-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-economics-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13633,14 +13642,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Commerce Accountancy'
       },
       title: 'QP-CSM-26-010926-Optional-COMMERCE-ACCOUNTANCY PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-COMMERCE-ACCOUNTANCY%20PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-COMMERCE-ACCOUNTANCY-PAPER_II-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-commerce-accountancy-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13662,14 +13671,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Commerce Accountancy'
       },
       title: 'QP-CSM-26-010926-Optional-COMMERCE -ACCOUNTANCY-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-COMMERCE%20-ACCOUNTANCY-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-COMMERCE-ACCOUNTANCY-PAPER_I-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-commerce-accountancy-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13691,14 +13700,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Civil Engineering'
       },
       title: 'QP-CSM-26-010926-Optional-CIVIL-ENGINEERING-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-CIVIL-ENGINEERING-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-CIVIL-ENGINEERING-PAPER_II-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-civil-engineering-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13720,14 +13729,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Civil Engineering'
       },
       title: 'QP-CSM-26-010926-Optional-CIVIL-ENGINEERING-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-CIVIL-ENGINEERING-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-CIVIL-ENGINEERING-PAPER_I-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-civil-engineering-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13749,14 +13758,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Chemistry'
       },
       title: 'QP-CSM-26-010926-Optional-CHEMISTRY-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-CHEMISTRY-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-CHEMISTRY-PAPER_II-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-chemistry-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13778,14 +13787,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Chemistry'
       },
       title: 'QP-CSM-26-010926-Optional-CHEMISTRY-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-CHEMISTRY-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-CHEMISTRY-PAPER_I-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-chemistry-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13807,14 +13816,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Botany'
       },
       title: 'QP-CSM-26-010926-Optional-BOTANY-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-BOTANY-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-BOTANY-PAPER_II-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-botany-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13822,7 +13831,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-BOTANY-PAPER_II.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-BOTANY-PAPER_II-1.pdf'
       }
     },
     {
@@ -13836,14 +13845,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Botany'
       },
       title: 'QP-CSM-26-010926-Optional-BOTANY-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-BOTANY-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-BOTANY-PAPER_I-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-botany-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13851,7 +13860,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-BOTANY-PAPER_I.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-BOTANY-PAPER_I-1.pdf'
       }
     },
     {
@@ -13865,14 +13874,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Anthropology'
       },
       title: 'QP-CSM-26-010926-Optional-ANTHROPOLOGY-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-ANTHROPOLOGY-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-ANTHROPOLOGY-PAPER_II-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-anthropology-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13894,14 +13903,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Anthropology'
       },
       title: 'QP-CSM-26-010926-Optional-ANTHROPOLOGY-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-ANTHROPOLOGY-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-ANTHROPOLOGY-PAPER_I-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-anthropology-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13923,14 +13932,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Animal Husbandry Veterinary Science'
       },
       title: 'QP-CSM-26-010926-Optional-ANIMAL-HUSBANDRY-VETERINARY-SCIENCE-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-ANIMAL-HUSBANDRY-VETERINARY-SCIENCE-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-ANIMAL-HUSBANDRY-VETERINARY-SCIENCE-PAPER_II-2.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-animal-husbandry-veter',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13952,14 +13961,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Animal Husbandry Veterinary Science'
       },
       title: 'QP-CSM-26-010926-Optional-ANIMAL-HUSBANDRY-VETERINARY-SCIENCE-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-ANIMAL-HUSBANDRY-VETERINARY-SCIENCE-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-ANIMAL-HUSBANDRY-VETERINARY-SCIENCE-PAPER_I-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-animal-husbandry-veteri',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13981,14 +13990,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Agriculture'
       },
       title: 'QP-CSM-26-010926-Optional-AGRICULTURE_PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-AGRICULTURE_PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-AGRICULTURE_PAPER_II-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-agriculture-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14010,14 +14019,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Agriculture'
       },
       title: 'QP-CSM-26-010926-Optional-AGRICULTURE_PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-AGRICULTURE_PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-AGRICULTURE_PAPER_I-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-agriculture-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14040,14 +14049,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Literature · Urdu'
       },
       title: 'QP-CSM-26-010926-Lit-URDU-LITERATURE-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-URDU-LITERATURE-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-URDU-LITERATURE-PAPER_II.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-literature-urdu-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14070,14 +14079,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Literature · Urdu'
       },
       title: 'QP-CSM-26-010926-Lit-URDU-LITERATURE-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-URDU-LITERATURE-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-URDU-LITERATURE-PAPER_I.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-literature-urdu-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14100,14 +14109,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Telugu Literature · Telugu'
       },
       title: 'QP-CSM-26-010926-Lit-TELUGU-LITERATURE-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-TELUGU-LITERATURE-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-TELUGU-LITERATURE-PAPER_II.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-telugu-literature-telu',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14130,14 +14139,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Telugu Literature · Telugu'
       },
       title: 'QP-CSM-26-010926-Lit-TELUGU-LITERATURE-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-TELUGU-LITERATURE-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-TELUGU-LITERATURE-PAPER_I.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-telugu-literature-telug',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14160,14 +14169,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Tamil Literature · Tamil'
       },
       title: 'QP-CSM-26-010926-Lit-TAMIL-LITERATURE-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-TAMIL-LITERATURE-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-TAMIL-LITERATURE-PAPER_II.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-tamil-literature-tamil',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14190,14 +14199,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Tamil Literature · Tamil'
       },
       title: 'QP-CSM-26-010926-Lit-TAMIL-LITERATURE-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-TAMIL-LITERATURE-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-TAMIL-LITERATURE-PAPER_I.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-tamil-literature-tamil-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14220,14 +14229,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Sindhi Devanagari Literature · Sindhi'
       },
       title: 'QP-CSM-26-010926-Lit-SINDHI-DEVANAGARI-LITERATURE-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-SINDHI-DEVANAGARI-LITERATURE-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-SINDHI-DEVANAGARI-LITERATURE-PAPER_II.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-sindhi-devanagari-lite',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14250,14 +14259,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Sindhi Devanagari Literature · Sindhi'
       },
       title: 'QP-CSM-26-010926-Lit-SINDHI-DEVANAGARI-LITERATURE-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-SINDHI-DEVANAGARI-LITERATURE-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-SINDHI-DEVANAGARI-LITERATURE-PAPER_I.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-sindhi-devanagari-liter',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14280,14 +14289,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Sanskrit · Sanskrit'
       },
       title: 'QP-CSM-26-010926-Lit-SANSKRIT-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-SANSKRIT-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-SANSKRIT-PAPER_II.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-sanskrit-sanskrit-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14295,7 +14304,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-SANSKRIT-PAPER_II.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-SANSKRIT-PAPER_II.pdf'
       }
     },
     {
@@ -14310,14 +14319,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Sanskrit · Sanskrit'
       },
       title: 'QP-CSM-26-010926-Lit-SANSKRIT-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-SANSKRIT-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-SANSKRIT-PAPER_I.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-sanskrit-sanskrit-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14325,7 +14334,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-SANSKRIT-PAPER_I.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-SANSKRIT-PAPER_I.pdf'
       }
     },
     {
@@ -14340,14 +14349,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Punjabi · Punjabi'
       },
       title: 'QP-CSM-26-010926-Lit-PUNJABI-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-PUNJABI-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-PUNJABI-PAPER_II.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-punjabi-punjabi-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14355,7 +14364,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-PUNJABI-PAPER_II.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-PUNJABI-PAPER_II.pdf'
       }
     },
     {
@@ -14370,14 +14379,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Punjabi · Punjabi'
       },
       title: 'QP-CSM-26-010926-Lit-PUNJABI-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-PUNJABI-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-PUNJABI-PAPER_I.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-punjabi-punjabi-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14385,7 +14394,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-PUNJABI-PAPER_I.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-PUNJABI-PAPER_I.pdf'
       }
     },
     {
@@ -14400,14 +14409,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Marathi · Marathi'
       },
       title: 'QP-CSM-26-010926-Lit-MARATHI-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-MARATHI-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-MARATHI-PAPER_II.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-marathi-marathi-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14415,7 +14424,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-MARATHI-PAPER_II.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-MARATHI-PAPER_II.pdf'
       }
     },
     {
@@ -14430,14 +14439,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Marathi · Marathi'
       },
       title: 'QP-CSM-26-010926-Lit-MARATHI-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-MARATHI-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-MARATHI-PAPER_I.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-marathi-marathi-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14445,7 +14454,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-MARATHI-PAPER_I.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-MARATHI-PAPER_I.pdf'
       }
     },
     {
@@ -14460,14 +14469,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Manipuri · Manipuri'
       },
       title: 'QP-CSM-26-010926-Lit-MANIPURI-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-MANIPURI-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-MANIPURI-PAPER_II.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-manipuri-manipuri-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14475,7 +14484,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-MANIPURI-PAPER_II.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-MANIPURI-PAPER_II.pdf'
       }
     },
     {
@@ -14490,14 +14499,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Manipuri · Manipuri'
       },
       title: 'QP-CSM-26-010926-Lit-MANIPURI-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-MANIPURI-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-MANIPURI-PAPER_I.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-manipuri-manipuri-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14505,7 +14514,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-MANIPURI-PAPER_I.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-MANIPURI-PAPER_I.pdf'
       }
     },
     {
@@ -14520,14 +14529,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Malayalam · Malayalam'
       },
       title: 'QP-CSM-26-010926-Lit-MALAYALAM-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-MALAYALAM-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-MALAYALAM-PAPER_II.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-malayalam-malayalam-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14535,7 +14544,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-MALAYALAM-PAPER_II.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-MALAYALAM-PAPER_II.pdf'
       }
     },
     {
@@ -14550,14 +14559,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Malayalam · Malayalam'
       },
       title: 'QP-CSM-26-010926-Lit-MALAYALAM-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-MALAYALAM-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-MALAYALAM-PAPER_I.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-malayalam-malayalam-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14565,7 +14574,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-MALAYALAM-PAPER_I.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-MALAYALAM-PAPER_I.pdf'
       }
     },
     {
@@ -14580,14 +14589,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Maithili · Maithili'
       },
       title: 'QP-CSM-26-010926-Lit-MAITHILI-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-MAITHILI-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-MAITHILI-PAPER_II.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-maithili-maithili-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14595,7 +14604,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-MAITHILI-PAPER_II.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-MAITHILI-PAPER_II.pdf'
       }
     },
     {
@@ -14610,14 +14619,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Maithili · Maithili'
       },
       title: 'QP-CSM-26-010926-Lit-MAITHILI-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-MAITHILI-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-MAITHILI-PAPER_I.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-maithili-maithili-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14625,7 +14634,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-MAITHILI-PAPER_I.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-MAITHILI-PAPER_I.pdf'
       }
     },
     {
@@ -14640,14 +14649,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Kannada · Kannada'
       },
       title: 'QP-CSM-26-010926-Lit-KANNADA-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-KANNADA-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-KANNADA-PAPER_II.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-kannada-kannada-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14655,7 +14664,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-KANNADA-PAPER_II.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-KANNADA-PAPER_II.pdf'
       }
     },
     {
@@ -14670,14 +14679,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Kannada · Kannada'
       },
       title: 'QP-CSM-26-010926-Lit-KANNADA- PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-KANNADA-%20PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-KANNADA-PAPER_I.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-kannada-kannada-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14685,7 +14694,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-KANNADA-%20PAPER_I.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-KANNADA-PAPER_I.pdf'
       }
     },
     {
@@ -14700,14 +14709,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Hindi Literature · Hindi'
       },
       title: 'QP-CSM-26-010926-Lit-HINDI-LITERATURE-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-HINDI-LITERATURE-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-HINDI-LITERATURE-PAPER_II.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-hindi-literature-hindi',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14730,14 +14739,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Hindi Literature · Hindi'
       },
       title: 'QP-CSM-26-010926-Lit-HINDI-LITERATURE-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-HINDI-LITERATURE-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-HINDI-LITERATURE-PAPER_I.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-hindi-literature-hindi-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14760,14 +14769,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Gujarati · Gujarati'
       },
       title: 'QP-CSM-26-010926-Lit-GUJARATI-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-GUJARATI-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-GUJARATI-PAPER_II.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-gujarati-gujarati-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14775,7 +14784,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-GUJARATI-PAPER_II.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-GUJARATI-PAPER_II.pdf'
       }
     },
     {
@@ -14790,14 +14799,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Gujarati · Gujarati'
       },
       title: 'QP-CSM-26-010926-Lit-GUJARATI-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-GUJARATI-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-GUJARATI-PAPER_I.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-gujarati-gujarati-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14805,7 +14814,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-GUJARATI-PAPER_I.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-GUJARATI-PAPER_I.pdf'
       }
     },
     {
@@ -14820,14 +14829,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · English Literature · English'
       },
       title: 'QP-CSM-26-010926-Lit-ENGLISH-LITERATURE-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-ENGLISH-LITERATURE-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-ENGLISH-LITERATURE-PAPER_II.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-english-literature-eng',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14850,14 +14859,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · English Literature · English'
       },
       title: 'QP-CSM-26-010926-Lit-ENGLISH-LITERATURE-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-ENGLISH-LITERATURE-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-ENGLISH-LITERATURE-PAPER_I.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-english-literature-engl',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14880,14 +14889,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Bengali · Bengali'
       },
       title: 'QP-CSM-26-010926-Lit-BENGALI-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-BENGALI-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-BENGALI-PAPER_II.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-bengali-bengali-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14895,7 +14904,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-BENGALI-PAPER_II.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-BENGALI-PAPER_II.pdf'
       }
     },
     {
@@ -14910,14 +14919,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Bengali · Bengali'
       },
       title: 'QP-CSM-26-010926-Lit-BENGALI-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-BENGALI-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-BENGALI-PAPER_I.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-bengali-bengali-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14925,7 +14934,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-BENGALI-PAPER_I.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-BENGALI-PAPER_I.pdf'
       }
     },
     {
@@ -14940,14 +14949,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Assamese · Assamese'
       },
       title: 'QP-CSM-26-010926-Lit-ASSAMESE-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-ASSAMESE-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-ASSAMESE-PAPER_II-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-assamese-assamese-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14955,7 +14964,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-ASSAMESE-PAPER_II.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-ASSAMESE-PAPER_II-1.pdf'
       }
     },
     {
@@ -14970,14 +14979,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Assamese · Assamese'
       },
       title: 'QP-CSM-26-010926-Lit-ASSAMESE PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-ASSAMESE%20PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-ASSAMESE-PAPER_I-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-assamese-assamese-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14985,7 +14994,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-ASSAMESE%20PAPER_I.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-ASSAMESE-PAPER_I-1.pdf'
       }
     },
     {
@@ -14998,14 +15007,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Essay'
       },
       title: 'QP-CSM-26-010926-ESSAY.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-ESSAY.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-ESSAY-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-essay-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15013,7 +15022,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-ESSAY.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-ESSAY-1.pdf'
       }
     },
     {
@@ -15027,14 +15036,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Urdu · Urdu'
       },
       title: 'QP-CSM-26-010926-Compulsory-URDU.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-URDU.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-URDU.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-urdu-urdu-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15042,7 +15051,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-URDU.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-URDU.pdf'
       }
     },
     {
@@ -15056,14 +15065,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Telugu · Telugu'
       },
       title: 'QP-CSM-26-010926-Compulsory-TELUGU.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-TELUGU.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-TELUGU.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-telugu-telugu-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15071,7 +15080,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-TELUGU.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-TELUGU.pdf'
       }
     },
     {
@@ -15085,14 +15094,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Tamil · Tamil'
       },
       title: 'QP-CSM-26-010926-Compulsory-TAMIL.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-TAMIL.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-TAMIL.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-tamil-tamil-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15100,7 +15109,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-TAMIL.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-TAMIL.pdf'
       }
     },
     {
@@ -15114,14 +15123,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Sanskrit · Sanskrit'
       },
       title: 'QP-CSM-26-010926-Compulsory-SANSKRIT.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-SANSKRIT.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-SANSKRIT.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-sanskrit-sanskrit-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15129,7 +15138,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-SANSKRIT.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-SANSKRIT.pdf'
       }
     },
     {
@@ -15143,14 +15152,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Punjabi · Punjabi'
       },
       title: 'QP-CSM-26-010926-Compulsory-PUNJABI.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-PUNJABI.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-PUNJABI.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-punjabi-punjabi-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15158,7 +15167,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-PUNJABI.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-PUNJABI.pdf'
       }
     },
     {
@@ -15172,14 +15181,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Odia · Odia'
       },
       title: 'QP-CSM-26-010926-Compulsory-ODIA.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-ODIA.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-ODIA.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-odia-odia-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15187,7 +15196,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-ODIA.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-ODIA.pdf'
       }
     },
     {
@@ -15201,14 +15210,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Nepali · Nepali'
       },
       title: 'QP-CSM-26-010926-Compulsory-NEPALI.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-NEPALI.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-NEPALI.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-nepali-nepali-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15216,7 +15225,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-NEPALI.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-NEPALI.pdf'
       }
     },
     {
@@ -15230,14 +15239,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Marathi · Marathi'
       },
       title: 'QP-CSM-26-010926-Compulsory-MARATHI.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-MARATHI.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-MARATHI.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-marathi-marathi-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15245,7 +15254,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-MARATHI.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-MARATHI.pdf'
       }
     },
     {
@@ -15259,14 +15268,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Malayalam · Malayalam'
       },
       title: 'QP-CSM-26-010926-Compulsory-MALAYALAM.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-MALAYALAM.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-MALAYALAM.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-malayalam-malayalam-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15274,7 +15283,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-MALAYALAM.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-MALAYALAM.pdf'
       }
     },
     {
@@ -15288,14 +15297,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Maithili · Maithili'
       },
       title: 'QP-CSM-26-010926-Compulsory-MAITHILI.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-MAITHILI.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-MAITHILI.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-maithili-maithili-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15303,7 +15312,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-MAITHILI.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-MAITHILI.pdf'
       }
     },
     {
@@ -15317,14 +15326,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Kannada · Kannada'
       },
       title: 'QP-CSM-26-010926-Compulsory-KANNADA.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-KANNADA.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-KANNADA.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-kannada-kannada-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15332,7 +15341,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-KANNADA.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-KANNADA.pdf'
       }
     },
     {
@@ -15346,14 +15355,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Hindi · Hindi'
       },
       title: 'QP-CSM-26-010926-Compulsory-HINDI.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-HINDI.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-HINDI.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-hindi-hindi-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15361,7 +15370,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-HINDI.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-HINDI.pdf'
       }
     },
     {
@@ -15375,14 +15384,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Gujarati · Gujarati'
       },
       title: 'QP-CSM-26-010926-Compulsory-GUJARATI.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-GUJARATI.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-GUJARATI.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-gujarati-gujarati-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15390,7 +15399,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-GUJARATI.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-GUJARATI.pdf'
       }
     },
     {
@@ -15404,14 +15413,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · English · English'
       },
       title: 'QP-CSM-26-010926-Compulsory-ENGLISH.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-ENGLISH.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-ENGLISH.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-english-english-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15419,7 +15428,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-ENGLISH.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-ENGLISH.pdf'
       }
     },
     {
@@ -15433,14 +15442,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Bodo · Bodo'
       },
       title: 'QP-CSM-26-010926-Compulsory-BODO.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-BODO.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-BODO.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-bodo-bodo-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15448,7 +15457,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-BODO.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-BODO.pdf'
       }
     },
     {
@@ -15462,14 +15471,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Bengali · Bengali'
       },
       title: 'QP-CSM-26-010926-Compulsory-BENGALI.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-BENGALI.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-BENGALI.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-bengali-bengali-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15477,7 +15486,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-BENGALI.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-BENGALI.pdf'
       }
     },
     {
@@ -15491,14 +15500,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Assamese · Assamese'
       },
       title: 'QP-CSM-26-010926-Compulsory-ASSAMESE.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-ASSAMESE.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-ASSAMESE.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-assamese-assamese-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15506,7 +15515,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-ASSAMESE.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-ASSAMESE.pdf'
       }
     },
     {
@@ -15520,14 +15529,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-II · Zoology Csm'
       },
       title: 'ZOOLOGY-PAPER-II-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/ZOOLOGY-PAPER-II-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/zoology-paper-ii-1-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-ii-zoology-csm-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15535,7 +15544,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/ZOOLOGY-PAPER-II-QP-CSM-25-010925.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/07/zoology-paper-ii-1-1.pdf'
       }
     },
     {
@@ -15549,14 +15558,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-I · Zoology Csm'
       },
       title: 'ZOOLOGY-PAPER-I-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/ZOOLOGY-PAPER-I-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/zoology-paper-i-1-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-i-zoology-csm-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15564,7 +15573,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/ZOOLOGY-PAPER-I-QP-CSM-25-010925.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/07/zoology-paper-i-1-1.pdf'
       }
     },
     {
@@ -15579,14 +15588,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-II · Literature Csm · Urdu'
       },
       title: 'URDU-LITERATURE-PAPER-II-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/URDU-LITERATURE-PAPER-II-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/urdu-literature-paper-ii-8.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-ii-literature-csm-urdu-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15594,7 +15603,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/URDU-LITERATURE-PAPER-II-QP-CSM-25-010925.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/07/urdu-literature-paper-ii-8.pdf'
       }
     },
     {
@@ -15609,14 +15618,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-I · Literature Csm · Urdu'
       },
       title: 'URDU-LITERATURE-PAPER-I-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/URDU-LITERATURE-PAPER-I-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/urdu-literature-paper-i-8.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-i-literature-csm-urdu-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15624,7 +15633,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/URDU-LITERATURE-PAPER-I-QP-CSM-25-010925.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/07/urdu-literature-paper-i-8.pdf'
       }
     },
     {
@@ -15637,14 +15646,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Urdu'
       },
       title: 'URDU-COMPULSORY-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/URDU-COMPULSORY-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/urdu-compulsory-7.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-urdu-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15652,7 +15661,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/URDU-COMPULSORY-QP-CSM-25-010925.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/07/urdu-compulsory-7.pdf'
       }
     },
     {
@@ -15666,14 +15675,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Telugu Csm · Telugu'
       },
       title: 'TELUGU-COMPULSORY-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/TELUGU-COMPULSORY-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/telugu-compulsory-7.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-telugu-csm-telugu-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15681,7 +15690,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/TELUGU-COMPULSORY-QP-CSM-25-010925.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/07/telugu-compulsory-7.pdf'
       }
     },
     {
@@ -15696,14 +15705,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-II · Telugu (literature) Csm · Telugu'
       },
       title: 'TELUGU (LITERATURE) PAPER II-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/TELUGU%20%28LITERATURE%29%20PAPER%20II-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/telugu-literature-paper-ii-8.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-ii-telugu-literature-csm-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15726,14 +15735,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-I · Telugu (literature) Csm · Telugu'
       },
       title: 'TELUGU (LITERATURE) PAPER I-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/TELUGU%20%28LITERATURE%29%20PAPER%20I-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/telugu-literature-paper-i-8.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-i-telugu-literature-csm-t',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15756,14 +15765,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-I · Tamil Literature Csm · Tamil'
       },
       title: 'TAMIL-LITERATURE-PAPER-I-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/TAMIL-LITERATURE-PAPER-I-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/tamil-literature-paper-i-8.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-i-tamil-literature-csm-ta',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15771,7 +15780,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/TAMIL-LITERATURE-PAPER-I-QP-CSM-25-010925.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/07/tamil-literature-paper-i-8.pdf'
       }
     },
     {
@@ -15786,14 +15795,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-II · Tamil Literature Csm · Tamil'
       },
       title: 'TAMIL-LITERATURE-PAPER II-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/TAMIL-LITERATURE-PAPER%20II-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/tamil-literature-paper-ii-8.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-ii-tamil-literature-csm-t',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15815,14 +15824,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Tamil Csm · Tamil'
       },
       title: 'TAMIL-COMPULSORY-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/TAMIL-COMPULSORY-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/tamil-compulsory-7.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-tamil-csm-tamil-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15830,7 +15839,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/TAMIL-COMPULSORY-QP-CSM-25-010925.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/07/tamil-compulsory-7.pdf'
       }
     },
     {
@@ -15844,14 +15853,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-II · Statistics Csm'
       },
       title: 'STATISTICS-PAPER-II-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/STATISTICS-PAPER-II-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/statistics-paper-ii-2-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-ii-statistics-csm-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15859,7 +15868,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/STATISTICS-PAPER-II-QP-CSM-25-010925.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/07/statistics-paper-ii-2-1.pdf'
       }
     },
     {
@@ -15873,14 +15882,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-I · Statistics Csm'
       },
       title: 'STATISTICS-PAPER-I-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/STATISTICS-PAPER-I-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/statistics-paper-i-2-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-i-statistics-csm-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15888,7 +15897,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/STATISTICS-PAPER-I-QP-CSM-25-010925.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/07/statistics-paper-i-2-1.pdf'
       }
     },
     {
@@ -15902,14 +15911,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-II · Sociology Csm'
       },
       title: 'SOCIOLOGY-PAPER-II-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/SOCIOLOGY-PAPER-II-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/sociology-paper-ii-10.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-ii-sociology-csm-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15917,7 +15926,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/SOCIOLOGY-PAPER-II-QP-CSM-25-010925.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/07/sociology-paper-ii-10.pdf'
       }
     },
     {
@@ -15931,14 +15940,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-I · Sociology Csm'
       },
       title: 'SOCIOLOGY-PAPER-I-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/SOCIOLOGY-PAPER-I-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/sociology-paper-i-10.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-i-sociology-csm-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15946,7 +15955,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/SOCIOLOGY-PAPER-I-QP-CSM-25-010925.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/07/sociology-paper-i-10.pdf'
       }
     },
     {
@@ -15961,14 +15970,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-II · Sindhi Devanagari Literature Csm · Sindhi'
       },
       title: 'SINDHI-DEVANAGARI-LITERATURE-PAPER-II-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/SINDHI-DEVANAGARI-LITERATURE-PAPER-II-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/sindhi-devnagari-literature-paper-ii-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-ii-sindhi-devanagari-lite',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15991,14 +16000,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-I · Sindhi Devanagari Literature Csm · Sindhi'
       },
       title: 'SINDHI-DEVANAGARI-LITERATURE-PAPER-I-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/SINDHI-DEVANAGARI-LITERATURE-PAPER-I-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/sindhi-devnagari-literature-paper-i-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-i-sindhi-devanagari-liter',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -16020,14 +16029,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Sindhi Devanagari Csm · Sindhi'
       },
       title: 'SINDHI-DEVANAGARI-COMPULSORY-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/SINDHI-DEVANAGARI-COMPULSORY-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/sindhi-devanagari-compulsory-3.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-sindhi-devanagari-csm-sindhi-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -16050,14 +16059,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-II · Sanskrit Literature Csm · Sanskrit'
       },
       title: 'SANSKRIT-LITERATURE-PAPER-II-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/SANSKRIT-LITERATURE-PAPER-II-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/sanskrit-literature-paper-ii-8.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-ii-sanskrit-literature-cs',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -16080,14 +16089,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-I · Sanskrit Literature Csm · Sanskrit'
       },
       title: 'SANSKRIT-LITERATURE-PAPER-I-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/SANSKRIT-LITERATURE-PAPER-I-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/sanskrit-literature-paper-i-8.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-i-sanskrit-literature-csm',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -16109,14 +16118,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Sanskrit Csm · Sanskrit'
       },
       title: 'SANSKRIT-COMPULSORY-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/SANSKRIT-COMPULSORY-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/sanskrit-compulsory-7.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-sanskrit-csm-sanskrit-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -16124,7 +16133,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/SANSKRIT-COMPULSORY-QP-CSM-25-010925.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/07/sanskrit-compulsory-7.pdf'
       }
     },
     {
@@ -16139,14 +16148,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-II · Punjabi Literature Csm · Punjabi'
       },
       title: 'PUNJABI-LITERATURE-PAPER-II-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/PUNJABI-LITERATURE-PAPER-II-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/punjabi-literature-paper-ii-8.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-ii-punjabi-literature-csm',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -16169,14 +16178,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-I · Punjabi Literature Csm · Punjabi'
       },
       title: 'PUNJABI-LITERATURE-PAPER-I-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/PUNJABI-LITERATURE-PAPER-I-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/punjabi-literature-paper-i-8.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-i-punjabi-literature-csm-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -16198,14 +16207,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Punjabi Csm · Punjabi'
       },
       title: 'PUNJABI-COMPULSORY-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/PUNJABI-COMPULSORY-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/punjabi-compulsory-7.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-punjabi-csm-punjabi-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -16213,7 +16222,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/PUNJABI-COMPULSORY-QP-CSM-25-010925.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/07/punjabi-compulsory-7.pdf'
       }
     },
     {
@@ -16227,14 +16236,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-II · Public Administration Csm'
       },
       title: 'PUBLIC-ADMINISTRATION-PAPER-II-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/PUBLIC-ADMINISTRATION-PAPER-II-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/public-administration-paper-ii-10.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-ii-public-administration-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -16256,14 +16265,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-I · Public Administration Csm'
       },
       title: 'PUBLIC-ADMINISTRATION-PAPER-I-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/PUBLIC-ADMINISTRATION-PAPER-I-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/public-administration-paper-i-10.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-i-public-administration-c',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -16285,14 +16294,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-II · Psychology Csm'
       },
       title: 'PSYCHOLOGY-PAPER-II-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/PSYCHOLOGY-PAPER-II-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/psychology-paper-ii-10.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-ii-psychology-csm-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -16300,7 +16309,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/PSYCHOLOGY-PAPER-II-QP-CSM-25-010925.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/07/psychology-paper-ii-10.pdf'
       }
     },
     {
@@ -16314,14 +16323,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-I · Psychology Csm'
       },
       title: 'PSYCHOLOGY-PAPER-I-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/PSYCHOLOGY-PAPER-I-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/psychology-paper-i-10.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-i-psychology-csm-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -16329,7 +16338,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/PSYCHOLOGY-PAPER-I-QP-CSM-25-010925.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/07/psychology-paper-i-10.pdf'
       }
     },
     {
@@ -16343,14 +16352,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-II · Political Science Interanational Relations Csm'
       },
       title: 'POLITICAL-SCIENCE-INTERANATIONAL-RELATIONS-PAPER-II-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/POLITICAL-SCIENCE-INTERANATIONAL-RELATIONS-PAPER-II-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/political-science-and-international-relation-paper-ii-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-ii-political-science-inte',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -16372,14 +16381,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-I · Political Science Interanational Relations Csm'
       },
       title: 'POLITICAL-SCIENCE-INTERANATIONAL-RELATIONS-PAPER-I-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/POLITICAL-SCIENCE-INTERANATIONAL-RELATIONS-PAPER-I-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/political-science-and-international-relation-paper-i-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-i-political-science-inter',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -16401,14 +16410,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-II · Physics Csm'
       },
       title: 'PHYSICS-PAPER-II-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/PHYSICS-PAPER-II-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/physics-paper-ii-1-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-ii-physics-csm-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -16416,7 +16425,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/PHYSICS-PAPER-II-QP-CSM-25-010925.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/07/physics-paper-ii-1-1.pdf'
       }
     },
     {
@@ -16430,14 +16439,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-I · Physics Csm'
       },
       title: 'PHYSICS-PAPER-I-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/PHYSICS-PAPER-I-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/physics-paper-i-1-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-i-physics-csm-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -16445,7 +16454,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/PHYSICS-PAPER-I-QP-CSM-25-010925.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/07/physics-paper-i-1-1.pdf'
       }
     },
     {
@@ -16459,14 +16468,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-II · Philosophy Csm'
       },
       title: 'PHILOSOPHY-PAPER-II-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/PHILOSOPHY-PAPER-II-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/philosophy-paper-ii-10.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-ii-philosophy-csm-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -16474,7 +16483,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/PHILOSOPHY-PAPER-II-QP-CSM-25-010925.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/07/philosophy-paper-ii-10.pdf'
       }
     },
     {
@@ -16488,14 +16497,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-I · Philosophy Csm'
       },
       title: 'PHILOSOPHY-PAPER-I-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/PHILOSOPHY-PAPER-I-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/philosophy-paper-i-10.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-i-philosophy-csm-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -16503,7 +16512,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/PHILOSOPHY-PAPER-I-QP-CSM-25-010925.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/07/philosophy-paper-i-10.pdf'
       }
     },
     {
@@ -16516,14 +16525,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Odia'
       },
       title: 'ODIA-COMPULSORY-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/ODIA-COMPULSORY-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/odia-compulsory-5.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-odia-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -16531,7 +16540,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/ODIA-COMPULSORY-QP-CSM-25-010925.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/07/odia-compulsory-5.pdf'
       }
     },
     {
@@ -16545,14 +16554,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Nepali Csm · Nepali'
       },
       title: 'NEPALI-COMPULSORY-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/NEPALI-COMPULSORY-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/nepali-compulsory-7.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-nepali-csm-nepali-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -16560,7 +16569,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/NEPALI-COMPULSORY-QP-CSM-25-010925.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/07/nepali-compulsory-7.pdf'
       }
     },
     {
@@ -16574,14 +16583,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-II · Medical Science Csm'
       },
       title: 'MEDICAL-SCIENCE-PAPER-II-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/MEDICAL-SCIENCE-PAPER-II-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/medical-science-paper-ii-10.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-ii-medical-science-csm-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -16589,7 +16598,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/MEDICAL-SCIENCE-PAPER-II-QP-CSM-25-010925.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/07/medical-science-paper-ii-10.pdf'
       }
     },
     {
@@ -16603,14 +16612,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-I · Medical Science Csm'
       },
       title: 'MEDICAL-SCIENCE-PAPER-I-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/MEDICAL-SCIENCE-PAPER-I-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/medical-science-paper-i-10.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-i-medical-science-csm-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -16618,7 +16627,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/MEDICAL-SCIENCE-PAPER-I-QP-CSM-25-010925.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/07/medical-science-paper-i-10.pdf'
       }
     },
     {
@@ -16632,14 +16641,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-II · Mechanical Engineering Csm'
       },
       title: 'MECHANICAL-ENGINEERING-PAPER-II-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/MECHANICAL-ENGINEERING-PAPER-II-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/mechanical-engineering-paper-ii-2-2.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-ii-mechanical-engineering',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -16661,14 +16670,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-I · Mechanical Engineering Csm'
       },
       title: 'MECHANICAL-ENGINEERING-PAPER-I-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/MECHANICAL-ENGINEERING-PAPER-I-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/mechanical-engineering-paper-i-2-2.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-i-mechanical-engineering-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -16695,8 +16704,10 @@ export const UPSC_CSE_EXAM: Exam = {
       portalNote: 'the portal is the authority’s own sign-in page, named in this record rather than in the row; it is not a direct link to the document',
       provenance: {
         id: 'prov-exam-upsc-cse-2026-admit-card-exam-2026-05-15',
-        documentTitle: 'Civil Services (Preliminary) Examination, 2026',
-        officialUrl: 'https://www.upsc.gov.in/examinations/Civil%20Services%20%28Preliminary%29%20Examination%2C%202026',
+        // The examination page this row was read from was removed when upsc.gov.in was rebuilt (19 Nov
+        // 2026), and the new Previous Exam Details lists no admit-card row for CS(P) 2026: no link remains.
+        documentTitle: 'Civil Services (Preliminary) Examination, 2026 — the Commission’s examination page, read 2026-09-22 (removed from upsc.gov.in in November 2026)',
+        officialUrl: '',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-05-15',
@@ -16722,20 +16733,20 @@ export const UPSC_CSE_EXAM: Exam = {
       stageRef: 'preliminary',
       declaredAt: '2026-06-15',
       declaredPrecision: 'DAY',
-      documentUrl: 'https://www.upsc.gov.in/sites/default/files/WR-CSP-2026-RollList-Engl-150626.pdf',
+      documentUrl: 'https://www.upsc.gov.in/uploads/2026/06/WR-CSP-2026-RollList-Engl-150626.pdf',
       portalUrl: 'https://upsconline.nic.in/',
       provenance: {
         id: 'prov-exam-upsc-cse-2026-result-written-result-preliminary-2026-06-15',
-        documentTitle: 'Civil Services (Preliminary) Examination, 2026',
-        officialUrl: 'https://www.upsc.gov.in/examinations/Civil%20Services%20%28Preliminary%29%20Examination%2C%202026',
+        documentTitle: 'UPSC — Previous Exam Details: Civil Services (Preliminary) Examination, 2026',
+        officialUrl: 'https://www.upsc.gov.in/previous-exam-details/',
         pageNumber: 1,
-        clauseNumber: 'pattern',
-        publishedDate: '2026-09-23',
-        verifiedDate: '2026-09-23',
-        verifiedBy: 'GovOS exam builder — read from the source',
+        clauseNumber: 'Civil Services (Preliminary) Examination, 2026 — Written Result',
+        publishedDate: '2026-06-15',
+        verifiedDate: UPSC_LINK_CHECK,
+        verifiedBy: 'GovOS exam builder read the Commission’s examination page on 2026-09-23; re-read from Previous Exam Details on 2026-12-03 after upsc.gov.in was rebuilt',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'Written Result WR-CSP-2026-RollList-Engl-150626.pdf 15/06/2026 https://www.upsc.gov.in/sites/default/files/WR-CSP-2026-RollList-Engl-150626.pdf'
+        excerptText: 'Civil Services (Preliminary) Examination, 2026 · Written Result · 15/06/2026 · WR-CSP-2026-RollList-Engl-150626.pdf'
       }
     },
     {
@@ -16752,20 +16763,20 @@ export const UPSC_CSE_EXAM: Exam = {
       stageRef: 'preliminary',
       declaredAt: '2026-06-18',
       declaredPrecision: 'DAY',
-      documentUrl: 'https://www.upsc.gov.in/sites/default/files/WR-NameList-CSP-2026-Engl-18062026.pdf',
+      documentUrl: 'https://web.archive.org/web/20261001115554/https://www.upsc.gov.in/sites/default/files/WR-NameList-CSP-2026-Engl-18062026.pdf',
       portalUrl: 'https://upsconline.nic.in/',
       provenance: {
         id: 'prov-exam-upsc-cse-2026-result-written-result-preliminary-2026-06-18',
-        documentTitle: 'Civil Services (Preliminary) Examination, 2026',
-        officialUrl: 'https://www.upsc.gov.in/examinations/Civil%20Services%20%28Preliminary%29%20Examination%2C%202026',
+        documentTitle: 'UPSC Press Note — Result of the Civil Services (Preliminary) Examination, 2026 (names), dated 18 June 2026 — the Internet Archive’s copy of UPSC’s file; UPSC’s rebuilt site no longer lists it',
+        officialUrl: 'https://web.archive.org/web/20261001115554/https://web.archive.org/web/20261001115554/https://www.upsc.gov.in/sites/default/files/WR-NameList-CSP-2026-Engl-18062026.pdf',
         pageNumber: 1,
-        clauseNumber: 'pattern',
-        publishedDate: '2026-09-23',
-        verifiedDate: '2026-09-23',
-        verifiedBy: 'GovOS exam builder — read from the source',
+        clauseNumber: 'Whole document',
+        publishedDate: '2026-06-18',
+        verifiedDate: UPSC_LINK_CHECK,
+        verifiedBy: 'GovOS exam builder read the row “Written Result (with name) … 18/06/2026” on the Commission’s examination page on 2026-09-23; that page was removed when upsc.gov.in was rebuilt (19 Nov 2026)',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'Written Result (with name) WR-NameList-CSP-2026-Engl-18062026.pdf 18/06/2026 https://www.upsc.gov.in/sites/default/files/WR-NameList-CSP-2026-Engl-18062026.pdf'
+        excerptText: 'In continuation of the Press Note dated 15/06/2026 declaring the Roll Number Wise Result of the Civil Services (Preliminary) Examination, 2026 held on 24/05/2026'
       }
     }
   ],
@@ -16800,10 +16811,10 @@ export const UPSC_CSE_EXAM: Exam = {
     {
       id: 'corr-upsc-02',
       title: 'Last date for applications extended from 24 February to 27 February 2026, 6:00 PM',
-      noticeNumber: 'UPSC — Civil Services (Preliminary) Examination, 2026 (Commission’s examination page)',
+      noticeNumber: 'UPSC — Civil Services (Preliminary) Examination, 2026 (Commission’s examination page; now its Archived Examination Notifications table)',
       publishedDate: '2026-02-04',
       effectiveDate: '2026-02-24',
-      summary: 'Examination Notice No. 05/2026-CSE, including its 06.02.2026 revision, prints 24 February 2026 till 6:00 PM as the last date for online applications. The Commission’s own examination page for CS(P) 2026 records the Last Date for Receipt of Applications as 27/02/2026 - 6:00pm. GovOS follows the page, which is the later statement, and keeps the notice’s date struck through rather than deleting it.',
+      summary: 'Examination Notice No. 05/2026-CSE, including its 06.02.2026 revision, prints 24 February 2026 till 6:00 PM as the last date for online applications. The Commission’s own examination page for CS(P) 2026 recorded the Last Date for Receipt of Applications as 27/02/2026 - 6:00pm (read 2026-09-15); since upsc.gov.in was rebuilt in November 2026 the same date is printed in its Archived Examination Notifications table as 27/02/2026, 06:00 PM. GovOS follows the Commission’s later statement and keeps the notice’s date struck through rather than deleting it.',
       pdfUrl: UPSC_CSE_PAGE_URL,
       status: 'ACTIVE',
       diffSummary: 'Last date: 24-02-2026, 6:00 PM (notice) → 27-02-2026, 6:00 PM (Commission’s examination page).'
@@ -16815,7 +16826,7 @@ export const UPSC_CSE_EXAM: Exam = {
       publishedDate: '2026-06-18',
       effectiveDate: '2026-06-18',
       summary: 'The 4 February notice said the number of vacancies was expected to be approximately 933 and might change once the Cadre Controlling Authorities firmed up their numbers. The Preliminary result press note records 1,016 vacancies notified for CSE 2026, against which 13,343 candidates were shortlisted for the Main Examination.',
-      pdfUrl: 'https://www.upsc.gov.in/sites/default/files/WR-NameList-CSP-2026-Engl-18062026.pdf',
+      pdfUrl: 'https://web.archive.org/web/20261001115554/https://www.upsc.gov.in/sites/default/files/WR-NameList-CSP-2026-Engl-18062026.pdf',
       status: 'ACTIVE',
       diffSummary: 'Vacancies: approx. 933 (notice, 04-02-2026) → 1,016 (press note, 18-06-2026).'
     }
@@ -16869,7 +16880,7 @@ export const UPSC_CSE_EXAM: Exam = {
       officialTag: 'UPSC — PRIMARY NOTIFICATION (PDF, 2.9 MB)',
       recommendedFor: 'The one document that governs the cycle: eligibility, attempts, fee, scheme, the full syllabus (Section III) and the list of services. Verify every claim, including GovOS’s, against it.',
       description: 'The Commission’s notice for the Civil Services (Preliminary) Examination, 2026, hosted on upsc.gov.in. Sections I–III carry the services, eligibility, scheme and syllabi; the appendices carry the rules, centres and certificate formats. GovOS links to the file on the UPSC server rather than keeping a copy.',
-      linkVerifiedDate: UPSC_CHECK,
+      linkVerifiedDate: UPSC_LINK_CHECK,
       isEssential: true,
       provenance: officialSource('prov-res-upsc-notice', 'UPSC CSE 2026 — Examination Notice No. 05/2026-CSE', UPSC_NOTICE_URL, 200)
     },
@@ -16884,7 +16895,7 @@ export const UPSC_CSE_EXAM: Exam = {
       officialTag: 'UPSC — APPLICATION, e-ADMIT CARD, QPReP',
       recommendedFor: 'Registering (URN), applying, downloading the e-Admit Card, paying the Mains fee and filing question-paper representations.',
       description: 'The only portal for the Civil Services Examination application. Four modules — account, Universal Registration, Common Application Form, exam-specific form — and the e-Admit Card download. No admit card is sent by post or email.',
-      linkVerifiedDate: UPSC_CHECK,
+      linkVerifiedDate: UPSC_LINK_CHECK,
       isEssential: true,
       provenance: officialSource('prov-res-upsc-portal', 'UPSC Online Application Portal', 'https://upsconline.nic.in', 200)
     },
@@ -16895,13 +16906,13 @@ export const UPSC_CSE_EXAM: Exam = {
       author: 'Union Public Service Commission',
       type: 'OFFICIAL_PORTAL',
       resourceFormat: 'OFFICIAL_PORTAL',
-      url: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+      url: 'https://www.upsc.gov.in/exam-documents/question-papers/',
       officialTag: 'UPSC — QUESTION PAPER ARCHIVE',
       recommendedFor: 'The real papers, as printed. Start every subject by reading five years of them.',
       description: 'UPSC publishes each question booklet after the examination — Preliminary GS-I and GS-II, and every Main paper including all optionals. This page lists them by examination and year.',
-      linkVerifiedDate: UPSC_CHECK,
+      linkVerifiedDate: UPSC_LINK_CHECK,
       isEssential: true,
-      provenance: officialSource('prov-res-upsc-pyq-page', 'UPSC Previous Question Papers', 'https://www.upsc.gov.in/examinations/previous-question-papers', 200)
+      provenance: officialSource('prov-res-upsc-pyq-page', 'UPSC Previous Question Papers', 'https://www.upsc.gov.in/exam-documents/question-papers/', 200)
     },
     {
       id: 'res-upsc-qp-2026-gs1',
@@ -16910,14 +16921,14 @@ export const UPSC_CSE_EXAM: Exam = {
       author: 'Union Public Service Commission',
       type: 'OFFICIAL_PDF',
       resourceFormat: 'DIRECT_PDF',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP_CSP_2026_GENERAL_STUDIES_PAPER-I_25052026.pdf',
-      directPdfUrl: 'https://www.upsc.gov.in/sites/default/files/QP_CSP_2026_GENERAL_STUDIES_PAPER-I_25052026.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/QP_CSP_2026_GENERAL_STUDIES_PAPER-I_25052026.pdf',
+      directPdfUrl: 'https://www.upsc.gov.in/uploads/2026/07/QP_CSP_2026_GENERAL_STUDIES_PAPER-I_25052026.pdf',
       downloadFileName: 'QP_CSP_2026_GENERAL_STUDIES_PAPER-I_25052026.pdf',
       officialTag: 'UPSC — 2026 PAPER (100 questions, 200 marks, 2 hours)',
       recommendedFor: 'The most recent GS Paper-I, exactly as candidates saw it on 24 May 2026.',
       description: 'The Series-A booklet of the 2026 Preliminary GS Paper-I published by UPSC the day after the examination. Scanned, so search does not work inside it; read it as a paper.',
-      linkVerifiedDate: UPSC_CHECK,
-      provenance: officialSource('prov-res-upsc-qp-2026-gs1', 'CSE 2026 Preliminary — GS Paper-I', 'https://www.upsc.gov.in/sites/default/files/QP_CSP_2026_GENERAL_STUDIES_PAPER-I_25052026.pdf', 200)
+      linkVerifiedDate: UPSC_LINK_CHECK,
+      provenance: officialSource('prov-res-upsc-qp-2026-gs1', 'CSE 2026 Preliminary — GS Paper-I', 'https://www.upsc.gov.in/uploads/2026/07/QP_CSP_2026_GENERAL_STUDIES_PAPER-I_25052026.pdf', 200)
     },
     {
       id: 'res-upsc-qp-2026-gs2',
@@ -16926,14 +16937,14 @@ export const UPSC_CSE_EXAM: Exam = {
       author: 'Union Public Service Commission',
       type: 'OFFICIAL_PDF',
       resourceFormat: 'DIRECT_PDF',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP_CSP_2026_GENERAL_STUDIES_PAPER-II_25052026.pdf',
-      directPdfUrl: 'https://www.upsc.gov.in/sites/default/files/QP_CSP_2026_GENERAL_STUDIES_PAPER-II_25052026.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/QP_CSP_2026_GENERAL_STUDIES_PAPER-II_25052026.pdf',
+      directPdfUrl: 'https://www.upsc.gov.in/uploads/2026/07/QP_CSP_2026_GENERAL_STUDIES_PAPER-II_25052026.pdf',
       downloadFileName: 'QP_CSP_2026_GENERAL_STUDIES_PAPER-II_25052026.pdf',
       officialTag: 'UPSC — 2026 PAPER (80 questions, 200 marks, 2 hours, qualifying 33%)',
       recommendedFor: 'Calibrating CSAT: time yourself on the real 80 questions before assuming it is a formality.',
       description: 'The Series-A booklet of the 2026 CSAT paper published by UPSC the day after the examination.',
-      linkVerifiedDate: UPSC_CHECK,
-      provenance: officialSource('prov-res-upsc-qp-2026-gs2', 'CSE 2026 Preliminary — GS Paper-II (CSAT)', 'https://www.upsc.gov.in/sites/default/files/QP_CSP_2026_GENERAL_STUDIES_PAPER-II_25052026.pdf', 200)
+      linkVerifiedDate: UPSC_LINK_CHECK,
+      provenance: officialSource('prov-res-upsc-qp-2026-gs2', 'CSE 2026 Preliminary — GS Paper-II (CSAT)', 'https://www.upsc.gov.in/uploads/2026/07/QP_CSP_2026_GENERAL_STUDIES_PAPER-II_25052026.pdf', 200)
     },
     {
       id: 'res-upsc-qp-2026-essay',
@@ -16942,14 +16953,14 @@ export const UPSC_CSE_EXAM: Exam = {
       author: 'Union Public Service Commission',
       type: 'OFFICIAL_PDF',
       resourceFormat: 'DIRECT_PDF',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-ESSAY.pdf',
-      directPdfUrl: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-ESSAY.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-ESSAY-1.pdf',
+      directPdfUrl: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-ESSAY-1.pdf',
       downloadFileName: 'QP-CSM-26-010926-ESSAY.pdf',
       officialTag: 'UPSC — 2026 MAIN PAPER I (250 marks)',
       recommendedFor: 'Practising the Essay paper on this year’s topics.',
       description: 'The Essay paper of the Civil Services (Main) Examination, 2026, published by UPSC on 1 September 2026.',
-      linkVerifiedDate: UPSC_CHECK,
-      provenance: officialSource('prov-res-upsc-qp-2026-essay', 'CSE 2026 Main — Essay', 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-ESSAY.pdf', 200)
+      linkVerifiedDate: UPSC_LINK_CHECK,
+      provenance: officialSource('prov-res-upsc-qp-2026-essay', 'CSE 2026 Main — Essay', 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-ESSAY-1.pdf', 200)
     },
     {
       id: 'res-upsc-qp-2026-gs-i',
@@ -16958,14 +16969,14 @@ export const UPSC_CSE_EXAM: Exam = {
       author: 'Union Public Service Commission',
       type: 'OFFICIAL_PDF',
       resourceFormat: 'DIRECT_PDF',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-GENERAL%20STUDIES%20PAPER%20-%20I.pdf',
-      directPdfUrl: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-GENERAL%20STUDIES%20PAPER%20-%20I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-GENERAL-STUDIES-PAPER-I-2.pdf',
+      directPdfUrl: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-GENERAL-STUDIES-PAPER-I-2.pdf',
       downloadFileName: 'QP-CSM-26-GS-I.pdf',
       officialTag: 'UPSC — 2026 MAIN PAPER II (250 marks)',
       recommendedFor: 'History, culture, geography and society answer-writing on the real 2026 questions.',
       description: 'General Studies Paper-I of the Main Examination, 2026, as published by UPSC.',
-      linkVerifiedDate: UPSC_CHECK,
-      provenance: officialSource('prov-res-upsc-qp-2026-gs-i', 'CSE 2026 Main — GS Paper-I', 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-GENERAL%20STUDIES%20PAPER%20-%20I.pdf', 200)
+      linkVerifiedDate: UPSC_LINK_CHECK,
+      provenance: officialSource('prov-res-upsc-qp-2026-gs-i', 'CSE 2026 Main — GS Paper-I', 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-GENERAL-STUDIES-PAPER-I-2.pdf', 200)
     },
     {
       id: 'res-upsc-qp-2026-gs-ii',
@@ -16974,14 +16985,14 @@ export const UPSC_CSE_EXAM: Exam = {
       author: 'Union Public Service Commission',
       type: 'OFFICIAL_PDF',
       resourceFormat: 'DIRECT_PDF',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-GENERAL-STUDIES-PAPER%20-%20II.pdf',
-      directPdfUrl: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-GENERAL-STUDIES-PAPER%20-%20II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-GENERAL-STUDIES-PAPER-II-1.pdf',
+      directPdfUrl: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-GENERAL-STUDIES-PAPER-II-1.pdf',
       downloadFileName: 'QP-CSM-26-GS-II.pdf',
       officialTag: 'UPSC — 2026 MAIN PAPER III (250 marks)',
       recommendedFor: 'Polity, governance, social justice and international relations answer-writing.',
       description: 'General Studies Paper-II of the Main Examination, 2026, as published by UPSC.',
-      linkVerifiedDate: UPSC_CHECK,
-      provenance: officialSource('prov-res-upsc-qp-2026-gs-ii', 'CSE 2026 Main — GS Paper-II', 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-GENERAL-STUDIES-PAPER%20-%20II.pdf', 200)
+      linkVerifiedDate: UPSC_LINK_CHECK,
+      provenance: officialSource('prov-res-upsc-qp-2026-gs-ii', 'CSE 2026 Main — GS Paper-II', 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-GENERAL-STUDIES-PAPER-II-1.pdf', 200)
     },
     {
       id: 'res-upsc-qp-2026-gs-iii',
@@ -16990,14 +17001,14 @@ export const UPSC_CSE_EXAM: Exam = {
       author: 'Union Public Service Commission',
       type: 'OFFICIAL_PDF',
       resourceFormat: 'DIRECT_PDF',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-GENERAL-STUDIES-PAPER-III.pdf',
-      directPdfUrl: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-GENERAL-STUDIES-PAPER-III.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-GENERAL-STUDIES-PAPER-III-1.pdf',
+      directPdfUrl: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-GENERAL-STUDIES-PAPER-III-1.pdf',
       downloadFileName: 'QP-CSM-26-GS-III.pdf',
       officialTag: 'UPSC — 2026 MAIN PAPER IV (250 marks)',
       recommendedFor: 'Economy, science, environment, security and disaster-management answer-writing.',
       description: 'General Studies Paper-III of the Main Examination, 2026, as published by UPSC.',
-      linkVerifiedDate: UPSC_CHECK,
-      provenance: officialSource('prov-res-upsc-qp-2026-gs-iii', 'CSE 2026 Main — GS Paper-III', 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-GENERAL-STUDIES-PAPER-III.pdf', 200)
+      linkVerifiedDate: UPSC_LINK_CHECK,
+      provenance: officialSource('prov-res-upsc-qp-2026-gs-iii', 'CSE 2026 Main — GS Paper-III', 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-GENERAL-STUDIES-PAPER-III-1.pdf', 200)
     },
     {
       id: 'res-upsc-qp-2026-gs-iv',
@@ -17006,14 +17017,14 @@ export const UPSC_CSE_EXAM: Exam = {
       author: 'Union Public Service Commission',
       type: 'OFFICIAL_PDF',
       resourceFormat: 'DIRECT_PDF',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-GENERAL-STUDIES-PAPER-IV.pdf',
-      directPdfUrl: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-GENERAL-STUDIES-PAPER-IV.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-GENERAL-STUDIES-PAPER-IV-1.pdf',
+      directPdfUrl: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-GENERAL-STUDIES-PAPER-IV-1.pdf',
       downloadFileName: 'QP-CSM-26-GS-IV.pdf',
       officialTag: 'UPSC — 2026 MAIN PAPER V (250 marks)',
       recommendedFor: 'Ethics theory and the case studies exactly as set in 2026.',
       description: 'General Studies Paper-IV of the Main Examination, 2026, as published by UPSC.',
-      linkVerifiedDate: UPSC_CHECK,
-      provenance: officialSource('prov-res-upsc-qp-2026-gs-iv', 'CSE 2026 Main — GS Paper-IV', 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-GENERAL-STUDIES-PAPER-IV.pdf', 200)
+      linkVerifiedDate: UPSC_LINK_CHECK,
+      provenance: officialSource('prov-res-upsc-qp-2026-gs-iv', 'CSE 2026 Main — GS Paper-IV', 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-GENERAL-STUDIES-PAPER-IV-1.pdf', 200)
     },
     {
       id: 'res-upsc-cutoffs',
@@ -17022,12 +17033,12 @@ export const UPSC_CSE_EXAM: Exam = {
       author: 'Union Public Service Commission',
       type: 'OFFICIAL_PORTAL',
       resourceFormat: 'OFFICIAL_PORTAL',
-      url: 'https://www.upsc.gov.in/examinations/cutoff-marks',
+      url: 'https://www.upsc.gov.in/exam-documents/cut-off-marks/',
       officialTag: 'UPSC — MINIMUM QUALIFYING MARKS, BY YEAR',
       recommendedFor: 'Seeing the real bar for each stage and category, from the Commission, not from a coaching estimate.',
       description: 'UPSC publishes, after each final result, the marks secured by the last recommended candidate at the Preliminary, Main and Final stages for every category. The 2025 sheet (CSE_2025_Cut-OffMks_Eng_09032026.pdf) is the latest; GovOS’s cut-off table is read from these sheets.',
-      linkVerifiedDate: UPSC_CHECK,
-      provenance: officialSource('prov-res-upsc-cutoffs', 'UPSC Cut-off Marks', 'https://www.upsc.gov.in/examinations/cutoff-marks', 200)
+      linkVerifiedDate: UPSC_LINK_CHECK,
+      provenance: officialSource('prov-res-upsc-cutoffs', 'UPSC Cut-off Marks', 'https://www.upsc.gov.in/exam-documents/cut-off-marks/', 200)
     },
     {
       id: 'res-upsc-calendar-2027',
@@ -17036,14 +17047,14 @@ export const UPSC_CSE_EXAM: Exam = {
       author: 'Union Public Service Commission',
       type: 'OFFICIAL_PDF',
       resourceFormat: 'DIRECT_PDF',
-      url: 'https://www.upsc.gov.in/sites/default/files/Calendar-Year-2027-Engl-200526.pdf',
-      directPdfUrl: 'https://www.upsc.gov.in/sites/default/files/Calendar-Year-2027-Engl-200526.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/06/Calendar-Year-2027-Engl-200526.pdf',
+      directPdfUrl: 'https://www.upsc.gov.in/uploads/2026/06/Calendar-Year-2027-Engl-200526.pdf',
       downloadFileName: 'Calendar-Year-2027-Engl-200526.pdf',
       officialTag: 'UPSC — NEXT CYCLE DATES (published 20 May 2026)',
       recommendedFor: 'Planning the 2027 attempt: notification 13 Jan 2027, last date 2 Feb 2027, Prelims 23 May 2027, Mains from 20 Aug 2027.',
       description: 'The Commission’s annual calendar for 2027. The CSE 2027 dates on GovOS’s timeline are read from row 9 (Preliminary) and row 19 (Main) of this document.',
-      linkVerifiedDate: UPSC_CHECK,
-      provenance: officialSource('prov-res-upsc-calendar-2027', 'UPSC Calendar of Examinations, 2027', 'https://www.upsc.gov.in/sites/default/files/Calendar-Year-2027-Engl-200526.pdf', 200)
+      linkVerifiedDate: UPSC_LINK_CHECK,
+      provenance: officialSource('prov-res-upsc-calendar-2027', 'UPSC Calendar of Examinations, 2027', 'https://www.upsc.gov.in/uploads/2026/06/Calendar-Year-2027-Engl-200526.pdf', 200)
     },
     {
       id: 'res-upsc-mains-press',
@@ -17052,14 +17063,14 @@ export const UPSC_CSE_EXAM: Exam = {
       author: 'Union Public Service Commission',
       type: 'OFFICIAL_PDF',
       resourceFormat: 'DIRECT_PDF',
-      url: 'https://www.upsc.gov.in/sites/default/files/PressNote-CSM-2026-Engl-190826.pdf',
-      directPdfUrl: 'https://www.upsc.gov.in/sites/default/files/PressNote-CSM-2026-Engl-190826.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/PressNote-CSM-2026-Engl-190826.pdf',
+      directPdfUrl: 'https://www.upsc.gov.in/uploads/2026/09/PressNote-CSM-2026-Engl-190826.pdf',
       downloadFileName: 'PressNote-CSM-2026-Engl-190826.pdf',
       officialTag: 'UPSC — PRESS NOTE, 19 AUG 2026',
       recommendedFor: 'Confirming the Main Examination dates and the representation window from the Commission itself.',
       description: 'States that the Main Examination is held 21–23 and 29–30 August 2026 and that the Question Paper Representation Portal is open 31 August to 4 September 2026 on upsconline.nic.in.',
-      linkVerifiedDate: UPSC_CHECK,
-      provenance: officialSource('prov-res-upsc-mains-press', 'CSE 2026 — Main Examination press note', 'https://www.upsc.gov.in/sites/default/files/PressNote-CSM-2026-Engl-190826.pdf', 200)
+      linkVerifiedDate: UPSC_LINK_CHECK,
+      provenance: officialSource('prov-res-upsc-mains-press', 'CSE 2026 — Main Examination press note', 'https://www.upsc.gov.in/uploads/2026/09/PressNote-CSM-2026-Engl-190826.pdf', 200)
     },
     {
       id: 'res-upsc-prelims-result',
@@ -17068,14 +17079,14 @@ export const UPSC_CSE_EXAM: Exam = {
       author: 'Union Public Service Commission',
       type: 'OFFICIAL_PDF',
       resourceFormat: 'DIRECT_PDF',
-      url: 'https://www.upsc.gov.in/sites/default/files/WR-NameList-CSP-2026-Engl-18062026.pdf',
-      directPdfUrl: 'https://www.upsc.gov.in/sites/default/files/WR-NameList-CSP-2026-Engl-18062026.pdf',
+      url: 'https://web.archive.org/web/20261001115554/https://www.upsc.gov.in/sites/default/files/WR-NameList-CSP-2026-Engl-18062026.pdf',
+      directPdfUrl: 'https://web.archive.org/web/20261001115554/https://www.upsc.gov.in/sites/default/files/WR-NameList-CSP-2026-Engl-18062026.pdf',
       downloadFileName: 'WR-NameList-CSP-2026-Engl-18062026.pdf',
       officialTag: 'UPSC — PRESS NOTE, 18 JUN 2026 (505 pages)',
       recommendedFor: 'Checking the Mains window, the ₹200 fee and the revised vacancy figure of 1,016.',
       description: 'Declares the 13,343 candidates qualified for the Main Examination, the 19–28 June window for fee, scribe and cadre preferences, and records 1,016 vacancies notified for CSE 2026.',
-      linkVerifiedDate: UPSC_CHECK,
-      provenance: officialSource('prov-res-upsc-prelims-result', 'CSE 2026 — Preliminary result press note', 'https://www.upsc.gov.in/sites/default/files/WR-NameList-CSP-2026-Engl-18062026.pdf', 200)
+      linkVerifiedDate: UPSC_LINK_CHECK,
+      provenance: officialSource('prov-res-upsc-prelims-result', 'CSE 2026 — Preliminary result press note', 'https://web.archive.org/web/20261001115554/https://www.upsc.gov.in/sites/default/files/WR-NameList-CSP-2026-Engl-18062026.pdf', 200)
     },
     {
       id: 'res-upsc-constitution',
@@ -17088,7 +17099,7 @@ export const UPSC_CSE_EXAM: Exam = {
       officialTag: 'GOVERNMENT OF INDIA — PRIMARY TEXT',
       recommendedFor: 'GS-II and the Prelims polity questions: read the articles themselves, then the commentary.',
       description: 'The Legislative Department’s page for the Constitution of India as amended, with the full text and the amendment acts. Every polity claim in GovOS should be checkable here.',
-      linkVerifiedDate: UPSC_CHECK,
+      linkVerifiedDate: UPSC_LINK_CHECK,
       isEssential: true,
       provenance: officialSource('prov-res-upsc-constitution', 'The Constitution of India — official text', 'https://legislative.gov.in/constitution-of-india/', 200)
     },
@@ -17103,7 +17114,7 @@ export const UPSC_CSE_EXAM: Exam = {
       officialTag: 'GOVERNMENT OF INDIA — STATUTES',
       recommendedFor: 'Governance and social-justice questions that turn on what a statute actually says.',
       description: 'The official repository of Central and State Acts with amendments, rules and notifications.',
-      linkVerifiedDate: UPSC_CHECK,
+      linkVerifiedDate: UPSC_LINK_CHECK,
       provenance: officialSource('prov-res-upsc-indiacode', 'India Code', 'https://www.indiacode.nic.in/', 200)
     },
     {
@@ -17117,7 +17128,7 @@ export const UPSC_CSE_EXAM: Exam = {
       officialTag: 'GOVERNMENT OF INDIA — DAILY RELEASES',
       recommendedFor: 'Current affairs from the source: schemes, cabinet decisions, reports, in the government’s own words.',
       description: 'Every press release of the Government of India, searchable by ministry and date. The primary source most current-affairs compilations are built from.',
-      linkVerifiedDate: UPSC_CHECK,
+      linkVerifiedDate: UPSC_LINK_CHECK,
       isEssential: true,
       provenance: officialSource('prov-res-upsc-pib', 'Press Information Bureau', 'https://pib.gov.in/', 200)
     },
@@ -17132,7 +17143,7 @@ export const UPSC_CSE_EXAM: Exam = {
       officialTag: 'GOVERNMENT OF INDIA — ANNUAL SURVEY',
       recommendedFor: 'GS-III economy and the Prelims economic-development questions; read the chapter summaries and the data tables.',
       description: 'The Economic Survey tabled before the Union Budget each year, with all chapters and statistical appendices as PDFs.',
-      linkVerifiedDate: UPSC_CHECK,
+      linkVerifiedDate: UPSC_LINK_CHECK,
       isEssential: true,
       provenance: officialSource('prov-res-upsc-economic-survey', 'Economic Survey of India', 'https://www.indiabudget.gov.in/economicsurvey/', 200)
     },
@@ -17147,7 +17158,7 @@ export const UPSC_CSE_EXAM: Exam = {
       officialTag: 'REGULATOR — MONETARY POLICY & BANKING',
       recommendedFor: 'Monetary policy, banking regulation and the RBI annual report and bulletins.',
       description: 'The central bank’s site: policy statements, the Annual Report, Financial Stability Report and the database on the Indian economy.',
-      linkVerifiedDate: UPSC_CHECK,
+      linkVerifiedDate: UPSC_LINK_CHECK,
       provenance: officialSource('prov-res-upsc-rbi', 'Reserve Bank of India', 'https://www.rbi.org.in/', 200)
     },
     {
@@ -17161,7 +17172,7 @@ export const UPSC_CSE_EXAM: Exam = {
       officialTag: 'GOVERNMENT OF INDIA — POLICY THINK TANK',
       recommendedFor: 'SDG India Index, multidimensional poverty, health and innovation indices that recur in GS-II and GS-III.',
       description: 'The Government’s policy think tank: its reports and indices are frequent sources for Mains questions on development.',
-      linkVerifiedDate: UPSC_CHECK,
+      linkVerifiedDate: UPSC_LINK_CHECK,
       provenance: officialSource('prov-res-upsc-niti', 'NITI Aayog', 'https://www.niti.gov.in/', 200)
     },
     {
@@ -17175,7 +17186,7 @@ export const UPSC_CSE_EXAM: Exam = {
       officialTag: 'GOVERNMENT OF INDIA — FOREIGN POLICY',
       recommendedFor: 'International relations in GS-II: the country briefs and joint statements are the primary source.',
       description: 'Official briefs on India’s relations with every country and organisation, press releases and speeches.',
-      linkVerifiedDate: UPSC_CHECK,
+      linkVerifiedDate: UPSC_LINK_CHECK,
       provenance: officialSource('prov-res-upsc-mea', 'Ministry of External Affairs', 'https://www.mea.gov.in/', 200)
     },
     {
@@ -17189,7 +17200,7 @@ export const UPSC_CSE_EXAM: Exam = {
       officialTag: 'PARLIAMENT OF INDIA — PRIMARY RECORDS',
       recommendedFor: 'Bills, committee reports and parliamentary questions, as introduced and answered.',
       description: 'The integrated portal of both Houses: legislation, debates, questions and committee reports.',
-      linkVerifiedDate: UPSC_CHECK,
+      linkVerifiedDate: UPSC_LINK_CHECK,
       provenance: officialSource('prov-res-upsc-sansad', 'Sansad — Parliament of India', 'https://sansad.in/', 200)
     },
     {
@@ -17203,7 +17214,7 @@ export const UPSC_CSE_EXAM: Exam = {
       officialTag: 'TRUSTED PUBLIC SOURCE — NOT GOVERNMENT',
       recommendedFor: 'Understanding a bill quickly before reading it on Sansad; widely cited, but it is analysis, not the statute.',
       description: 'Independent, non-partisan summaries of bills, budgets and state legislatures. GovOS lists it as a trusted public source; the Act on India Code governs where they differ.',
-      linkVerifiedDate: UPSC_CHECK,
+      linkVerifiedDate: UPSC_LINK_CHECK,
       provenance: communitySource('prov-res-upsc-prs', 'PRS Legislative Research', 'https://prsindia.org/', 'widely cited by candidates and the press')
     },
     {
@@ -17217,7 +17228,7 @@ export const UPSC_CSE_EXAM: Exam = {
       officialTag: 'NCERT — FULL TEXTBOOKS, FREE',
       recommendedFor: 'The foundation for History, Geography, Polity, Economics and Science: read the NCERTs before any coaching notes.',
       description: 'Every NCERT textbook, chapter by chapter, on the Ministry of Education’s DIKSHA platform. Linked here because ncert.nic.in has timed out from Indian networks; the content is NCERT’s own.',
-      linkVerifiedDate: UPSC_CHECK,
+      linkVerifiedDate: UPSC_LINK_CHECK,
       isEssential: true,
       provenance: officialSource('prov-res-upsc-ncert-diksha', 'NCERT textbooks on DIKSHA', 'https://diksha.gov.in/ncert', 200)
     },
@@ -17232,7 +17243,7 @@ export const UPSC_CSE_EXAM: Exam = {
       officialTag: 'GOVERNMENT OF INDIA — GAZETTE',
       recommendedFor: 'The Civil Services Examination Rules are notified in the Gazette (Extraordinary) each February; this is where to find them.',
       description: 'The official electronic Gazette of India. The 2026 rules were published in the Gazette Extraordinary dated 4 February 2026, as the notice states.',
-      linkVerifiedDate: UPSC_CHECK,
+      linkVerifiedDate: UPSC_LINK_CHECK,
       provenance: officialSource('prov-res-upsc-egazette', 'e-Gazette of India', 'https://egazette.gov.in/', 200)
     },
     {
@@ -17246,7 +17257,7 @@ export const UPSC_CSE_EXAM: Exam = {
       officialTag: 'OFFICIAL BROADCASTER — FREE',
       recommendedFor: 'Perspective, In Depth and the debate coverage that Mains answers draw on; an official source, unlike coaching channels.',
       description: 'The Parliament of India’s own channel: proceedings, and discussion programmes on policy and current affairs. Channel identity confirmed from the channel page on 2026-09-12.',
-      linkVerifiedDate: UPSC_CHECK,
+      linkVerifiedDate: UPSC_LINK_CHECK,
       provenance: officialSource('prov-res-upsc-sansadtv', 'Sansad TV (YouTube)', 'https://www.youtube.com/channel/UCISgnSNwqQ2i8lhCun3KtQg', 200)
     },
     {
@@ -17260,7 +17271,7 @@ export const UPSC_CSE_EXAM: Exam = {
       officialTag: 'FREE · COACHING · 20.5M SUBSCRIBERS (checked 2026-09-12)',
       recommendedFor: 'Daily current-affairs and editorial analysis in Hindi and English; the most-followed UPSC channel.',
       description: 'Coaching content, not a government source. Listed because it is the most-subscribed UPSC channel; GovOS confirmed the channel identity and count from the channel page and has not fact-checked its lessons.',
-      linkVerifiedDate: UPSC_CHECK,
+      linkVerifiedDate: UPSC_LINK_CHECK,
       provenance: communitySource('prov-res-upsc-yt-studyiq', 'StudyIQ IAS (YouTube)', 'https://www.youtube.com/channel/UCrC8mOqJQpoB7NuIMKIS6rQ', '20.5M subscribers')
     },
     {
@@ -17274,7 +17285,7 @@ export const UPSC_CSE_EXAM: Exam = {
       officialTag: 'FREE · COACHING · 12.9M SUBSCRIBERS (checked 2026-09-12)',
       recommendedFor: 'Hindi-medium candidates especially: answer writing, editorial analysis and ethics discussions.',
       description: 'Coaching content, not a government source. Identity and subscriber count confirmed from the channel page on 2026-09-12; lessons not fact-checked by GovOS.',
-      linkVerifiedDate: UPSC_CHECK,
+      linkVerifiedDate: UPSC_LINK_CHECK,
       provenance: communitySource('prov-res-upsc-yt-drishti', 'Drishti IAS (YouTube)', 'https://www.youtube.com/channel/UCzLqOSZPtUKrmSEnlH4LAvw', '12.9M subscribers')
     },
     {
@@ -17288,7 +17299,7 @@ export const UPSC_CSE_EXAM: Exam = {
       officialTag: 'FREE · COACHING · 2.1M SUBSCRIBERS (checked 2026-09-12)',
       recommendedFor: 'Economy — budget and Economic Survey walkthroughs that candidates widely use for GS-III.',
       description: 'Coaching content, not a government source. Identity and subscriber count confirmed from the channel page on 2026-09-12; lessons not fact-checked by GovOS.',
-      linkVerifiedDate: UPSC_CHECK,
+      linkVerifiedDate: UPSC_LINK_CHECK,
       provenance: communitySource('prov-res-upsc-yt-mrunal', 'Mrunal Patel (YouTube)', 'https://www.youtube.com/channel/UCwDfgcUkKKTxPozU9UnQ8Pw', '2.1M subscribers')
     },
     {
@@ -17302,7 +17313,7 @@ export const UPSC_CSE_EXAM: Exam = {
       officialTag: 'FREE · COACHING · 1.82M SUBSCRIBERS (checked 2026-09-12)',
       recommendedFor: 'Monthly current-affairs revision and Prelims–Mains linkage.',
       description: 'Coaching content, not a government source. Identity and subscriber count confirmed from the channel page on 2026-09-12; lessons not fact-checked by GovOS.',
-      linkVerifiedDate: UPSC_CHECK,
+      linkVerifiedDate: UPSC_LINK_CHECK,
       provenance: communitySource('prov-res-upsc-yt-vision', 'Vision IAS (YouTube)', 'https://www.youtube.com/channel/UCw4wosjC-DKq95xI5klz92w', '1.82M subscribers')
     },
     {
@@ -17316,7 +17327,7 @@ export const UPSC_CSE_EXAM: Exam = {
       officialTag: 'FREE · COACHING · 1.28M SUBSCRIBERS (checked 2026-09-12)',
       recommendedFor: 'Ethics (GS-IV), essay and answer-writing sessions.',
       description: 'Coaching content, not a government source. Identity and subscriber count confirmed from the channel page on 2026-09-12; lessons not fact-checked by GovOS.',
-      linkVerifiedDate: UPSC_CHECK,
+      linkVerifiedDate: UPSC_LINK_CHECK,
       provenance: communitySource('prov-res-upsc-yt-sleepy', 'Sleepy Classes IAS (YouTube)', 'https://www.youtube.com/channel/UCgRf62bnK3uX4N-YEhG4Jog', '1.28M subscribers')
     },
     {
@@ -17330,7 +17341,7 @@ export const UPSC_CSE_EXAM: Exam = {
       officialTag: 'FREE · COACHING · 689K SUBSCRIBERS (checked 2026-09-12)',
       recommendedFor: 'Strategy sessions and topic lectures from one of the oldest Delhi institutes.',
       description: 'Coaching content, not a government source. Identity and subscriber count confirmed from the channel page on 2026-09-12; lessons not fact-checked by GovOS.',
-      linkVerifiedDate: UPSC_CHECK,
+      linkVerifiedDate: UPSC_LINK_CHECK,
       provenance: communitySource('prov-res-upsc-yt-vajiram', 'Vajiram and Ravi (YouTube)', 'https://www.youtube.com/channel/UCzelA5kqD9v6k6drK44l4_g', '689K subscribers')
     }
   ],
@@ -21435,7 +21446,7 @@ export const APPSC_GROUP2_EXAM: Exam = {
 const upscEssayProvenance = (page: number): DataProvenance => ({
   id: `prov-upsc-essay-p${page}`,
   documentTitle: 'Civil Services (Main) Examination, 2026 — Essay paper (KVMS-G-ESSY)',
-  officialUrl: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-ESSAY.pdf',
+  officialUrl: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-ESSAY-1.pdf',
   pageNumber: page,
   publishedDate: '2026-09-01',
   verifiedDate: '2026-09-15',

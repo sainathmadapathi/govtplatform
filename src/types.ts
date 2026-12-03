@@ -1763,6 +1763,8 @@ export interface SscNotice {
   createdAt: string;
   files: SscNoticeFile[];
   isCgl: boolean;
+  /** True when `createdAt` is the day GovOS first saw the item, because the authority printed no date. */
+  dateIsFirstSeen?: boolean;
 }
 
 export interface SscNoticeFeed {

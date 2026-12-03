@@ -633,9 +633,30 @@ for SSC moved into the SSC record, and the UPSC record supplies its own:
   explaining the move — so the timeline shows one struck through and the chat answers with the
   other. **Rule: for anything that can be extended or rescheduled (application windows, exam
   dates, fee windows), the authority's examination page outranks the notice PDF, and a
-  discrepancy is a corrigendum to record, never a value to silently overwrite.** The exam
-  pages are plain HTML tables at `upsc.gov.in/examinations/<exam name, URL-encoded>`, linked
-  from Active Examinations; the site's Drupal views need a real browser, not urllib.
+  discrepancy is a corrigendum to record, never a value to silently overwrite.** Since UPSC's
+  rebuild (below) the old exam page is gone; the same date is printed in the Commission's
+  Archived Examination Notifications table (`/exam-notification/archives/`, "27/02/2026, 06:00 PM"),
+  which `upscProvenanceLastDate` now cites.
+- **upsc.gov.in was rebuilt on 19 Nov 2026** (a Next.js site; the old Drupal one is gone). Every
+  `/sites/default/files/…` file and `/examinations/…` page returned 404 — 160 of the 172 UPSC addresses
+  in the repo. On 2026-12-03 they were re-pointed: files now live under `/uploads/YYYY/MM/` (the folder
+  is the upload month, not the document's date), matched to the record's old file **by name**, by name
+  plus the new store's upload suffix (`-1`, `_0-1`), or — where UPSC renamed the file
+  (`civil-services-examination-2025-1.pdf` for the 2025 cut-off sheet) — **by the exam and title UPSC
+  files it under** in the page data. The notice is byte-identical under its new name. Nothing was
+  matched by guess; the file contents were not re-read except the notice. Two documents UPSC no longer
+  lists anywhere: the 18 June 2026 Prelims name list (linked as the Internet Archive's copy of UPSC's
+  file, and titled so) and the 15 May e-admit-card press note plus the admit-card row of the old exam
+  page (no copy exists: they keep their quoted words and carry **no link**, so the Evidence panel says
+  the source is incomplete). The page addresses that moved: question papers `/exam-documents/question-papers/`
+  (older years `/archived-exam-documents/…`), cut-offs `/exam-documents/cut-off-marks/`, notifications
+  `/exam-notification/` (+ `archives/`), calendar `/examination-calendar/`, past exams
+  `/previous-exam-details/`, active exams `/active-examinations/<slug>/`. **The new pages put each
+  document's address only in the page's embedded data** (the table shows a "View" button whose title
+  is the file name); read the `"url":"https://www.upsc.gov.in/uploads/…"` records, not `<a href>`.
+  "Latest Updates" is built in the browser by script and cannot be read server-side.
+  `tools/exam_authoring/adapters/upsc.py` still reads the old `/examinations/active-exams` and does not
+  work against the new site.
 - `EligibilityCalculator` takes `exam` (main passes `liveExam`); the JSO and physical
   checks appear only where the exam has such posts.
 - **The practice bank belongs to one exam.** `PRACTICE_BANK_EXAM_ID` in `data.ts` is SSC
@@ -647,14 +668,21 @@ for SSC moved into the SSC record, and the UPSC record supplies its own:
   UPSC's areas), `ExamStage.tier` and `ImportantDate.type` gained `INTERVIEW`, and
   `ResourceItem.subject` gained the UPSC library's groups.
 
-**UPSC has a live board as SSC does.** upsc.gov.in's RSS is empty, so `app.py` reads the
-What's New page (`_fetch_upsc_whatsnew`: 44 "Kind: Exam" rows with links and **no dates**),
-records the date GovOS first saw each item (`firstSeen`, carried across refreshes), caches it
-six hours as `upsc-whatsnew`, refreshes it in the hourly loop, and serves it at
-`GET /api/resources/live/upsc-notices?scope=cse|all`. The Resource Library shows a "Latest
-from UPSC's What's New — Civil Services" shelf for a UPSC exam, with an honest empty state
-when none of the latest items concern the CSE, and the syllabus watch judges UPSC items by
-first sighting and says so in its `note`.
+**UPSC has a live board as SSC does.** UPSC's RSS lists only recruitment advertisements and its
+old What's New page went with the November 2026 rebuild, so `app.py` reads the **Active
+Examinations** page and each active examination's own page (`_fetch_upsc_notices`, at most 15
+pages): every document record in the page data, with **UPSC's own upload date** (`dd/mm/yyyy` or
+`16 Sep 2026`). One item per examination, document type and date — a day's 104 Mains question
+papers are one item linked to the exam's page; the site logo (a record with no type) and a
+notification's Hindi copy (`id` ending `-hin`) are not items. `firstSeen` is still carried across
+refreshes for anything UPSC left undated. A listing with no examinations, or exam pages with no
+document data, is a failed read (the last good copy stays); one exam page failing is not. Cached
+six hours as `upsc-notices`, refreshed in the hourly loop, served at
+`GET /api/resources/live/upsc-notices?scope=cse|all`. The Official Links section shows "Latest
+from UPSC's examination pages — Civil Services" for a UPSC exam ("uploaded <date>", or "first
+seen" only where UPSC printed none), and the syllabus watch judges UPSC items by UPSC's date.
+Tests: `UpscBoardReadsTheRebuiltSite` in `test_persistence_integrity.py`, on fixtures shaped like the
+real pages (escaped JSON inside a script string).
 
 ### The exam pattern is read from the authority's own scheme
 
