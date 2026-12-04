@@ -63,9 +63,12 @@ GovOS holds a small set of exams, and it is honest about how deep each one goes:
   documents. Every date, post, rule and syllabus topic was read from the official PDF or exam page.
 - **APPSC Group-I 2026** was written by hand from the Commission's Notification No. 07/2026: its 13 posts and 166
   vacancies, dates, three stages, full syllabus, fee and rules, each cited to the notification's page.
-- **IBPS PO 2026** and **APPSC Group-II** are placeholders: they were written before GovOS read those authorities'
-  documents. The features work for them, but every one of their facts is shown as "not verified", has no Evidence
-  button, and is never advertised on the home page.
+- **IBPS PO 2026** was written by hand from IBPS's own CRP-PO/MT-XVI documents: its notification, two vacancy
+  corrigenda (6,715 → 7,365 → 7,565 vacancies), the Main result of 27 November 2026 and its cut-offs. IBPS took the
+  Preliminary's dates and result off its page before GovOS read it, so those stay at the months it planned.
+- **APPSC Group-II 2026** was written by hand from the Commission's Notification No. 37/2026 and its corrigendum: 720
+  vacancies in 30 posts, the Screening Test on 21 February 2027, two objective Mains papers and a qualifying
+  Computer Proficiency Test. Both used to be placeholders written before GovOS read anything; nothing of those is left.
 - **TGPSC Group-I** was read by GovOS's own machine reader from the commission's website and stored in the
   database. It is a "machine-read" exam.
 - **TG TET 2026-II** (the Special Teacher Eligibility Test for in-service teachers in Telangana) was written by
@@ -75,11 +78,15 @@ GovOS holds a small set of exams, and it is honest about how deep each one goes:
 - **JEE (Main) 2026** (the National Testing Agency's engineering, architecture and planning entrance test) was
   written by hand from NTA's own information bulletin, syllabus, FAQ and result press release. It is an
   *admission test*: its scores decide admission to institutions, so it too has no posts. Its 2026 cycle is over
-  (the Paper 1 result was declared on 20 April 2026); NTA had published nothing for 2027 when it was read.
+  (the Paper 1 result was declared on 20 April 2026).
+- **JEE (Main) 2027** is a separate exam, written by hand from NTA's 2027 bulletin, notices and syllabus: Session 1
+  in January 2027, Session 2 in April 2027. Its syllabus is word for word 2026's, so it reuses that structure, cited
+  to the 2027 document. Asking about "JEE" inside one cycle stays in that cycle; a year names the other.
 
 GovOS never fills a thin exam with another exam's material. A UPSC page never shows SSC content.""",
      """Authored records are constants in `data.ts` ([[SSC_CGL_EXAM]], [[UPSC_CSE_EXAM]], [[IBPS_PO_EXAM]],
-`APPSC_*`, [[TG_TET_INSERVICE_2026_II_EXAM]], [[JEE_MAIN_2026_EXAM]]), collected in [[ALL_EXAMS]]. `Exam.examNature`
+`APPSC_*`, [[TG_TET_INSERVICE_2026_II_EXAM]], [[JEE_MAIN_2026_EXAM]], [[JEE_MAIN_2027_EXAM]]), collected in [[ALL_EXAMS]]; two
+cycles of one exam are told apart by year in [[examNamedIn]]. `Exam.examNature`
 marks an `ELIGIBILITY_TEST` or an `ADMISSION_TEST`; the assistant answers their post-shaped questions with
 [[noPostsReply]], and a question one of the exam's own FAQs answers with [[faqAnswerFor]]. Machine-read exams are rows in the `exam_registry` table, published by
 `tools/exam_builder` and served by `GET /api/exams`. The frontend loads them through `examRegistryService`

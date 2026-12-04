@@ -5862,16 +5862,40 @@ const GENERIC_EXAM_WORDS = new Set(['exam', 'examination', 'level', 'combined', 
   'probationary', 'group', 'staff', 'selection', 'commission', 'public', 'union', 'personnel', 'banking', 'management', 'trainee',
   'recruitment', 'process', 'institute', 'state', 'andhra', 'pradesh', 'main', 'preliminary', '2026', '2027']);
 
+/** The words that name an exam: its code's own tokens (ssc, cgl, upsc, cse, ibps, appsc ...) and its distinctive title words. */
+function examNameWords(ex: Exam): string[] {
+  const code = normaliseQuery((ex.code || '').replace(/_/g, ' ')).split(' ').filter(w => w.length >= 3 && !/^\d+$/.test(w) && !GENERIC_EXAM_WORDS.has(w));
+  const title = normaliseQuery(ex.title).split(' ').filter(w => w.length >= 4 && !GENERIC_EXAM_WORDS.has(w) && !/^\d+$/.test(w));
+  return [...code, ...title];
+}
+
+/** The cycle years an exam's code and title carry ("2026", "2027"). */
+const examYears = (ex: Exam): string[] => `${ex.code || ''} ${ex.title}`.match(/20\d\d/g) || [];
+
+/** Two cycles of one exam: every word that names one also names the other, so only the year tells them apart. */
+const sameExamName = (a: Exam, b: Exam): boolean => {
+  const bWords = new Set(examNameWords(b));
+  const aWords = examNameWords(a);
+  return aWords.length > 0 && aWords.every(w => bWords.has(w)) && examNameWords(b).every(w => aWords.includes(w));
+};
+
 function examNamedIn(q: string, current: Exam): Exam | null {
   const words = normaliseQuery(q).split(' ').filter(Boolean);
-  const hit = ALL_EXAMS.find(ex => {
-    if (ex.id === current.id) return false;
-    // the code's own tokens (ssc, cgl, upsc, cse, ibps, appsc ...) and any distinctive title word
-    const code = normaliseQuery((ex.code || '').replace(/_/g, ' ')).split(' ').filter(w => w.length >= 3 && !/^\d+$/.test(w) && !GENERIC_EXAM_WORDS.has(w));
-    const title = normaliseQuery(ex.title).split(' ').filter(w => w.length >= 4 && !GENERIC_EXAM_WORDS.has(w) && !/^\d+$/.test(w));
-    return [...code, ...title].some(w => words.includes(w));
-  });
-  return hit || null;
+  const years = words.filter(w => /^20\d\d$/.test(w));
+  const currentYears = examYears(current);
+  // Two cycles of one exam share every naming word: "jee" asked inside JEE (Main) 2027 names that exam, not
+  // JEE (Main) 2026. Another cycle is named only with a year it carries and the exam in hand does not; any other
+  // exam, as before, by any of its words.
+  const switches = ALL_EXAMS.filter(ex => ex.id !== current.id && examNameWords(ex).some(w => words.includes(w)) && (
+    !sameExamName(ex, current) || years.some(y => examYears(ex).includes(y) && !currentYears.includes(y))
+  ));
+  if (!switches.length) return null;
+  // Several cycles named by the same words: the one whose year the message names, else the latest cycle on record.
+  const matched = (ex: Exam) => examNameWords(ex).filter(w => words.includes(w)).sort().join(' ');
+  const cycles = switches.filter(ex => matched(ex) === matched(switches[0]));
+  const latest = (ex: Exam) => Math.max(0, ...examYears(ex).map(Number));
+  return cycles.find(ex => years.some(y => examYears(ex).includes(y)))
+    || cycles.reduce((a, b) => (latest(b) > latest(a) ? b : a));
 }
 
 /** The exam the thread last answered about, when a switch was made earlier in it. */
@@ -6034,7 +6058,9 @@ export function answerCandidateQuery(query: string, context?: ChatContext): Assi
     prefix.push(`(I read ${corrected.corrections.map(c => `"${c.typed}" as "${c.readAs}"`).join(', ')}.)`);
   }
   if (switched) {
-    prefix.push(`(Switching to ${switched.title}. Name ${base.title.split(' ')[0]} again to go back.)`);
+    // Another cycle of the same exam is named back only with its year ("JEE 2027"), never by the shared name alone.
+    const backYear = sameExamName(base, switched) ? examYears(base)[0] : undefined;
+    prefix.push(`(Switching to ${switched.title}. Name ${base.title.split(' ')[0]}${backYear ? ` ${backYear}` : ''} again to go back.)`);
   }
   // The turn records which exam it answered about, so the next message can stay there -- and so does its
   // action, so the button opens that exam and not whichever one is open when it is clicked.
@@ -6576,7 +6602,10 @@ ${interview.qualifyingNature}` : ''}`,
     if (picked.length > 0) {
       // The stage and post each figure belongs to, where recorded: one category can have several
       // cut-offs in a year (one list per group of posts).
-      const lines = picked.map(r => `• ${r.category}: ${r.stage || label1} ${cutoffFigure(r)}${r.cutoffType ? ` (${r.cutoffType})` : ''}${r.tier2Cutoff ? ` · ${label2} ${r.tier2Cutoff}` : ''}${r.post ? ` · ${r.post}` : ''}${r.postsEligible ? ` · ${r.postsEligible}` : ''}`).join('\n');
+      // A row recorded only at the later stage (its `value` is that stage's figure) has already printed it once:
+      // the stage-two part is added only when it is a different figure from the one shown.
+      const secondFigure = (r: CutoffEntry) => r.tier2Cutoff && !(r.tier1Cutoff == null && r.value === r.tier2Cutoff) ? ` · ${label2} ${r.tier2Cutoff}` : '';
+      const lines = picked.map(r => `• ${r.category}: ${r.stage || label1} ${cutoffFigure(r)}${r.cutoffType ? ` (${r.cutoffType})` : ''}${secondFigure(r)}${r.post ? ` · ${r.post}` : ''}${r.postsEligible ? ` · ${r.postsEligible}` : ''}`).join('\n');
       // The cycle the record is for: the year of its own examination dates. A cut-off of that year is this cycle's.
       const examYears = exam.dates.filter(d => (d.type === 'EXAM_TIER1' || d.type === 'EXAM_TIER2') && d.status !== 'SUPERSEDED').map(d => Number(d.dateTimeStr.slice(0, 4)));
       const thisCycle = examYears.length > 0 && year === Math.min(...examYears);
@@ -21527,13 +21556,16 @@ export const APPSCGroup1PracticeEngine: React.FC<{
 // =====================================================================================
 /**
  * Serves ONE exam id. Deliberately separate from Group-I: same authority, different exam.
- * Group-II's Mains is two OBJECTIVE papers where Group-I's is descriptive, so sharing an engine
- * between them would misstate the paper a candidate is preparing for.
+ * Group-II (Notification No. 37/2026) is an offline OMR Screening Test of one paper, a Main
+ * Examination of two OBJECTIVE papers on computer (CBRT) and a qualifying Computer Proficiency
+ * Test, where Group-I's Mains is descriptive — sharing an engine between them would misstate the
+ * paper a candidate is preparing for.
  */
 const APPSC_GROUP2_PRACTICE_CONFIG = {
   examId: 'exam-appsc-group2-2026',
   questionSource: null as null | string,
-  note: 'Group-II\'s Main Examination is two objective papers, unlike Group-I\'s descriptive Mains.'
+  patternSummary: 'OMR Screening Test (150) · two objective CBRT Mains papers (300) · qualifying Computer Proficiency Test · −1/3 per wrong answer',
+  note: 'Group-II\'s Main Examination is two objective papers on computer (CBRT), 150 questions and 150 marks each, with 1/3 of a question\'s marks deducted for each wrong answer (Notification No. 37/2026, para 10.2 and Annexure-II) — unlike Group-I\'s descriptive Mains. APPSC publishes no question bank for it.'
 };
 
 export const APPSCGroup2PracticeEngine: React.FC<{
@@ -21546,7 +21578,7 @@ export const APPSCGroup2PracticeEngine: React.FC<{
     <PracticeShell
       exam={exam}
       scope={scope}
-      patternSummary="Screening Prelims · two objective Mains papers"
+      patternSummary={APPSC_GROUP2_PRACTICE_CONFIG.patternSummary}
       intro={`${exam.title} practice. Group-II is its own exam — it does not share a question bank, a pattern or a history with APPSC Group-I.`}
     >
       <FeatureUnavailable
@@ -21703,7 +21735,7 @@ const PRACTICE_ENGINES: Record<string, PracticeEngineEntry> = {
   },
   [APPSC_GROUP2_EXAM.id]: {
     config: {
-      patternSummary: () => 'Screening Prelims · two objective Mains papers',
+      patternSummary: () => APPSC_GROUP2_PRACTICE_CONFIG.patternSummary,
       supportedModes: ['Exam pattern', 'Attempt history']
     },
     render: ({ exam, scope, onOpenProvenanceModal }) =>

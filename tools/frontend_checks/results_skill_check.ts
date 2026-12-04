@@ -87,7 +87,23 @@ check('SSC page: next step names its own merit sections and skill test', /prepar
   (sscNone.text.match(/Next: prepare[^.]{0,260}/) || [''])[0]);
 
 // ---------------------------------------------------------------- 2. other register exams inherit nothing
-for (const exam of [IBPS_PO_EXAM, APPSC_GROUP1_EXAM, APPSC_GROUP2_EXAM, UPSC_CSE_EXAM]) {
+// APPSC Group-II's record states one: the Computer Proficiency Test of its own notification (No. 37/2026,
+// Annexure-II p.46). It must be that test, with the standards its scheme prints, and nothing of SSC's.
+{
+  const g2 = skillTestsOf(APPSC_GROUP2_EXAM);
+  check('APPSC Group-II: its record states one skill test, its own Computer Proficiency Test', g2.length === 1 && g2[0].stage.id === 'stage-appsc2-cpt'
+    && /Computer Proficiency Test/.test(g2[0].test.name), JSON.stringify(g2.map(t => t.test.name)));
+  const cpt = g2[0]?.test.metrics?.find(m => m.key === 'cptMarks');
+  check('APPSC Group-II: CPT standards as printed (SC/ST/PBD 30, BC 35, OC 40, of 100)', !!cpt && cpt.outOf === 100
+    && [['SC', 30], ['ST', 30], ['BC', 35], ['OC', 40]].every(([c, v]) => skillStandardFor(cpt, c as string)?.value === v && skillStandardFor(cpt, c as string)?.computed === false));
+  check('APPSC Group-II: no CPT standard for EWS, which its scheme does not print', !!cpt && skillStandardFor(cpt, 'EWS') === null);
+  const r = results(APPSC_GROUP2_EXAM, clearing(APPSC_GROUP2_EXAM, { computerKnowledgeMarks: 40, destMistakesPercent: 5 } as Partial<MultiTierResultEntry>));
+  check('APPSC Group-II page: any skill card is its own CPT', r.cards.every(c => /Computer Proficiency Test/.test(c)), JSON.stringify(r.cards));
+  const leak = found(r.text, SSC_TERMS);
+  check('APPSC Group-II page: no SSC result terms', leak.length === 0, leak.join(' | '));
+  check('APPSC Group-II page: no IBPS result terms', found(r.text, IBPS_TERMS.slice(1)).length === 0);
+}
+for (const exam of [IBPS_PO_EXAM, APPSC_GROUP1_EXAM, UPSC_CSE_EXAM]) {
   check(`${exam.id}: its record states no skill test`, skillTestsOf(exam).length === 0);
   // As if a scorecard reading had reported SSC-named fields for this exam: they must not surface.
   const r = results(exam, clearing(exam, { computerKnowledgeMarks: 40, destMistakesPercent: 5 } as Partial<MultiTierResultEntry>));

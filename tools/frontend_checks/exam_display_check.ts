@@ -50,10 +50,10 @@ for (const exam of ALL_EXAMS) {
   check(`${exam.id} typing: no link promised in words`, !/link below/i.test(typing));
   // What the answer must say is read from the exam's own record, never from a list of exams.
   const typingIn = (t?: string) => /typing|data entry|\bDEST\b|skill test|key depressions/i.test(t || '');
-  const recordedSection = exam.stages.some(st => (st.sections || []).some(sec => typingIn(sec.sectionName) || (sec.modules || []).some(typingIn)));
+  const recordedSection = exam.stages.flatMap(st => st.sections || []).find(sec => typingIn(sec.sectionName) || (sec.modules || []).some(typingIn));
   const recordedMode = exam.stages.find(st => typingIn(st.mode));
   if (recordedSection) {
-    check(`${exam.id} typing: names the section its record gives`, /typing test is .*Data Entry Speed Test/.test(typing), typing.slice(0, 220));
+    check(`${exam.id} typing: names the section its record gives`, typing.includes(`typing test is ${recordedSection.sectionName}`), typing.slice(0, 220));
   } else if (recordedMode) {
     check(`${exam.id} typing: quotes the stage and mode its record gives`, typing.includes(recordedMode.stageName)
       && typing.includes(`"${recordedMode.mode}"`), typing.slice(0, 260));

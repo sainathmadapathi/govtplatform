@@ -3,11 +3,13 @@
 Single-page React app (light, card-based UI) that turns fragmented Indian government
 recruitment notifications into a verified, provenance-cited, personalized exam journey.
 SSC CGL 2026 is the "Golden Journey" reference exam and UPSC CSE 2026 is authored to the
-same depth from UPSC's own documents; APPSC Group-I 2026 is authored from the Commission's Notification No. 07/2026;
-IBPS PO and APPSC Group-II are thin skeletons; the Special
+same depth from UPSC's own documents; APPSC Group-I 2026 is authored from the Commission's Notification No. 07/2026,
+APPSC Group-II from No. 37/2026, and IBPS PO 2026 from IBPS's CRP-PO/MT-XVI documents (both were placeholders until
+2026-12-04); the Special
 TG TET 2026-II (Telangana's Teacher Eligibility Test for in-service teachers) is authored from the
 Department of School Education's own documents and is the register's first eligibility test; JEE (Main)
-2026 is authored from the National Testing Agency's own documents and is its first admission test.
+2026 is authored from the National Testing Agency's own documents and is its first admission test, and JEE (Main)
+2027 sits beside it as its own exam — the register's first exam held in two cycles.
 
 ## Project layout
 
@@ -323,9 +325,9 @@ Four candidate-facing gaps on TGPSC, each fixed for every machine-read exam:
 ### `src/data.ts`
 - `SSC_CGL_EXAM` (40 posts, 12 dates incl. four superseded, 4 stages, 22 syllabus topics,
   3 roadmap tracks, 38 resources, 6 FAQs, admit-card events, full application guide),
-  `UPSC_CSE_EXAM`, `IBPS_PO_EXAM`, `APPSC_*`, `ALL_EXAMS`. **SSC CGL and UPSC CSE are the
-  two authored exams** (APPSC Group-I, TG TET and JEE (Main) have since been authored too; IBPS and APPSC Group-II are
-  skeletons). Never fill a thin exam with material
+  `UPSC_CSE_EXAM`, `IBPS_PO_EXAM`, `APPSC_*`, `ALL_EXAMS`. **Every exam in the register is now authored from its
+  authority's own documents** (SSC CGL and UPSC CSE first; then APPSC Group-I, TG TET, JEE (Main) 2026; on
+  2026-12-04 IBPS PO, APPSC Group-II and JEE (Main) 2027). Never fill a thin exam with material
   derived from another exam — author it from that authority's own documents, as UPSC was.
 - **`UPSC_CSE_EXAM` was read from UPSC's own documents on 2026-09-12**, every one fetched
   from upsc.gov.in and named in a provenance: Examination Notice No. 05/2026-CSE (4 Feb
@@ -372,7 +374,7 @@ Four candidate-facing gaps on TGPSC, each fixed for every machine-read exam:
   ion lists were lost by the text layer and read from the page images), the FAQs (6 pp.) and the Press Release of
   20 April 2026 declaring the Paper 1 result (a scan, read from its images; its pages listing candidates by name
   are not transcribed). Every value is cited with `jee(id, doc, page, clause, excerpt)`. **The 2026 cycle is
-  over** and NTA had published nothing for 2027 — author 2027 as its own exam from its own bulletin. The record:
+  over**; 2027 is its own exam (next bullet). The record:
   `examNature: 'ADMISSION_TEST'`, no posts; one stage carrying all three papers' sections (Paper 1's totals, the
   others in `qualifyingNature`) because Papers 1, 2A and 2B are alternatives, not a sequence; a `patternTree`
   examination → Paper 1 / 2A / 2B → subjects / parts → Section A (20 MCQ) / B (5 numerical); both sessions' dates
@@ -383,7 +385,55 @@ Four candidate-facing gaps on TGPSC, each fixed for every machine-read exam:
   says what they are; the marks-based self-assessment never compares a mark to a percentile); 64 syllabus topics
   plus a `syllabusTree`; a three-step practice form with fifteen cited traps; nine NTA question papers (Session 2,
   Paper 1) and three final answer keys as role-tagged links; twelve FAQs. csab.nic.in timed out from this machine
-  and is not linked. Its learning library is in the next bullet.
+  and is not linked. Its learning library is in the bullet after next.
+- **`JEE_MAIN_2027_EXAM` was read on 2026-12-04** from NTA's own 2027 documents: the Public Notice of 24.10.2026, the
+  Information Bulletin – 2027 (93 pp.; cited by its **printed** page, which is the PDF page − 1 — 2026's was − 6; the
+  Appendix VI form replica is images and was not transcribed), the Syllabus 2027, the advisory of 28.10.2026, the
+  clarification of 30.10.2026, the FAQs 2027 and the correction-window notice of 27.11.2026 (a scan, read from its
+  images). It is its own exam (`exam-jee-main-2027`), cited with `jee27(…)`; no value is 2026's. The syllabus is word
+  for word 2026's on all 17 pages apart from the year (compared page by page, formula images included), so its 64
+  topics and tree reuse 2026's structure and are re-cited node by node to the 2027 document (`jee27Recite`, which
+  cites nothing rather than borrow a non-syllabus citation). What 2027 changed, all from its bulletin: Class XII
+  passed in 2025/2026 or appearing in 2027; a ₹500 late-fee window; Third Gender abroad ₹2,500; 2A+2B PwD time
+  4 h 40 min; water allowed and a pen given at the centre; two photographs; no NIT 75% rule printed. Session 2's
+  application dates are tentative, as the notice calls them. The 30.10.2026 fresh-form clarification is a
+  corrigendum reconciling the bulletin's "more than one form is UFM". 23 cited traps; no result, cut-off or
+  percentile exists yet and none is shown; NTA's 2026 Session 2 papers, still listed, are linked as previous-year
+  papers; the 43 learning entries were carried over after their links were re-checked. **Two cycles of one exam**
+  exposed `examNamedIn` switching cycles on a shared name ("jee" inside 2027 opened 2026): a cycle sharing every
+  naming word is named only by its year, and from another exam the named year, else the latest cycle, wins
+  (`examNameWords`, `sameExamName`; check: `assistant_action_exam_check.ts` section 5b).
+- **`IBPS_PO_EXAM` was read on 2026-12-04 from IBPS's own CRP-PO/MT-XVI documents**, all listed on
+  ibps.in/index.php/management-trainees-xvi/ and fetched from /wp-content/uploads/: the Notification of 01.07.2026
+  (54 pp.), the Window Notification, the corrigenda of 20.07 and 27.08.2026 with their updated Annexure I, the PwBD
+  notice of 07.08.2026, the Main result of 27.11.2026 and "Process for Arriving at Scores" — cited with
+  `ibpsNotice` / `ibpsDoc(id, doc, page, clause, excerpt)` by **PDF** page (the notice prints its own number three
+  less; the simulator's old references used printed numbers and were converted). **It replaced a placeholder**
+  (4,455 vacancies, ₹36,000 basic, invented dates, a "memory based" PYQ, 2023–24 cut-offs, all on the sourceless
+  `ibpsProvenance`, now deleted). The record: 11 banks; 7,565 indicative vacancies (6,715 → 7,365 → 7,565, two
+  corrigenda, the latest governing via `factEvidence`); pay as printed (no Scale-I figure is printed); age 20–30 as
+  on 01.07.2026 with relaxations; a degree held on the day of registering; a Preliminary that only shortlists
+  (100 marks, sectionally timed); a Main of 225 marks (four objective tests, 200 marks in 160 min, plus a 25-mark
+  descriptive paper; held 04.10.2026); a Personality Test and Interview (100 marks, 80:20); the declared Main
+  interview shortlist of 27.11.2026 (**no registration number transcribed**) and the Main cut-offs on the total out
+  of 225 as `tier2Cutoff` rows. **IBPS takes rows down as the cycle moves on**: the Preliminary's dates and result
+  were already gone, so they stay at the planned "August, 2026" / "September, 2026", tentative. IBPS prints no
+  syllabus, so `syllabus` is empty.
+- **`APPSC_GROUP2_EXAM` was read on 2026-12-04 from APPSC Notification No. 37/2026**: the Brief Notification
+  (13/10/2026), the Detailed Notification (10/11/2026, 98 pp., text layer complete; fee, vacancy and scheme pages
+  checked against the images), the web note and the Corrigendum of 12.11.2026, cited with `apg2(…)` / `apg2Doc(…)`
+  by printed page (= PDF page for pp. 1–61). **It replaced a placeholder** (897 vacancies, a 2026 CBT Prelims, a 2024
+  cut-off, an "OFFICIAL_PYQ", photo sizes, all on `appscProvenance`, now deleted). The record: 720 vacancies in 30
+  post codes (471 Executive, 249 Non-Executive; Junior Office Assistant codes 14–30 print age and pay once, in a
+  merged cell) with age bands, pay and local cadre; the brief notice's 686 provisional vacancies, its 30/11 close
+  and its GST Officer scale kept as superseded behind a corrigendum; the 12.11.2026 corrigendum makes Sub-Registrar
+  Gr-II 18–44 (printed 20–44) — the post is cited to its own row (the corrigendum names it only "PC.No.05") and the
+  correction is stated in its conditions. Three stages: an OMR Screening Test (one GSMA paper, 150 marks,
+  21/02/2027) shortlisting 50 per vacancy; a CBRT Mains of two objective 150-mark papers the merit is counted on
+  (date "announced later"); a qualifying Computer Proficiency Test recorded as `ExamStage.skillTest` at 30/35/40 of
+  100 (no EWS standard printed). Negative marking 1/3 in both written stages. 48 syllabus topics from Annexure-II plus
+  a `syllabusTree`; the fee ₹250 + ₹80 (exemptions lift only the ₹80); 17 cited traps; 14 FAQs. No cut-offs, no
+  practice questions. `APPSCGroup2PracticeEngine` states this pattern.
 - **Resource libraries for IBPS PO, APPSC Group-I / Group-II, TG TET and JEE (Main), added 2026-10-06** — every
   link opened from the authoring machine (HTTP 200, final address compared with the one requested), every official
   page's publisher read from the page itself, every YouTube channel's identity and subscriber count read from its own
@@ -1564,12 +1614,14 @@ GovOS keeps adding exams, so a fix is a data-driven rule or it is not done. Befo
   `govos_study_plan`. `PreparationPlanner` shows only authored tracks with phases (SSC, UPSC). Check: `study_plan_check.ts`.
 - **Placeholder records say they are placeholders.** IBPS PO and APPSC Group-II were written before GovOS read their
   authorities' documents; their one shared provenance each (`ibpsProvenance`, `appscProvenance`) named an invented
-  advertisement page and a "Senior Verification Officer #108 / #404" and claimed OFFICIALLY_VERIFIED. Both now say "No …
-  document read yet (placeholder record)", with no URL, no quote and UNDER_VERIFICATION, so every fact on them reads "No
-  official source on record — not verified" and carries no Evidence button. A provenance with no source and no words is
-  counted as unverified, never as "not in its quoted source" (`withClaim`). The home hero's countdown stickers take only
-  dates verified by their own evidence, so a placeholder date is never advertised there. Author both from their own
-  notifications to fix them properly.
+  advertisement page and a "Senior Verification Officer #108 / #404" and claimed OFFICIALLY_VERIFIED. They were first
+  made to say "No … document read yet (placeholder record)", with no URL, no quote and UNDER_VERIFICATION, and on
+  2026-12-04 both were authored from their notifications (see `src/data.ts`); no placeholder record remains. The rule
+  stays for the next one: a provenance with no source and no words is counted as unverified, never as "not in its
+  quoted source" (`withClaim`), and the home hero's countdown stickers take only dates verified by their own evidence.
+- **A cut-off line states each figure once.** A row recorded only at its later stage (IBPS's Main totals: `value` and
+  `tier2Cutoff` both 75.16) printed the figure twice in the chat; the stage-two part is now added only when it is a
+  different figure. Check: `eligibility_cutoffs_check.ts`, over every register exam.
 - **"Is there an interview?"** is its own intent (`interview`), answered from the record's stages — a stage whose tier is
   INTERVIEW or whose name says interview / personality test — with its marks and rule, or "No interview is on record"
   with the stages listed.
