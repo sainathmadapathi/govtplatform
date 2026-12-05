@@ -11,10 +11,10 @@ archive/
 
 
 
-# Stray downloads: study material is linked, never stored (see CLAUDE.md)
+# Stray downloads: study material is linked, never stored (see docs/DESIGN.md)
 *.pdf
 
-# Exam-authoring cache: fetched government documents, never committed (see CLAUDE.md)
+# Exam-authoring cache: fetched government documents, never committed (see docs/DESIGN.md)
 .exam_cache/
 
 # Staged exam records awaiting review; never the live register

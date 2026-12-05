@@ -77,7 +77,7 @@ class TestRealWorldRematerialization(unittest.TestCase):
         self.assertEqual(e['cycle'], '2024')
         # Changed expectation: the notice prints https://www.tspsc.gov.in, the Commission's
         # address before it was renamed, and that host no longer resolves (DNS failure, checked
-        # 2026-09-28). Linking it sent candidates to a dead address; CLAUDE.md's rule is that a
+        # 2026-09-28). Linking it sent candidates to a dead address; docs/DESIGN.md's rule is that a
         # link failing from the candidate's network is replaced, never kept. The runtime now
         # links the authority's own site, and the printed address is kept -- in the canonical
         # record and quoted on the official-links card -- rather than lost.

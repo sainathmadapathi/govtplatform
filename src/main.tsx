@@ -3,13 +3,8 @@
 import React, { useEffect, useMemo, useState, useRef } from 'react';
 import ReactDOM from 'react-dom/client';
 import {
-  BookOpen,
   CheckCircle2,
-  ExternalLink,
-  FileText,
   Flag,
-  Quote,
-  ShieldCheck,
   X
 } from 'lucide-react';
 import {
@@ -32,7 +27,8 @@ import {
   examRegistryService,
   getExamUniverse,
   storageService,
-  syllabusLiveService
+  syllabusLiveService,
+  STORAGE_REFUSED_EVENT
 } from './services';
 
 import {
@@ -77,6 +73,7 @@ export const App: React.FC = () => {
   }, []);
   /** Guide section to open when something deep-links into the Exam Guide (1-16). */
   const [examSection, setExamSection] = useState<number>(1);
+  const [sectionRequest, setSectionRequest] = useState(0);
   const [resourceForReader, setResourceForReader] = useState<ResourceItem | null>(null);
 
   /**
@@ -97,6 +94,12 @@ export const App: React.FC = () => {
   const [registryExams, setRegistryExams] = useState<Exam[]>([]);
   /** An exam an alert or the saved session names that GovOS does not hold: said, never replaced by another. */
   const [examNotice, setExamNotice] = useState<string | null>(null);
+  // A change the browser refused to store is said once, here, instead of being shown as made.
+  useEffect(() => {
+    const onRefused = () => setExamNotice('This browser refused to save your last change (its storage is full, blocked or in private mode). It is not kept and will be gone when you reload.');
+    window.addEventListener(STORAGE_REFUSED_EVENT, onRefused);
+    return () => window.removeEventListener(STORAGE_REFUSED_EVENT, onRefused);
+  }, []);
   useEffect(() => {
     let cancelled = false;
     examRegistryService.loadWithStatus().then(({ exams: found, status }) => {
@@ -146,9 +149,10 @@ export const App: React.FC = () => {
     const movedTo = EXAM_SCOPED_TABS[tab];
     if (movedTo !== undefined) {
       setExamSection(section || movedTo);
+      setSectionRequest(n => n + 1);
       setActiveTab('EXAM_DETAIL');
     } else {
-      if (section) setExamSection(section);
+      if (section) { setExamSection(section); setSectionRequest(n => n + 1); }
       setActiveTab(tab);
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -172,7 +176,8 @@ export const App: React.FC = () => {
       if (!cancelled && found !== null) setSyllabusRevisions(found);
     });
     return () => { cancelled = true; };
-  }, [selectedExam.id, activeTab, syllabusReadCount]);
+  // Re-read on entering an exam page (a revision applied in the Trust Panel shows on return), not on every tab.
+  }, [selectedExam.id, activeTab === 'EXAM_DETAIL', syllabusReadCount]);
 
   /** Canonical fact overlays (Phase 1) */
   const [examOverlays, setExamOverlays] = useState<ExamFactOverlay[]>([]);
@@ -182,7 +187,7 @@ export const App: React.FC = () => {
       if (!cancelled && found !== null) setExamOverlays(found);
     });
     return () => { cancelled = true; };
-  }, [selectedExam.id, activeTab]);
+  }, [selectedExam.id, activeTab === 'EXAM_DETAIL']);
 
   /** The exam every exam-scoped feature is handed: identity from the register, syllabus as revised, plus canonical fact overlays. */
   const liveExam = useMemo(() => {
@@ -204,6 +209,7 @@ export const App: React.FC = () => {
   const [reportSubmitted, setReportSubmitted] = useState<boolean>(false);
   const reportSendingRef = useRef<boolean>(false);
   const [reportDelivered, setReportDelivered] = useState<boolean>(true);
+  const [reportQueued, setReportQueued] = useState<boolean>(true);
   const [reportDescription, setReportDescription] = useState<string>('');
 
   // Initial load and sync with SQLite
@@ -253,10 +259,11 @@ export const App: React.FC = () => {
   };
 
   const handleSavePreferences = async (newPrefs: NotificationPreference) => {
-    await storageService.saveNotificationPreferences(newPrefs);
+    if (!(await storageService.saveNotificationPreferences(newPrefs))) return false;
     setNotificationPreferences(newPrefs);
     const regenerated = storageService.generatePersonalizedNotificationsForTrackedExams(examUniverse);
     setNotifications(regenerated);
+    return true;
   };
 
   const handleDispatchTestAlert = (testNotif: CandidateNotification) => {
@@ -267,7 +274,8 @@ export const App: React.FC = () => {
   };
 
   /**
-   * A notification is always about one exam, so it opens that exam at the section it names.
+   * An alert about an exam opens that exam at the section it names. The test alert is about none and has no
+   * Take Action button.
    * actionPayload.section was already being written by the generator and ignored here; it is
    * honoured now, with a sensible section per action type as the fallback.
    */
@@ -301,7 +309,10 @@ export const App: React.FC = () => {
     setProvenanceModalData(provenance);
   };
 
+  const reportCloseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const handleOpenReport = (entityType: string, entityId: string) => {
+    // The previous report's "sent" timer must not close this one.
+    if (reportCloseTimer.current) { clearTimeout(reportCloseTimer.current); reportCloseTimer.current = null; }
     setReportModalData({ open: true, entityType, entityId });
     setReportSubmitted(false);
     setReportDescription('');
@@ -311,7 +322,7 @@ export const App: React.FC = () => {
     // One report per send: a second click while the first is on its way used to file it twice.
     if (!reportModalData || reportSendingRef.current) return;
     reportSendingRef.current = true;
-    let result: { delivered: boolean };
+    let result: { delivered: boolean; queued?: boolean };
     try {
       result = await storageService.submitReport({
         entityType: reportModalData.entityType,
@@ -322,13 +333,31 @@ export const App: React.FC = () => {
       reportSendingRef.current = false;
     }
     setReportDelivered(result.delivered);
+    setReportQueued(result.queued !== false);
     setReportSubmitted(true);
-    setTimeout(() => {
+    // A report that was neither sent nor kept stays open, so the candidate can copy what they wrote.
+    if (!result.delivered && result.queued === false) return;
+    reportCloseTimer.current = setTimeout(() => {
+      reportCloseTimer.current = null;
       setReportModalData(null);
     }, 2200);
   };
 
   const unreadCount = notifications.filter(n => !n.isRead).length;
+
+  // Escape closes the dialog on top, one at a time; no dialog handled the key before.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (provenanceModalData) setProvenanceModalData(null);
+      else if (reportModalData) setReportModalData(null);
+      else if (resourceForReader) setResourceForReader(null);
+      else if (isPreferencesModalOpen) setIsPreferencesModalOpen(false);
+      else if (isNotificationsModalOpen) setIsNotificationsModalOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [provenanceModalData, reportModalData, resourceForReader, isPreferencesModalOpen, isNotificationsModalOpen]);
 
   return (
     <div className="app-container" data-view={activeTab} style={activeTab === 'EXAM_DETAIL' ? { paddingBottom: '12px' } : undefined}>
@@ -387,6 +416,7 @@ export const App: React.FC = () => {
             onBackHome={() => navigate('FINDER')}
             onAskAI={() => navigate('AI_ASSISTANT')}
             initialSection={examSection}
+            sectionRequest={sectionRequest}
             onOpenProvenanceModal={handleOpenProvenance}
             onOpenReportModal={handleOpenReport}
             onNavigateEligibility={() => setActiveTab('ELIGIBILITY')}
@@ -478,7 +508,7 @@ export const App: React.FC = () => {
       {/* Evidence: one panel for every cited fact on every exam */}
       {provenanceModalData && (
         <div className="modal-overlay" onClick={() => setProvenanceModalData(null)}>
-          <div className="modal-content animate-fade-in" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '640px' }}>
+          <div className="modal-content animate-fade-in" role="dialog" aria-modal="true" aria-label="Evidence" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '640px' }}>
             <EvidencePanel provenance={provenanceModalData} onClose={() => setProvenanceModalData(null)} />
           </div>
         </div>
@@ -486,8 +516,8 @@ export const App: React.FC = () => {
 
       {/* User Report Incorrect Information Modal */}
       {reportModalData && (
-        <div className="modal-overlay" onClick={() => setReportModalData(null)}>
-          <div className="modal-content animate-fade-in" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-overlay" onClick={() => { if (!reportDescription.trim()) setReportModalData(null); /* a started report survives a stray click; Cancel or Escape discards it */ }}>
+          <div className="modal-content animate-fade-in" role="dialog" aria-modal="true" aria-label="Report incorrect information" onClick={(e) => e.stopPropagation()}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <Flag size={24} color="var(--rose)" />
@@ -545,11 +575,13 @@ export const App: React.FC = () => {
               <div style={{ padding: '24px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px' }}>
                 <CheckCircle2 size={48} color={reportDelivered ? 'var(--emerald)' : 'var(--amber)'} />
                 <h4 style={{ fontSize: '1.2rem', fontWeight: 800 }}>
-                  {reportDelivered ? 'Report Submitted to Admin Queue' : 'Report Saved — Will Sync Shortly'}
+                  {reportDelivered ? 'Report Submitted to Admin Queue' : reportQueued ? 'Report Saved — Will Sync Shortly' : 'Report Not Sent'}
                 </h4>
                 <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
                   {reportDelivered
                     ? 'Thank you for keeping GovOS authoritative and accurate!'
+                    : !reportQueued
+                    ? `The GovOS server could not be reached, and this browser refused to keep the report. Nothing was saved; copy your text and try again later: "${reportDescription}"`
                     : 'The verification server is unreachable right now. Your report is stored on this device and will be sent automatically the next time GovOS connects.'}
                 </p>
               </div>

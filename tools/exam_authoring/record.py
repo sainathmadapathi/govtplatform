@@ -1,6 +1,6 @@
 """What an extracted field is allowed to be.
 
-The product's rule is that nothing is asserted without a source (CLAUDE.md: the provenance
+The product's rule is that nothing is asserted without a source (docs/DESIGN.md: the provenance
 chain is the product's core idea). This module makes that rule structural rather than a
 habit: an extractor cannot return a bare string. It returns a Field, and a Field is exactly
 one of three things —

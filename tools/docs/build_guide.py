@@ -8,7 +8,7 @@ Two kinds of content, kept apart on purpose:
   constant in the frontend, every class and function in the backend with its docstring, every API route,
   every SQLite table, every browser-storage key, every API call the page makes, every test and frontend
   check, the exam page's sections, the practice-engine registry, and the project's own design records
-  (CLAUDE.md, PIPELINE.md and every audit). These can never drift from the code, because they are the code.
+  (docs/DESIGN.md, PIPELINE.md and every audit). These can never drift from the code, because they are the code.
 
 Run:  python tools/docs/build_guide.py            (also run by `npm run docs` and before every `npm run build`)
       python tools/docs/build_guide.py --quiet    (no output unless the page changed)
@@ -130,7 +130,8 @@ def plain_for(rel: str, name: str, kind: str, current_hash: str | None) -> tuple
 
 # ---- links from the hand-written chapters into the reference
 REF_INDEX: dict = {}       # bare name -> anchor of its reference entry (frontend first)
-DOC_HEADINGS: set = set()  # CLAUDE.md headings, for {{doc:…}} links
+DESIGN_DOC = 'docs/DESIGN.md'  # the full design record: {{doc:…}} links, opened first in chapter 12
+DOC_HEADINGS: set = set()  # DESIGN_DOC's headings, for {{doc:…}} links
 WARNINGS: list = []
 
 
@@ -144,7 +145,7 @@ def index_ref(rel: str, name: str):
 
 def rich(text: str) -> str:
     """The hand-written chapters' markup (see guide_text.py): Markdown inline, paragraphs, '- ' lists, plus
-    [[name]] links into the reference and {{doc:Heading}} links into CLAUDE.md."""
+    [[name]] links into the reference and {{doc:Heading}} links into docs/DESIGN.md."""
     links: list[str] = []
 
     def ref(m):
@@ -160,8 +161,8 @@ def rich(text: str) -> str:
     def doc(m):
         title = m.group(1)
         if title not in DOC_HEADINGS:
-            WARNINGS.append(f'no CLAUDE.md heading {title!r}')
-        links.append(f'<a class="xref" href="#{anchor(anchor("doc", "CLAUDE.md"), title)}">{md_inline(title)}</a> (design notes)')
+            WARNINGS.append(f'no docs/DESIGN.md heading {title!r}')
+        links.append(f'<a class="xref" href="#{anchor(anchor("doc", DESIGN_DOC), title)}">{md_inline(title)}</a> (design notes)')
         return f'\x01{len(links) - 1}\x01'
 
     def inline(s: str) -> str:
@@ -1168,7 +1169,7 @@ def build() -> tuple[str, dict]:
             index_ref(m['file'], it['name'])
             for me in it.get('methods', []):
                 index_ref(m['file'], f"{it['name']}.{me['name']}")
-    DOC_HEADINGS.update(re.sub(r'^#+\s*', '', l).strip() for l in read('CLAUDE.md').split('\n') if re.match(r'^#{1,6}\s', l))
+    DOC_HEADINGS.update(re.sub(r'^#+\s*', '', l).strip() for l in read(DESIGN_DOC).split('\n') if re.match(r'^#{1,6}\s', l))
 
     def steps(key: str) -> str:
         return f'<div class="steps">{rich(guide_text.FIGURE_STEPS[key])}</div>' if key in guide_text.FIGURE_STEPS else ''
@@ -1221,7 +1222,7 @@ step-by-step explanation in plain words.</li>
 <li><b>Chapters 7–11</b> are the reference, generated from the code: every file, every frontend declaration (grouped by the
 section banners inside each file), every backend module, route, table, storage key and test — each with its line number and
 an explanation in simple words, a precise "how it works", and the notes written above it in the code. Use the search box to find anything by name or by a word in its explanation.</li>
-<li><b>Chapter 12</b> holds the project's own design records — CLAUDE.md (the living design document), PIPELINE.md and every
+<li><b>Chapter 12</b> holds the project's own design records — docs/DESIGN.md (the living design document), AGENTS.md, README.md, PIPELINE.md and every
 audit — rendered in full. They explain <em>why</em> the code is the way it is.</li>
 <li>Line numbers refer to the working tree at the stamp. To read the code itself, open the file at that line.</li>
 </ul>
@@ -1369,13 +1370,13 @@ Each test's name states the rule it holds the code to.</p>
         rendered = md_to_html(read(rel), anchor('doc', rel), sub)
         did = anchor('doc', rel, 'top')
         md_toc.append((did, rel))
-        open_attr = ' open' if rel == 'CLAUDE.md' else ''
+        open_attr = ' open' if rel == DESIGN_DOC else ''
         docs_html.append(f'<details class="ref-group" id="{did}"{open_attr}><summary><code>{esc(rel)}</code> <span class="ln">{file_lines(rel):,} lines</span></summary><div class="body">{rendered}</div></details>')
     chapter('files', '12. Every file, and the design records', f"""
 <h3>Every tracked file</h3>
 <div class="table-wrap"><table><thead><tr><th>File</th><th>Lines</th><th>What it says it is</th></tr></thead><tbody>{frows}</tbody></table></div>
 <h3>Design records</h3>
-<p>The project's own documents, rendered in full. CLAUDE.md is the living design document — it is updated with every change, so its
+<p>The project's own documents, rendered in full. docs/DESIGN.md is the living design document — it is updated with every change, so its
 explanations are the current ones.</p>{''.join(docs_html)}""", md_toc[:1])
 
     # ---- assemble

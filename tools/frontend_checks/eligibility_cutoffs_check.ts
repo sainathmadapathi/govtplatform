@@ -9,7 +9,7 @@
 import './stub';
 import * as React from 'react';
 import { renderToString } from 'react-dom/server';
-import { EligibilityCalculator, ExamDetailView, startingResultCategory, verdictCutoffRows } from '../../src/ui';
+import { EligibilityCalculator, ExamDetailView, answerCandidateQuery, startingResultCategory, verdictCutoffRows } from '../../src/ui';
 import {
   categoryCodesOf, evaluateEligibility, evaluatePostEligibility, evaluateQualification, matchCutoffRow, postVerdictState,
   qualificationLevelOf, qualificationQuestionsFor
@@ -57,7 +57,33 @@ const ssc25 = verdictCutoffRows(SSC_CGL_EXAM, 2025);
 check('SSC: only stage cut-off rows are offered to the verdict (no JSO/sectional rows)', ssc25.length === 10 && ssc25.every(r => r.tier1Cutoff != null), String(ssc25.length));
 check('SSC: GENERAL reads the UR row (136.40215), not the first row (SC 115.02843)', pick(ssc25, 'GENERAL') === 136.40215, String(pick(ssc25, 'GENERAL')));
 check('UPSC: General reads its own row', pick(verdictCutoffRows(UPSC_CSE_EXAM, 2025), 'GENERAL') === 92.66);
-check('IBPS: only General (UR) is recorded; SC gets no cut-off', pick(verdictCutoffRows(IBPS_PO_EXAM, 2024), 'GENERAL') === 54.25 && pick(verdictCutoffRows(IBPS_PO_EXAM, 2024), 'SC') === 'NO_ROW_FOR_CATEGORY');
+{
+  // IBPS prints its Main cut-offs by category on the total of 225 (General, EWS and OBC share 75.16), its per-test
+  // minimums for two combined groups, and PwBD only by disability type: a generic PwBD candidate gets no row.
+  const ibps26 = verdictCutoffRows(IBPS_PO_EXAM, 2026);
+  const pickMain = (rows: CutoffEntry[], cat: string) => { const m = matchCutoffRow(rows, cat); return m.status === 'MATCHED' ? m.row.tier2Cutoff : m.status; };
+  check('IBPS: only the Main totals are verdict rows (not the per-test minimums)', ibps26.length === 9 && ibps26.every(r => r.tier2Cutoff != null), String(ibps26.length));
+  check('IBPS: GENERAL reads General (Gen), not a combined row', pickMain(ibps26, 'GENERAL') === 75.16, String(pickMain(ibps26, 'GENERAL')));
+  check('IBPS: GENERAL reads General (Gen) among every row, not the per-test "EWS/ General" rows', pickMain(IBPS_PO_EXAM.cutoffsHistory, 'GENERAL') === 75.16);
+  check('IBPS: SC and ST read their own rows', pickMain(ibps26, 'SC') === 62.98 && pickMain(ibps26, 'ST') === 44.36);
+  check('IBPS: a generic PwBD is not given a disability type\'s cut-off', pickMain(ibps26, 'PwBD') === 'NO_ROW_FOR_CATEGORY');
+}
+// The chat's cut-off line states each figure once. A row recorded only at its later stage carries that figure as
+// its `value` too, and the line used to print it a second time ("Online Main Examination 75.16 · Online Main
+// Examination 75.16"). Checked over every register exam's own answer.
+for (const exam of ALL_EXAMS) {
+  const text = answerCandidateQuery('what are the cut off marks', services.buildChatContext(exam, 'ASSISTANT')).text;
+  const repeated = text.split('\n').filter(l => l.startsWith('• ')).filter(l => {
+    const parts = l.replace(/^• [^:]+: /, '').split(' · ').map(s => s.replace(/ \([^)]*\)/g, '').trim());
+    return new Set(parts).size !== parts.length;
+  });
+  check(`${exam.id}: no cut-off line repeats a figure`, repeated.length === 0, repeated[0] || '');
+}
+{
+  const text = answerCandidateQuery('what are the cut off marks', services.buildChatContext(IBPS_PO_EXAM, 'ASSISTANT')).text;
+  const general = text.split('\n').find(l => /^• General/.test(l)) || '';
+  check('IBPS: the General cut-off line names 75.16 once', (general.match(/75\.16/g) || []).length === 1, general);
+}
 check('the starting category is the candidate\'s, never the first row\'s', startingResultCategory(SSC_CGL_EXAM, 2025, null, null) === ''
   && startingResultCategory(SSC_CGL_EXAM, 2025, null, 'GENERAL') === 'UR' && startingResultCategory(SSC_CGL_EXAM, 2025, { category: 'OBC' }, 'GENERAL') === 'OBC');
 
@@ -130,9 +156,21 @@ check('questions are asked only where a rule reads them', qualificationQuestions
 }
 
 // ======================================================================= 3. what the candidate sees
-// Eligibility: the calculator on the future exam (its default profile is a B.Tech graduate).
+// Eligibility: the calculator opens empty -- never on an invented candidate -- and decides nothing.
 {
+  localStorage.removeItem('govos_candidate_profile');
   const html = renderToString(React.createElement(EligibilityCalculator as any, { exam: FUTURE, onSelectExam() {}, onOpenProvenanceModal() {} }));
+  const states = [...html.matchAll(/data-post-state="([^"]*)"/g)].map(m => m[1]);
+  check('UI: with no saved details the calculator rules no post in or out', states.length > 0 && states.every(s => s === 'NOT_DETERMINED'), states.join());
+  check('UI: no date of birth is no age, not "Underage: 0 yrs"', !/Underage: 0 yrs/.test(flat(html)));
+}
+// Eligibility: the calculator on the future exam, for a candidate who saved a B.Tech in Computer Science.
+{
+  localStorage.setItem('govos_candidate_profile', JSON.stringify({ dateOfBirth: '2001-05-15', degree: 'B.Tech', branch: 'Computer Science', percentage: 75,
+    category: 'GENERAL', gender: 'Male', domicileState: 'Telangana', nationality: 'INDIAN', mathsIn12thWith60Percent: true, statisticsInDegree: false,
+    physicalFitnessDeclared: true, colorBlind: false }));
+  const html = renderToString(React.createElement(EligibilityCalculator as any, { exam: FUTURE, onSelectExam() {}, onOpenProvenanceModal() {} }));
+  localStorage.removeItem('govos_candidate_profile');
   const states = Object.fromEntries((html.match(/data-post-state="[^"]*"[^>]*>[\s\S]*?<h4[^>]*>([^<]*)</g) || [])
     .map(m => [m.replace(/[\s\S]*<h4[^>]*>/, '').replace(/<$/, '').trim(), (m.match(/data-post-state="([^"]*)"/) || [])[1]]));
   const text = flat(html);

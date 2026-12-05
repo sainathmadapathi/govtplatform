@@ -2431,55 +2431,110 @@ def _ssc_notices_cached(force=False, in_request=True):
     return _feed_cached('ssc-notices', lambda previous: _fetch_ssc_notices(), force=force, in_request=in_request)
 
 
-UPSC_WHATS_NEW_URL = 'https://www.upsc.gov.in/whats-new'
+#: UPSC's live board. upsc.gov.in was rebuilt on 19 Nov 2026: the old What's New page (`/whats-new`,
+#: undated Drupal rows) is gone and its "Latest Updates" are built in the browser by script. Each active
+#: examination's own page is server-rendered and lists every document with UPSC's upload date, so the
+#: board is read from there: the Active Examinations list, then each examination's page.
+UPSC_ROOT = 'https://www.upsc.gov.in'
+UPSC_ACTIVE_EXAMS_URL = UPSC_ROOT + '/active-examinations/'
+UPSC_MAX_EXAM_PAGES = 15
 
 
-def _fetch_upsc_whatsnew(previous):
-    """UPSC's What's New list, newest first. The page carries no dates, so each item keeps the
-    date GovOS first saw it (carried over from the previous cached copy)."""
-    import hashlib
-    from html import unescape
-    req = urllib.request.Request(UPSC_WHATS_NEW_URL, headers=_LIVE_UA)
+def _upsc_get(url):
+    req = urllib.request.Request(url, headers={**_LIVE_UA, "Accept": "text/html"})
     with urllib.request.urlopen(req, timeout=25) as resp:
-        page = resp.read().decode('utf-8', 'ignore')
+        return resp.read(4_000_000).decode('utf-8', 'ignore')
+
+
+def _upsc_active_exams(page):
+    """(name, absolute URL) of each examination the Active Examinations page links to, in page order."""
+    from html import unescape
+    exams = {}
+    for m in re.finditer(r'<a[^>]+href="(/active-examinations/[a-z0-9][a-z0-9-]*/)"[^>]*>(.*?)</a>', page, re.S):
+        label = re.search(r'aria-label="View details for ([^"]+)"', m.group(0))
+        name = unescape(label.group(1)) if label else ' '.join(unescape(re.sub(r'<[^>]+>', ' ', m.group(2))).split())
+        exams.setdefault(UPSC_ROOT + m.group(1), name.strip()[:200])
+    return [(name, url) for url, name in exams.items() if name]
+
+
+def _upsc_exam_documents(page):
+    """Every document record an examination page carries in its embedded page data:
+    [{type, title, url, date (ISO, or '' where UPSC printed none)}]. The visible table names each file
+    only on a button; its address is in this data, which is UPSC's own."""
+    text = page.replace('\\"', '"').replace('\\/', '/')
+    months = {m: i for i, m in enumerate(('jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'), 1)}
+    docs, seen = [], set()
+    for obj in re.findall(r'\{[^{}]*"url":"https://www\.upsc\.gov\.in/uploads/[^"]+"[^{}]*\}', text):
+        field = dict(re.findall(r'"(id|type|title|url|uploadDate|dateOfUpload)":"([^"]*)"', obj))
+        url = field.get('url', '')
+        # a document record names its type; the site's logo and images carry none. The Hindi copy of a
+        # notification is its own record ("0-hin"); the English one stands for both.
+        if not url or url in seen or not field.get('type') or field.get('id', '').endswith('-hin'):
+            continue
+        seen.add(url)
+        raw = (field.get('uploadDate') or field.get('dateOfUpload') or '').strip()
+        date = ''
+        m = re.fullmatch(r'(\d{2})/(\d{2})/(\d{4})', raw)                   # 19/08/2026
+        if m:
+            date = f'{m.group(3)}-{m.group(2)}-{m.group(1)}'
+        m = re.fullmatch(r'(\d{1,2}) ([A-Za-z]{3})[a-z]* (\d{4})', raw)    # 16 Sep 2026
+        if m and m.group(2).lower() in months:
+            date = f'{m.group(3)}-{months[m.group(2).lower()]:02d}-{int(m.group(1)):02d}'
+        docs.append({"type": field['type'], "title": field.get('title') or '', "url": url.replace(' ', '%20'), "date": date})
+    return docs
+
+
+def _fetch_upsc_notices(previous):
+    """UPSC's live board, newest first: one item per examination, document type and upload date (a day's
+    fifty optional-subject question papers are one item, linked to the examination's page). Items carry
+    UPSC's own upload date; `firstSeen` (when GovOS first saw the item) is kept for items UPSC left undated.
+
+    A read that finds no examinations, or examination pages with no document data (a maintenance page,
+    another redesign), is a failed refresh, never an empty board, so the last good copy stays."""
+    import hashlib
     first_seen = {item["id"]: item.get("firstSeen") for item in (previous or []) if item.get("firstSeen")}
     today = _now_iso()[:10]
-    # The list is the page's views rows. A page without them (a maintenance page, a redesign) is a failed
-    # read, not an empty What's New, so the last good copy stays.
-    if 'class="views-row' not in page:
-        raise ValueError("What's New page carries no list rows")
-    items = []
-    for block in re.split(r'class="views-row', page)[1:]:
-        block = block[:4000]
-        href = re.search(r'href="([^"]+)"', block)
-        block = re.sub(r'<[^>]*$', '', block)   # a tag cut open by the block limit
-        text = re.sub(r'<[^>]+>', ' ', block)
-        text = ' '.join(unescape(text).split())
-        text = re.sub(r'^[\w\s-]*views-row[\w\s-]*"?>?\s*', '', text).strip()
-        if not href or not text:
+    exams = _upsc_active_exams(_upsc_get(UPSC_ACTIVE_EXAMS_URL))
+    if not exams:
+        raise ValueError("Active Examinations page lists no examinations")
+    groups, pages_read = {}, 0
+    for name, page_url in exams[:UPSC_MAX_EXAM_PAGES]:
+        try:
+            docs = _upsc_exam_documents(_upsc_get(page_url))
+        except Exception:                                                 # noqa: BLE001 -- one page failing is not the board failing
             continue
-        url = href.group(1)
-        if url.startswith('/'):
-            url = 'https://www.upsc.gov.in' + url
-        elif not url.startswith('http'):
-            url = 'https://www.upsc.gov.in/' + url.lstrip('/')
-        url = url.replace(' ', '%20')
-        kind, _, exam = text.partition(':')
-        item_id = hashlib.sha1(url.encode('utf-8')).hexdigest()[:16]
+        if docs:
+            pages_read += 1
+        for doc in docs:
+            key = (page_url, doc["type"], doc["date"])
+            group = groups.setdefault(key, {"name": name, "page": page_url, "type": doc["type"], "date": doc["date"], "docs": []})
+            group["docs"].append(doc)
+    if not pages_read:
+        raise ValueError("no examination page carries document data")
+    items = []
+    for (page_url, kind, date), group in groups.items():
+        docs = group["docs"]
+        url = docs[0]["url"] if len(docs) == 1 else page_url
+        headline = f'{kind}: {group["name"]}' + (f' ({len(docs)} documents)' if len(docs) > 1 else '')
+        item_id = hashlib.sha1(f'{page_url}|{kind}|{date}|{url}'.encode('utf-8')).hexdigest()[:16]
         items.append({
             "id": item_id,
-            "headline": text[:300],
-            "kind": kind.strip()[:80] if exam else '',
-            "examName": exam.strip()[:200] if exam else text[:200],
+            "headline": headline[:300],
+            "kind": kind[:80],
+            "examName": group["name"],
+            "examPage": page_url,
             "url": url,
-            "isCse": bool(re.search(r'civil services', text, re.I)),
+            "documents": len(docs),
+            "publishedDate": date or None,
+            "isCse": bool(re.search(r'civil services', group["name"], re.I)),
             "firstSeen": first_seen.get(item_id, today)
         })
+    items.sort(key=lambda i: (i["publishedDate"] or i["firstSeen"], i["examName"]), reverse=True)
     return items
 
 
-def _upsc_whatsnew_cached(force=False, in_request=True):
-    return _feed_cached('upsc-whatsnew', _fetch_upsc_whatsnew, force=force, in_request=in_request)
+def _upsc_notices_cached(force=False, in_request=True):
+    return _feed_cached('upsc-notices', _fetch_upsc_notices, force=force, in_request=in_request)
 
 
 def _channel_uploads_cached(channel_ids, force=False, in_request=True):
@@ -2554,7 +2609,7 @@ def _background_refresh_loop():
     # later step for the hour.
     steps = (('link health', lambda: (lambda due: _recheck_links(due[:80]) if due else None)(_health_due())),
              ('SSC notices', lambda: _ssc_notices_cached(in_request=False)),
-             ('UPSC What\'s New', lambda: _upsc_whatsnew_cached(in_request=False)),
+             ('UPSC examination pages', lambda: _upsc_notices_cached(in_request=False)),
              ('channel uploads', _background_channel_refresh))
     while True:
         for name, step in steps:
@@ -2577,7 +2632,7 @@ def live_resources_status():
     checked = [r["checkedAt"] for r in rows if r["checkedAt"]]
     return jsonify({
         "sscFetchedAt": ssc["fetchedAt"] if ssc else None,
-        "upscFetchedAt": (_cache_get('upsc-whatsnew', FEED_MAX_AGE_SECONDS) or {}).get("fetchedAt"),
+        "upscFetchedAt": (_cache_get('upsc-notices', FEED_MAX_AGE_SECONDS) or {}).get("fetchedAt"),
         "healthLastRun": max(checked) if checked else None,
         "healthTracked": len(rows),
         "healthPending": len([r for r in rows if not r["checkedAt"]]),
@@ -2655,14 +2710,15 @@ def live_ssc_notices():
 def live_upsc_notices():
     scope = (request.args.get('scope') or 'cse').lower()
     limit = _int_arg('limit', 8, 1, 40)
-    cached = _upsc_whatsnew_cached(force=request.args.get('refresh') == '1')
+    cached = _upsc_notices_cached(force=request.args.get('refresh') == '1')
     items = cached["payload"]
     if scope == 'cse':
         items = [i for i in items if i["isCse"]]
     return jsonify({"items": items[:limit], "total": len(cached["payload"]), "scope": scope,
                     "fetchedAt": cached["fetchedAt"], "stale": cached["stale"], "error": cached["error"],
-                    "source": UPSC_WHATS_NEW_URL, "intervalHours": FEED_MAX_AGE_SECONDS // 3600,
-                    "note": "UPSC's list carries no dates; firstSeen is when GovOS first saw the item."})
+                    "source": UPSC_ACTIVE_EXAMS_URL, "intervalHours": FEED_MAX_AGE_SECONDS // 3600,
+                    "note": "Read from each active examination's page on upsc.gov.in; publishedDate is UPSC's own "
+                            "upload date, and firstSeen is when GovOS first saw the item."})
 
 
 @app.route('/api/resources/live/channel-uploads', methods=['GET'])
@@ -2832,8 +2888,8 @@ SYLLABUS_CHANGE_WORDS = re.compile(r'corrigend|addend|revis|amend|modif|syllab|s
 
 def _syllabus_watch_items(exam_id, since):
     """Notices on the cached official board that may change this exam's syllabus, newest first.
-    SSC's board carries a publication date; UPSC's carries none, so its items are judged by the
-    date GovOS first saw them, and the response says so."""
+    Both boards carry the authority's own date (SSC's publication date, UPSC's upload date); a UPSC item
+    UPSC left undated is judged by the date GovOS first saw it."""
     if exam_id.startswith('exam-ssc'):
         cached = _ssc_notices_cached(force=False)
         hits = []
@@ -2848,21 +2904,22 @@ def _syllabus_watch_items(exam_id, since):
         return {"items": hits, "fetchedAt": cached["fetchedAt"], "stale": cached["stale"], "error": cached["error"],
                 "source": "https://ssc.gov.in/notice-board"}
     if exam_id.startswith('exam-upsc'):
-        cached = _upsc_whatsnew_cached(force=False)
+        cached = _upsc_notices_cached(force=False)
         hits = []
         for item in cached["payload"]:
             if not item["isCse"]:
                 continue
-            if since and item["firstSeen"] <= since:
+            dated = item.get("publishedDate") or item["firstSeen"]
+            if since and dated <= since:
                 continue
             if not SYLLABUS_CHANGE_WORDS.search(item["headline"]):
                 continue
             # the Syllabus section renders SSC-shaped items: give it the same fields
-            hits.append({"id": item["id"], "headline": item["headline"], "createdAt": item["firstSeen"],
+            hits.append({"id": item["id"], "headline": item["headline"], "createdAt": dated,
                          "files": [{"name": item["kind"] or "Open", "url": item["url"], "sizeKb": 0}], "isCgl": False})
         return {"items": hits, "fetchedAt": cached["fetchedAt"], "stale": cached["stale"], "error": cached["error"],
-                "source": UPSC_WHATS_NEW_URL,
-                "note": "UPSC's What's New list carries no dates; each item is dated by when GovOS first saw it."}
+                "source": UPSC_ACTIVE_EXAMS_URL,
+                "note": "Read from each active examination's page on upsc.gov.in; each item carries UPSC's upload date."}
     return None
 
 

@@ -10,7 +10,7 @@ Two rules learned from this repo and encoded here:
 
 * A date on the authority's examination page outranks the same date in the notice PDF. UPSC
   extended CSE 2026 by three days after publishing its notice, so a pipeline that reads only
-  the PDF is guaranteed to be stale (CLAUDE.md, "A notice PDF is not the last word on a date").
+  the PDF is guaranteed to be stale (docs/DESIGN.md, "A notice PDF is not the last word on a date").
 * A scanned PDF is reported as unreadable, never as empty. "The authority published nothing"
   and "we could not read what they published" are different claims.
 """

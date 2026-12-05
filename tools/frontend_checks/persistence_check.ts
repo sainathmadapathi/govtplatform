@@ -12,7 +12,7 @@
 import './stub';
 import { readFileSync } from 'node:fs';
 import {
-  applySyllabusRevisions, examRegistryService, readStoredJson, storageService
+  applySyllabusRevisions, calendarDaysBetween, evaluatePostEligibility, examRegistryService, readStoredJson, storageService
 } from '../../src/services';
 import { ALL_EXAMS, SSC_CGL_EXAM, UPSC_CSE_EXAM } from '../../src/data';
 import type { CandidateNotification, Exam, MockAttemptRecord } from '../../src/types';
@@ -206,6 +206,46 @@ const att = (over: Partial<MockAttemptRecord> = {}): MockAttemptRecord => ({
   const mainSrc = readFileSync('src/main.tsx', 'utf8');
   check('report: a second click while a report is on its way does not file it twice',
     mainSrc.includes('if (!reportModalData || reportSendingRef.current) return;'));
+
+  // A track the browser refused is not shown as made, the server is not told, and the shell is told once.
+  {
+    ls.removeItem('govos_tracked_exams');
+    calls.length = 0;
+    const heard: string[] = [];
+    const g = globalThis as any;
+    const hadDispatch = g.window && g.window.dispatchEvent;
+    if (g.window) g.window.dispatchEvent = (e: any) => { heard.push(e.type); return true; };
+    refuse('govos_tracked_exams');
+    const after = await quietAsync(() => storageService.toggleTrackExam(SSC_CGL_EXAM.id));
+    allow();
+    if (g.window) g.window.dispatchEvent = hadDispatch;
+    check('tracking: a refused save leaves the list unchanged', after.length === 0, JSON.stringify(after));
+    check('tracking: a refused save is not sent to the server', !calls.some(c => c.url.includes('tracked-exams')));
+    check('tracking: a refused save is announced to the shell', heard.includes('govos:storage-refused'), heard.join());
+  }
+
+  // A tick the browser refused is not shown and not sent.
+  {
+    calls.length = 0;
+    refuse('govos_completed_syllabus_topics');
+    const tick = quiet(() => storageService.toggleCompletedTopic(UPSC_CSE_EXAM.id, 'refused-topic'));
+    allow();
+    check('ticks: a refused tick is not shown as made', !tick['refused-topic']);
+    check('ticks: a refused tick is not sent to the server', !calls.some(c => JSON.stringify(c.body || '').includes('refused-topic')));
+  }
+
+  // Every countdown is one calendar-day rule: a deadline on 11 Dec 23:59 is 7 days away all of 4 Dec.
+  {
+    const close = new Date('2026-12-11T23:59:00').getTime();
+    const days = ['2026-12-04T00:30:00', '2026-12-04T10:00:00', '2026-12-04T23:30:00'].map(t => calendarDaysBetween(new Date(t).getTime(), close));
+    check('countdown: calendar days, whatever the hour', days.every(d => d === 7), days.join());
+  }
+
+  // An empty date of birth is no age, not age 0 ("Underage: 0 yrs" on every post).
+  {
+    const v = evaluatePostEligibility({ ...SSC_CGL_EXAM.posts[0] }, { dateOfBirth: '', degree: '', branch: '', percentage: 0, category: 'GENERAL', gender: 'Male', domicileState: '', nationality: 'INDIAN' }, SSC_CGL_EXAM.crucialEligibilityDate || '2026-08-01', SSC_CGL_EXAM);
+    check('eligibility: no date of birth leaves age undetermined', v.ageStatus === 'UNKNOWN' && !/Underage: 0/.test(v.reason), v.ageStatus);
+  }
 
   if (failures) { console.log(`\n${failures} persistence check(s) failed`); process.exit(1); }
   console.log('persistence: all checks passed');

@@ -56,7 +56,10 @@ const standing = (score: number | null, cutoff: number | null) => ({ score, cuto
 // ---------------------------------------------------------------- 1. every pathway of every exam has content
 for (const exam of EXAMS) {
   const own = provenancesOf(exam);
-  const leaks = Object.entries(OWN_WORDS).filter(([id]) => id !== exam.id).flatMap(([, rx]) => rx);
+  // A word is another exam's only where this exam's own stages do not use it too: IBPS's notice also has a
+  // "Personality Test", in its own words, and saying it is not borrowing UPSC's.
+  const ownStageWords = exam.stages.map(st => `${st.stageName} ${st.qualifyingNature} ${st.mode}`).join(' ');
+  const leaks = Object.entries(OWN_WORDS).filter(([id]) => id !== exam.id).flatMap(([, rx]) => rx).filter(rx => !rx.test(ownStageWords));
   for (const id of PATHWAYS) {
     const p = resultPathway(exam, id, { category: 'UR', year: 2025, stageOne: standing(null, null), stageTwo: standing(null, null), now: new Date('2026-10-04') });
     const html = renderToString(React.createElement(ResultPathwayPanel, { pathway: p, onNavigateSection() {}, onNavigatePractice() {}, onSelectPathway() {}, onOpenProvenanceModal() {} }));
@@ -83,7 +86,9 @@ for (const exam of EXAMS) {
   check('IBPS: its stage-two penalty is quoted from its own record', ibps.blocks.some(b => b.items.some(i => i.body === IBPS_PO_EXAM.stages[1].negativeMarking)));
   const appsc2 = resultPathway(APPSC_GROUP2_EXAM, 'BOTH_PASSED_SELECTION', { category: 'UR', stageOne: standing(null, null), stageTwo: standing(null, null) });
   const certs = appsc2.blocks.find(b => b.key === 'certificates')!;
-  check('APPSC Group-II: holds no certificate rules, and says so rather than borrowing another exam\'s', certs.items.length === 0 && /no certificate-validity rules/.test(certs.missing));
+  check('APPSC Group-II: its certificate rules are its own notice\'s (BC Non-Creamy Layer, EWS; paras 4.11–4.12)',
+    certs.items.length > 0 && certs.items.length === APPSC_GROUP2_EXAM.applicationGuide.certificateRules.length
+    && APPSC_GROUP2_EXAM.applicationGuide.certificateRules.every(r => /^Para 4\.1[12]/.test(r.officialAnnexure || '')), `${certs.items.length}`);
   const appsc = resultPathway(APPSC_GROUP1_EXAM, 'BOTH_PASSED_SELECTION', { category: 'UR', stageOne: standing(null, null), stageTwo: standing(null, null) });
   const g1Certs = appsc.blocks.find(b => b.key === 'certificates')!;
   check('APPSC Group-I: its certificate rules are its own notice\'s (BC Non-Creamy Layer, EWS)',
@@ -94,6 +99,9 @@ for (const exam of EXAMS) {
   const skill = resultPathway(FUTURE_C, 'SKILL_TEST', { category: 'UR', stageOne: standing(null, null), stageTwo: standing(null, null) });
   const cTest = FUTURE_C.stages.find(st => st.skillTest)!.skillTest!;
   check('future exam C: its skill test is named from its own record', skill.title === cTest.name && skill.blocks[0].items.length === 1, skill.title);
+  const g2Skill = resultPathway(APPSC_GROUP2_EXAM, 'SKILL_TEST', { category: 'UR', stageOne: standing(null, null), stageTwo: standing(null, null) });
+  check('APPSC Group-II: its skill-test tab is its own Computer Proficiency Test', g2Skill.title === APPSC_GROUP2_EXAM.stages.find(st => st.skillTest)!.skillTest!.name
+    && !/CKT|DEST|Data Entry Speed/.test(JSON.stringify(g2Skill)), g2Skill.title);
   const gap = resultPathway(futureExam(), 'TIER2_MISSED_RECOVERY', { category: 'UR', year: 2029, stageOne: standing(80, 60), stageTwo: standing(150, 170) });
   check('the gap is stated from the candidate\'s figures and the recorded cut-off', /150 is 20 below 2029's UR cut-off of 170/.test(gap.summary), gap.summary);
   check('status aliases map onto their tabs', resultPathwayOf('QUALIFIED_TIER2') === 'TIER2_PREP' && resultPathwayOf('DOC_VERIFICATION') === 'BOTH_PASSED_SELECTION'

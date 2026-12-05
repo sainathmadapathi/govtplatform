@@ -62,7 +62,7 @@ check('JEE: a left-out subject gets no hours and no week', noChem.subjects.find(
   && !noChem.weeks.some(w => w.items.some(i => i.subject === 'Paper 1 · Chemistry')), '');
 
 // A thin syllabus is planned from the pattern's own sections.
-for (const id of ['exam-ibps-po-2026', 'exam-appsc-group2-2026']) {
+for (const id of ['exam-ibps-po-2026']) {
   const exam = ALL_EXAMS.find(e => e.id === id)!;
   const u = studyPlanUnits(exam, null);
   const sections = exam.stages.filter(st => st.tier !== 'INTERVIEW').flatMap(st => st.sections).filter(s => s.marks > 0).length;
@@ -79,6 +79,16 @@ check('APPSC Group-I: the qualifying Telugu and English papers get the average s
   ['Telugu (Qualifying)', 'English (Qualifying)'].every(n => g1Share(n)?.marks === undefined) && /qualifying parts/.test(g1Plan.basis[0]), g1Plan.basis[0]);
 check('APPSC Group-I: two subjects printed in one 150-mark paper share it', g1Share('History & Culture')?.marks === 75 && g1Share('Geography')?.marks === 75,
   `${g1Share('History & Culture')?.marks} / ${g1Share('Geography')?.marks}`);
+// APPSC Group-II (Notification No. 37/2026): its own Annexure-II topics, weighed on its own pattern; its
+// Computer Proficiency Test is qualifying, so its 100 marks buy it no time.
+const g2 = ALL_EXAMS.find(e => e.id === 'exam-appsc-group2-2026')!;
+const g2Plan = generateStudyPlan(g2, { days: 90, hoursPerDay: 6 });
+const g2Share = (name: string) => g2Plan.subjects.find(s => s.name === name);
+check('APPSC Group-II: planned from its own topics, not the thin path', !/lists only/.test(g2Plan.basis[0]) && g2Plan.subjects.reduce((a, s) => a + s.units.length, 0) === g2.syllabus.length, g2Plan.basis[0]);
+check('APPSC Group-II: the qualifying Computer Proficiency Test gets the average share, not its 100 marks',
+  g2Share('Computer Proficiency Test (Qualifying)')?.marks === undefined && /qualifying part/.test(g2Plan.basis[0]), g2Plan.basis[0]);
+check('APPSC Group-II: a Mains section of 75 marks outweighs a Screening subject of 30',
+  g2Share('Indian Constitution')?.marks === 75 && g2Share('Indian History')?.marks === 30, `${g2Share('Indian Constitution')?.marks} / ${g2Share('Indian History')?.marks}`);
 const thin: Exam = { ...futureExam(), id: 'exam-zssc-thin-2031', syllabus: futureExam().syllabus.slice(0, 2) };
 const thinPlan = generateStudyPlan(thin, { days: 60, hoursPerDay: 3 });
 check('a synthetic thin syllabus is planned from its own sections', /lists only 2 topics/.test(thinPlan.basis[0]) && thinPlan.subjects.length > 0, thinPlan.basis[0]);
@@ -94,7 +104,8 @@ const now = new Date('2031-01-01T00:00:00');
 const fx = futureExam();
 const withDate: Exam = { ...fx, dates: [{ ...fx.dates[0], type: 'EXAM_TIER1', dateTimeStr: '2031-03-02 09:00:00', isTentative: false, displayWhen: undefined, status: 'AVAILABLE' }] };
 const d = studyPlanDefaultDays(withDate, now);
-check('default length is the days left to a firm examination date', d.days === 61 && !!d.reason, JSON.stringify(d));
+// Calendar days, the rule every countdown uses: 1 Jan to 2 Mar is 60 (rounding the hours up used to give 61).
+check('default length is the days left to a firm examination date', d.days === 60 && !!d.reason, JSON.stringify(d));
 check('no firm date ahead: 90 days', studyPlanDefaultDays(jee, now).days === 90 && studyPlanDefaultDays(jee, now).reason === null, '');
 const tentative: Exam = { ...withDate, dates: [{ ...withDate.dates[0], isTentative: true }] };
 check('a tentative date is never counted down to', studyPlanDefaultDays(tentative, now).reason === null, '');

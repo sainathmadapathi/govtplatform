@@ -137,6 +137,30 @@ for (const c of crossCases) {
   check('actionForExam leaves an action into a view with no exam alone', actionForExam({ label: 'x', tab: 'ADMIN' }, SSC_CGL_EXAM.id)?.examId === undefined);
 }
 
+// ---------------------------------------------------------------- 5b. two cycles of one exam
+// Adding JEE (Main) 2027 beside 2026 found this: "when is the jee exam" asked inside 2027 switched to 2026, because
+// every word naming one cycle names the other. The pairs are found from the register (same title once the year is
+// taken out), never by id: the shared name alone keeps the exam in hand, the other cycle's year moves to it, and
+// from any other exam the shared name reaches the latest cycle.
+{
+  const titleWithoutYear = (e: Exam) => e.title.replace(/20\d\d/g, '').replace(/\s+/g, ' ').trim();
+  const yearOf = (e: Exam) => Math.max(0, ...(e.title.match(/20\d\d/g) || []).map(Number));
+  const pairs = ALL_EXAMS.flatMap(a => ALL_EXAMS.filter(b => b.id !== a.id && titleWithoutYear(b) === titleWithoutYear(a) && yearOf(b) !== yearOf(a)).map(b => [a, b] as const));
+  check('two cycles: the register holds at least one exam in two cycles to test', pairs.length >= 2, String(pairs.length));
+  for (const [a, b] of pairs) {
+    const name = a.title.split(' ')[0].toLowerCase();
+    const stay = ask(a, `when is the ${name} exam`);
+    check(`two cycles: "${name}" asked inside ${a.id} stays on it`, stay.switchedExamId === undefined, String(stay.switchedExamId));
+    const move = ask(a, `when is the ${name} exam ${yearOf(b)}`);
+    check(`two cycles: "${name} ${yearOf(b)}" asked inside ${a.id} moves to ${b.id}`, move.switchedExamId === b.id, String(move.switchedExamId));
+    check(`two cycles: the switch from ${a.id} says how to come back with the year`, move.text.includes(`again to go back`) && move.text.includes(String(yearOf(a))), move.text.slice(0, 160));
+    const other = ALL_EXAMS.find(e => titleWithoutYear(e) !== titleWithoutYear(a))!;
+    const latest = [a, b].reduce((x, y) => (yearOf(y) > yearOf(x) ? y : x));
+    const reach = ask(other, `when is the ${name} exam`);
+    check(`two cycles: "${name}" asked inside ${other.id} reaches the latest cycle, ${latest.id}`, reach.switchedExamId === latest.id, String(reach.switchedExamId));
+  }
+}
+
 // ---------------------------------------------------------------- 6. generic: no exam is named in the rule
 for (const fn of [actionForExam, assistantDestination, claudeAnswerAction, AssistantActionButton]) {
   const src = String(fn);

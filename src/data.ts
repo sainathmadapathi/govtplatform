@@ -10,10 +10,13 @@ import {
   DetailedExplanation,
   Exam,
   ExcludedModule,
+  LiveNoticeBoard,
   PostStudyPath,
   PracticeQuestion,
   StudyModuleRequirement,
-  PostRequirement
+  PostRequirement,
+  ResourceItem,
+  RuleGroup
 } from './types';
 
 // ---------------------------------------------------------------------------
@@ -3845,7 +3848,7 @@ provenance: sscNotice('prov-pattern-ssc-t2-p3', 'Para 13.9 — Scheme of Tier-II
 // ============================================================================
 
 const UPSC_CHECK = '2026-09-12';
-const UPSC_NOTICE_URL = 'https://www.upsc.gov.in/sites/default/files/Notif-CSP-2026-Engl-060226Rev.pdf';
+const UPSC_NOTICE_URL = 'https://www.upsc.gov.in/uploads/2026/05/Civil-Services-Preliminary-Examination-2026-Notice-E.pdf';
 const UPSC_NOTICE_TITLE = 'UPSC Examination Notice No. 05/2026-CSE — Civil Services (Preliminary) Examination, 2026 (dated 04.02.2026, revised 06.02.2026)';
 
 /** A clause of the 2026 notice, cited by section and page. */
@@ -3879,23 +3882,27 @@ const upscDocument = (id: string, documentTitle: string, officialUrl: string, pu
 });
 
 /**
- * UPSC's own examination page for CSE 2026. It is a different source from the notice and it
- * outranks it on the application deadline: the page carries the extended last date, which the
- * notice PDF (revised 06.02.2026) predates.
+ * UPSC's own record of the CSE 2026 application window. It is a different source from the notice and
+ * it outranks it on the application deadline: it carries the extended last date, which the notice PDF
+ * (revised 06.02.2026) predates. Read first from the Commission's examination page for CS(P) 2026 on
+ * 2026-09-15 ("27/02/2026 - 6:00pm"); upsc.gov.in was rebuilt on 19 Nov 2026, that page is gone, and
+ * the same date is now printed in the Commission's Archived Examination Notifications table, which is
+ * what this cites (re-read 2026-12-03).
  */
-const UPSC_CSE_PAGE_URL = 'https://www.upsc.gov.in/examinations/Civil%20Services%20%28Preliminary%29%20Examination%2C%202026';
+const UPSC_CSE_PAGE_URL = 'https://www.upsc.gov.in/exam-notification/archives/';
+const UPSC_LINK_CHECK = '2026-12-03';
 const upscProvenanceLastDate: DataProvenance = {
   id: 'prov-upsc-lastdate',
-  documentTitle: 'UPSC — Civil Services (Preliminary) Examination, 2026 (the Commission’s own examination page)',
+  documentTitle: 'UPSC — Archived Examination Notifications (the Commission’s own table of notified examinations)',
   officialUrl: UPSC_CSE_PAGE_URL,
   pageNumber: 1,
-  clauseNumber: 'Examination details table — Last Date for Receipt of Applications',
+  clauseNumber: 'Row: Civil Services (Preliminary) Examination, 2026 — Last date for submission of Application',
   publishedDate: '2026-02-04',
-  verifiedDate: '2026-09-15',
-  verifiedBy: 'GovOS verifier — read from the Commission’s examination page on 2026-09-15',
+  verifiedDate: UPSC_LINK_CHECK,
+  verifiedBy: 'GovOS verifier — read from the Commission’s examination page on 2026-09-15 and from its Archived Examination Notifications table on 2026-12-03',
   taxonomyType: 'FACT',
   verificationLevel: 'OFFICIALLY_VERIFIED',
-  excerptText: 'Date of Notification 04/02/2026 · Date of Commencement of Examination 24/05/2026 · Last Date for Receipt of Applications 27/02/2026 - 6:00pm.'
+  excerptText: 'Civil Services (Preliminary) Examination, 2026 · Notification Date 04/02/2026 · Date of Commencement of Examination 24/05/2026 · Last date for submission of Application 27/02/2026, 06:00 PM'
 };
 
 const upscProvenance = upscNotice('prov-upsc-01', 'Cover and Section I', 1,
@@ -3917,37 +3924,42 @@ const upscProvenanceVacancy = upscNotice('prov-upsc-vac', 'Section I — Service
 const upscProvenanceCentres = upscNotice('prov-upsc-centres', 'Section: Centres of Examination — (i) Preliminary (83 centres), (ii) Main (27 centres)', 9,
   'The Centres and the date of holding the examination as mentioned above are liable to be changed at the discretion of the Commission.');
 
+// UPSC's rebuilt site (19 Nov 2026) lists the 15 June roll-number result but not this 18 June name list,
+// so it is linked as the Internet Archive's copy of UPSC's own file (captured 01 Oct 2026).
 const upscProvenancePrelimsResult = upscDocument('prov-upsc-prelims-result',
-  'UPSC Press Note — Result of the Civil Services (Preliminary) Examination, 2026 (names), dated 18 June 2026',
-  'https://www.upsc.gov.in/sites/default/files/WR-NameList-CSP-2026-Engl-18062026.pdf', '2026-06-18',
+  'UPSC Press Note — Result of the Civil Services (Preliminary) Examination, 2026 (names), dated 18 June 2026 — the Internet Archive’s copy of UPSC’s file; UPSC’s rebuilt site no longer lists it',
+  'https://web.archive.org/web/20261001115554/https://www.upsc.gov.in/sites/default/files/WR-NameList-CSP-2026-Engl-18062026.pdf', '2026-06-18',
   'In continuation of the Press Note dated 15/06/2026 declaring the Roll Number Wise Result of the Civil Services (Preliminary) Examination, 2026 held on 24/05/2026 … The Window for filling up these details and submission thereof will be available on the Commission’s website from 19th to 28th June, 2026 … This year, against 1016 vacancies notified for the Civil Services Examination, 2026, a total of 13,343 candidates have been shortlisted for the Civil Services (Main) Examination, 2026.');
+// UPSC's rebuilt site (19 Nov 2026) no longer lists this press note and no archived copy exists, so it
+// carries no link: its words were read on 2026-09-12 and can no longer be opened from GovOS, and the
+// Evidence panel says the source is incomplete rather than presenting it as verified.
 const upscProvenanceEAdmit = upscDocument('prov-upsc-eadmit',
-  'UPSC Press Note — Civil Services (Preliminary) Examination, 2026: e-Admit Cards uploaded, dated 15 May 2026',
-  'https://www.upsc.gov.in/sites/default/files/Press_Note_CSPE_2026_Eng_15052026.pdf', '2026-05-15',
+  'UPSC Press Note — Civil Services (Preliminary) Examination, 2026: e-Admit Cards uploaded, dated 15 May 2026 (no longer on upsc.gov.in; read 2026-09-12)',
+  '', '2026-05-15',
   'Union Public Service Commission will be conducting the Civil Services (Preliminary) Examination, 2026 on 24th May, 2026 (Sunday) all over India. The Commission has uploaded the e-Admit Cards of the admitted candidates on its website (http://upsconline.nic.in) … No paper Admit Card will be issued for this Examination.');
 const upscProvenanceMains = upscDocument('prov-upsc-mains',
   'UPSC Press Note — Civil Services (Main) Examination, 2026, dated 19 August 2026',
-  'https://www.upsc.gov.in/sites/default/files/PressNote-CSM-2026-Engl-190826.pdf', '2026-08-19',
+  'https://www.upsc.gov.in/uploads/2026/09/PressNote-CSM-2026-Engl-190826.pdf', '2026-08-19',
   'The Civil Services (Main) Examination, 2026 is scheduled to be held from 21.08.2026 to 23.08.2026 and from 29.08.2026 to 30.08.2026. After the conclusion of the Examination, Question Paper Representation Portal (QPReP) will be made available … from 31.08.2026 to 04.09.2026.');
 const upscProvenanceCalendar2027 = upscDocument('prov-upsc-cal-2027',
   'UPSC Calendar of Examinations for the year 2027 (published 20 May 2026)',
-  'https://www.upsc.gov.in/sites/default/files/Calendar-Year-2027-Engl-200526.pdf', '2026-05-20',
+  'https://www.upsc.gov.in/uploads/2026/06/Calendar-Year-2027-Engl-200526.pdf', '2026-05-20',
   '9. Civil Services (Preliminary) Examination, 2027 — Date of Notification 13.01.2027; Last date for receipt of applications 02.02.2027; Date of commencement of Exam 23.05.2027. 19. Civil Services (Main) Examination, 2027 — 20.08.2027 (Friday), 5 DAYS.');
 const upscProvenanceQP2026 = upscDocument('prov-upsc-qp-2026',
   'UPSC — Civil Services (Preliminary) Examination, 2026: General Studies Paper-I and Paper-II question booklets (Series A), published 25 May 2026',
-  'https://www.upsc.gov.in/sites/default/files/QP_CSP_2026_GENERAL_STUDIES_PAPER-I_25052026.pdf', '2026-05-25',
+  'https://www.upsc.gov.in/uploads/2026/07/QP_CSP_2026_GENERAL_STUDIES_PAPER-I_25052026.pdf', '2026-05-25',
   'GENERAL STUDIES PAPER-I: Time Allowed: Two Hours; Maximum Marks: 200; This Test Booklet contains 100 items (questions). GENERAL STUDIES Paper-II: Time Allowed: Two Hours; Maximum Marks: 200; This Test Booklet contains 80 items (questions). For each question for which a wrong answer has been given by the candidate, one-third of the marks assigned to that question will be deducted as penalty.',
   'Back-cover instructions of each booklet');
 const upscCutoff = (year: number, url: string, publishedDate: string, excerptText: string): DataProvenance => upscDocument(`prov-upsc-cutoff-${year}`,
   `UPSC — Civil Services Examination, ${year}: minimum qualifying marks (official sheet)`, url, publishedDate, excerptText,
   'Table: minimum qualifying standards/marks secured by the last recommended candidate');
-const upscCutoff2025 = upscCutoff(2025, 'https://www.upsc.gov.in/sites/default/files/CSE_2025_Cut-OffMks_Eng_09032026.pdf', '2026-03-09',
+const upscCutoff2025 = upscCutoff(2025, 'https://www.upsc.gov.in/uploads/2026/07/civil-services-examination-2025-1.pdf', '2026-03-09',
   'CS(Prelim)* 92.66 (General) 89.34 (EWS) 92.00 (OBC) 84.00 (SC) 82.66 (ST) … CS(Main)# 739 706 717 700 694 … CS(Final) 963 926 931 905 902. *Cut off marks on the basis of GS Paper-I only. GS Paper-II is of qualifying nature with 33% marks.');
-const upscCutoff2023 = upscCutoff(2023, 'https://www.upsc.gov.in/sites/default/files/CutOff-CSE-23-engl-180424.pdf', '2024-04-18',
+const upscCutoff2023 = upscCutoff(2023, 'https://www.upsc.gov.in/uploads/2026/07/civil-services-examination-2023-1.pdf', '2024-04-18',
   'CS (Prelim)* 75.41 68.02 74.75 59.25 47.82 … CS (Main)# 741 706 712 694 692 … CS (Final) 953 923 919 890 891.');
-const upscCutoff2022 = upscCutoff(2022, 'https://www.upsc.gov.in/sites/default/files/CutOff-CSE-22-Engl-230523.pdf', '2023-05-23',
+const upscCutoff2022 = upscCutoff(2022, 'https://www.upsc.gov.in/uploads/2026/07/civil-services-examination-2022-1.pdf', '2023-05-23',
   'CS(Prelim)* 88.22 82.83 87.54 74.08 69.35 … CS(Main)** 748 715 714 699 706 … CS(Final) 960 926 923 893 900.');
-const upscCutoff2021 = upscCutoff(2021, 'https://www.upsc.gov.in/sites/default/files/CutOff-CSE-21-engl-300522.pdf', '2022-05-30',
+const upscCutoff2021 = upscCutoff(2021, 'https://www.upsc.gov.in/uploads/2026/07/civil-services-examination-2021-1.pdf', '2022-05-30',
   'CS(Prelim)* 87.54 80.14 84.85 75.41 70.71 … CS(Main)** 745 713 707 700 700 … CS(Final) 953 916 910 886 883.');
 
 /** Pay is not in the CSE notice; it is set by each service's rules on the 7th CPC matrix. Said so. */
@@ -3966,8 +3978,8 @@ const upscPayProvenance: DataProvenance = {
 /** Topic weightage is GovOS’s reading of the official papers, not an official figure. */
 const upscWeightageProvenance: DataProvenance = {
   id: 'prov-upsc-weightage',
-  documentTitle: 'GovOS reading of UPSC’s official Preliminary question papers, 2021–2026 (upsc.gov.in/examinations/previous-question-papers)',
-  officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+  documentTitle: 'GovOS reading of UPSC’s official Preliminary question papers, 2021–2026 (upsc.gov.in/exam-documents/question-papers)',
+  officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
   clauseNumber: 'Approximate share of GS Paper-I questions by area',
   publishedDate: '2026-05-25',
   verifiedDate: UPSC_CHECK,
@@ -4542,7 +4554,7 @@ export const CLASSIFICATION_CONFIRMED: Record<string, DataProvenance> = {
 
 const upscSyllabusSource: Omit<DataProvenance, 'id' | 'clauseNumber' | 'excerptText'> = {
   documentTitle: 'Union Public Service Commission — Notif-CSP-2026-Engl-060226Rev.pdf',
-  officialUrl: 'https://www.upsc.gov.in/sites/default/files/Notif-CSP-2026-Engl-060226Rev.pdf',
+  officialUrl: 'https://www.upsc.gov.in/uploads/2026/05/Civil-Services-Preliminary-Examination-2026-Notice-E.pdf',
   pageNumber: 1,
   publishedDate: '',
   verifiedDate: '2026-09-22',
@@ -4648,10 +4660,10 @@ export const UPSC_CSE_EXAM: Exam = {
   officialLinks: [
     { title: 'Union Public Service Commission', url: 'https://www.upsc.gov.in', note: 'upsc.gov.in — notices, question papers, results, cut-offs' },
     { title: 'UPSC Online Application Portal', url: 'https://upsconline.nic.in', note: 'upsconline.nic.in — URN registration, application, e-Admit Card, QPReP' },
-    { title: 'Examination Notifications', url: 'https://www.upsc.gov.in/exams-related-info/exam-notification', note: 'Every active notice, with the PDF' },
-    { title: 'Calendar of Examinations', url: 'https://www.upsc.gov.in/examinations/exam-calendar', note: 'Annual calendar — the 2027 cycle dates come from here' },
-    { title: 'Previous Question Papers', url: 'https://www.upsc.gov.in/examinations/previous-question-papers', note: 'Official booklets for every stage, every year' },
-    { title: 'Cut-off Marks', url: 'https://www.upsc.gov.in/examinations/cutoff-marks', note: 'Minimum qualifying marks by category and stage, year by year' }
+    { title: 'Examination Notifications', url: 'https://www.upsc.gov.in/exam-notification/', note: 'Every active notice, with the PDF' },
+    { title: 'Calendar of Examinations', url: 'https://www.upsc.gov.in/examination-calendar/', note: 'Annual calendar — the 2027 cycle dates come from here' },
+    { title: 'Previous Question Papers', url: 'https://www.upsc.gov.in/exam-documents/question-papers/', note: 'Official booklets for every stage, every year' },
+    { title: 'Cut-off Marks', url: 'https://www.upsc.gov.in/exam-documents/cut-off-marks/', note: 'Minimum qualifying marks by category and stage, year by year' }
   ],
 
   patternTree: [
@@ -4680,7 +4692,7 @@ export const UPSC_CSE_EXAM: Exam = {
       provenance: {
         id: 'prov-stage-civil-services-preliminary-examination-objec',
         documentTitle: 'Union Public Service Commission — Notif-CSP-2026-Engl-060226Rev.pdf',
-        officialUrl: 'https://www.upsc.gov.in/sites/default/files/Notif-CSP-2026-Engl-060226Rev.pdf',
+        officialUrl: 'https://www.upsc.gov.in/uploads/2026/05/Civil-Services-Preliminary-Examination-2026-Notice-E.pdf',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-20T14:18:58',
@@ -4707,7 +4719,7 @@ export const UPSC_CSE_EXAM: Exam = {
       provenance: {
         id: 'prov-stage-main-examination',
         documentTitle: 'Union Public Service Commission — Notif-CSP-2026-Engl-060226Rev.pdf',
-        officialUrl: 'https://www.upsc.gov.in/sites/default/files/Notif-CSP-2026-Engl-060226Rev.pdf',
+        officialUrl: 'https://www.upsc.gov.in/uploads/2026/05/Civil-Services-Preliminary-Examination-2026-Notice-E.pdf',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-20T14:18:58',
@@ -4735,7 +4747,7 @@ export const UPSC_CSE_EXAM: Exam = {
           provenance: {
             id: 'prov-stage-main-examination-paper-a',
             documentTitle: 'Union Public Service Commission — Notif-CSP-2026-Engl-060226Rev.pdf',
-            officialUrl: 'https://www.upsc.gov.in/sites/default/files/Notif-CSP-2026-Engl-060226Rev.pdf',
+            officialUrl: 'https://www.upsc.gov.in/uploads/2026/05/Civil-Services-Preliminary-Examination-2026-Notice-E.pdf',
             pageNumber: 1,
             clauseNumber: 'pattern',
             publishedDate: '2026-09-20T14:18:58',
@@ -4763,7 +4775,7 @@ export const UPSC_CSE_EXAM: Exam = {
           provenance: {
             id: 'prov-stage-main-examination-paper-b',
             documentTitle: 'Union Public Service Commission — Notif-CSP-2026-Engl-060226Rev.pdf',
-            officialUrl: 'https://www.upsc.gov.in/sites/default/files/Notif-CSP-2026-Engl-060226Rev.pdf',
+            officialUrl: 'https://www.upsc.gov.in/uploads/2026/05/Civil-Services-Preliminary-Examination-2026-Notice-E.pdf',
             pageNumber: 1,
             clauseNumber: 'pattern',
             publishedDate: '2026-09-20T14:18:58',
@@ -4792,7 +4804,7 @@ export const UPSC_CSE_EXAM: Exam = {
           provenance: {
             id: 'prov-stage-main-examination-paper-i',
             documentTitle: 'Union Public Service Commission — Notif-CSP-2026-Engl-060226Rev.pdf',
-            officialUrl: 'https://www.upsc.gov.in/sites/default/files/Notif-CSP-2026-Engl-060226Rev.pdf',
+            officialUrl: 'https://www.upsc.gov.in/uploads/2026/05/Civil-Services-Preliminary-Examination-2026-Notice-E.pdf',
             pageNumber: 1,
             clauseNumber: 'pattern',
             publishedDate: '2026-09-20T14:18:58',
@@ -4821,7 +4833,7 @@ export const UPSC_CSE_EXAM: Exam = {
           provenance: {
             id: 'prov-stage-main-examination-paper-ii',
             documentTitle: 'Union Public Service Commission — Notif-CSP-2026-Engl-060226Rev.pdf',
-            officialUrl: 'https://www.upsc.gov.in/sites/default/files/Notif-CSP-2026-Engl-060226Rev.pdf',
+            officialUrl: 'https://www.upsc.gov.in/uploads/2026/05/Civil-Services-Preliminary-Examination-2026-Notice-E.pdf',
             pageNumber: 1,
             clauseNumber: 'pattern',
             publishedDate: '2026-09-20T14:18:58',
@@ -4849,7 +4861,7 @@ export const UPSC_CSE_EXAM: Exam = {
           provenance: {
             id: 'prov-stage-main-examination-paper-iii',
             documentTitle: 'Union Public Service Commission — Notif-CSP-2026-Engl-060226Rev.pdf',
-            officialUrl: 'https://www.upsc.gov.in/sites/default/files/Notif-CSP-2026-Engl-060226Rev.pdf',
+            officialUrl: 'https://www.upsc.gov.in/uploads/2026/05/Civil-Services-Preliminary-Examination-2026-Notice-E.pdf',
             pageNumber: 1,
             clauseNumber: 'pattern',
             publishedDate: '2026-09-20T14:18:58',
@@ -4877,7 +4889,7 @@ export const UPSC_CSE_EXAM: Exam = {
           provenance: {
             id: 'prov-stage-main-examination-paper-iv',
             documentTitle: 'Union Public Service Commission — Notif-CSP-2026-Engl-060226Rev.pdf',
-            officialUrl: 'https://www.upsc.gov.in/sites/default/files/Notif-CSP-2026-Engl-060226Rev.pdf',
+            officialUrl: 'https://www.upsc.gov.in/uploads/2026/05/Civil-Services-Preliminary-Examination-2026-Notice-E.pdf',
             pageNumber: 1,
             clauseNumber: 'pattern',
             publishedDate: '2026-09-20T14:18:58',
@@ -4905,7 +4917,7 @@ export const UPSC_CSE_EXAM: Exam = {
           provenance: {
             id: 'prov-stage-main-examination-paper-v',
             documentTitle: 'Union Public Service Commission — Notif-CSP-2026-Engl-060226Rev.pdf',
-            officialUrl: 'https://www.upsc.gov.in/sites/default/files/Notif-CSP-2026-Engl-060226Rev.pdf',
+            officialUrl: 'https://www.upsc.gov.in/uploads/2026/05/Civil-Services-Preliminary-Examination-2026-Notice-E.pdf',
             pageNumber: 1,
             clauseNumber: 'pattern',
             publishedDate: '2026-09-20T14:18:58',
@@ -4933,7 +4945,7 @@ export const UPSC_CSE_EXAM: Exam = {
           provenance: {
             id: 'prov-stage-main-examination-paper-vi',
             documentTitle: 'Union Public Service Commission — Notif-CSP-2026-Engl-060226Rev.pdf',
-            officialUrl: 'https://www.upsc.gov.in/sites/default/files/Notif-CSP-2026-Engl-060226Rev.pdf',
+            officialUrl: 'https://www.upsc.gov.in/uploads/2026/05/Civil-Services-Preliminary-Examination-2026-Notice-E.pdf',
             pageNumber: 1,
             clauseNumber: 'pattern',
             publishedDate: '2026-09-20T14:18:58',
@@ -4961,7 +4973,7 @@ export const UPSC_CSE_EXAM: Exam = {
           provenance: {
             id: 'prov-stage-main-examination-paper-vii',
             documentTitle: 'Union Public Service Commission — Notif-CSP-2026-Engl-060226Rev.pdf',
-            officialUrl: 'https://www.upsc.gov.in/sites/default/files/Notif-CSP-2026-Engl-060226Rev.pdf',
+            officialUrl: 'https://www.upsc.gov.in/uploads/2026/05/Civil-Services-Preliminary-Examination-2026-Notice-E.pdf',
             pageNumber: 1,
             clauseNumber: 'pattern',
             publishedDate: '2026-09-20T14:18:58',
@@ -4986,7 +4998,7 @@ export const UPSC_CSE_EXAM: Exam = {
       provenance: {
         id: 'prov-stage-interview-personality-test',
         documentTitle: 'Union Public Service Commission — Notif-CSP-2026-Engl-060226Rev.pdf',
-        officialUrl: 'https://www.upsc.gov.in/sites/default/files/Notif-CSP-2026-Engl-060226Rev.pdf',
+        officialUrl: 'https://www.upsc.gov.in/uploads/2026/05/Civil-Services-Preliminary-Examination-2026-Notice-E.pdf',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-20T14:18:58',
@@ -12591,14 +12603,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Zoology'
       },
       title: 'QP-CSM-26-010926-Optional-ZOOLOGY-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-ZOOLOGY-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-ZOOLOGY-PAPER_II-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-zoology-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -12606,7 +12618,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-ZOOLOGY-PAPER_II.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-ZOOLOGY-PAPER_II-1.pdf'
       }
     },
     {
@@ -12620,14 +12632,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Zoology'
       },
       title: 'QP-CSM-26-010926-Optional-ZOOLOGY-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-ZOOLOGY-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-ZOOLOGY-PAPER_I-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-zoology-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -12635,7 +12647,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-ZOOLOGY-PAPER_I.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-ZOOLOGY-PAPER_I-1.pdf'
       }
     },
     {
@@ -12649,14 +12661,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Statistics'
       },
       title: 'QP-CSM-26-010926-Optional-STATISTICS-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-STATISTICS-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-STATISTICS-PAPER_II-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-statistics-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -12678,14 +12690,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Statistics'
       },
       title: 'QP-CSM-26-010926-Optional-STATISTICS-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-STATISTICS-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-STATISTICS-PAPER_I-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-statistics-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -12707,14 +12719,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Sociology'
       },
       title: 'QP-CSM-26-010926-Optional-SOCIOLOGY-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-SOCIOLOGY-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-SOCIOLOGY-PAPER_II-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-sociology-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -12736,14 +12748,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Sociology'
       },
       title: 'QP-CSM-26-010926-Optional-SOCIOLOGY-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-SOCIOLOGY-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-SOCIOLOGY-PAPER_I-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-sociology-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -12765,14 +12777,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Public Administration'
       },
       title: 'QP-CSM-26-010926-Optional-PUBLIC-ADMINISTRATION-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-PUBLIC-ADMINISTRATION-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-PUBLIC-ADMINISTRATION-PAPER_II-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-public-administration-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -12794,14 +12806,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Public Administration'
       },
       title: 'QP-CSM-26-010926-Optional-PUBLIC-ADMINISTRATION-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-PUBLIC-ADMINISTRATION-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-PUBLIC-ADMINISTRATION-PAPER_I-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-public-administration-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -12823,14 +12835,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Psychology'
       },
       title: 'QP-CSM-26-010926-Optional-PSYCHOLOGY-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-PSYCHOLOGY-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-PSYCHOLOGY-PAPER_II-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-psychology-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -12852,14 +12864,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Psychology'
       },
       title: 'QP-CSM-26-010926-Optional-PSYCHOLOGY-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-PSYCHOLOGY-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-PSYCHOLOGY-PAPER_I-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-psychology-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -12881,14 +12893,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Political Science International Relations'
       },
       title: 'QP-CSM-26-010926-Optional-POLITICAL-SCIENCE-INTERNATIONAL-RELATIONS-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-POLITICAL-SCIENCE-INTERNATIONAL-RELATIONS-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-POLITICAL-SCIENCE-INTERNATIONAL-RELATIONS-PAPER_II-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-political-science-inte',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -12910,14 +12922,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Political Science International Relations'
       },
       title: 'QP-CSM-26-010926-Optional-POLITICAL-SCIENCE-INTERNATIONAL-RELATIONS PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-POLITICAL-SCIENCE-INTERNATIONAL-RELATIONS%20PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-POLITICAL-SCIENCE-INTERNATIONAL-RELATIONS-PAPER_I-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-political-science-inter',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -12939,14 +12951,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Physics'
       },
       title: 'QP-CSM-26-010926-Optional-PHYSICS_PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-PHYSICS_PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-PHYSICS_PAPER_II-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-physics-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -12954,7 +12966,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-PHYSICS_PAPER_II.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-PHYSICS_PAPER_II-1.pdf'
       }
     },
     {
@@ -12968,14 +12980,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Physics'
       },
       title: 'QP-CSM-26-010926-Optional-PHYSICS-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-PHYSICS-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-PHYSICS-PAPER_I-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-physics-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -12983,7 +12995,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-PHYSICS-PAPER_I.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-PHYSICS-PAPER_I-1.pdf'
       }
     },
     {
@@ -12997,14 +13009,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Philosophy'
       },
       title: 'QP-CSM-26-010926-Optional-PHILOSOPHY-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-PHILOSOPHY-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-PHILOSOPHY-PAPER_II-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-philosophy-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13026,14 +13038,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Philosophy'
       },
       title: 'QP-CSM-26-010926-Optional-PHILOSOPHY-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-PHILOSOPHY-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-PHILOSOPHY-PAPER_I-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-philosophy-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13055,14 +13067,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Medical Science'
       },
       title: 'QP-CSM-26-010926-Optional-MEDICAL-SCIENCE-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-MEDICAL-SCIENCE-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-MEDICAL-SCIENCE-PAPER_II-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-medical-science-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13084,14 +13096,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Medical Science'
       },
       title: 'QP-CSM-26-010926-Optional-MEDICAL-SCIENCE-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-MEDICAL-SCIENCE-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-MEDICAL-SCIENCE-PAPER_I-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-medical-science-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13113,14 +13125,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Mechanical Engineering'
       },
       title: 'QP-CSM-26-010926-Optional-MECHANICAL-ENGINEERING-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-MECHANICAL-ENGINEERING-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-MECHANICAL-ENGINEERING-PAPER_II-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-mechanical-engineering',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13142,14 +13154,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Mechanical Engineering'
       },
       title: 'QP-CSM-26-010926-Optional-MECHANICAL-ENGINEERING-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-MECHANICAL-ENGINEERING-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-MECHANICAL-ENGINEERING-PAPER_I-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-mechanical-engineering-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13171,14 +13183,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Mathematics'
       },
       title: 'QP-CSM-26-010926-Optional-MATHEMATICS-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-MATHEMATICS-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-MATHEMATICS-PAPER_II-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-mathematics-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13200,14 +13212,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Mathematics'
       },
       title: 'QP-CSM-26-010926-Optional-MATHEMATICS-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-MATHEMATICS-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-MATHEMATICS-PAPER_I-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-mathematics-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13229,14 +13241,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Management'
       },
       title: 'QP-CSM-26-010926-Optional-MANAGEMENT-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-MANAGEMENT-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-MANAGEMENT-PAPER_II-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-management-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13258,14 +13270,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Management'
       },
       title: 'QP-CSM-26-010926-Optional-MANAGEMENT-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-MANAGEMENT-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-MANAGEMENT-PAPER_I-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-management-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13286,14 +13298,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II'
       },
       title: 'QP-CSM-26-010926-Optional-LAW-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-LAW-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-LAW-PAPER_II-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13301,7 +13313,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-LAW-PAPER_II.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-LAW-PAPER_II-1.pdf'
       }
     },
     {
@@ -13314,14 +13326,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I'
       },
       title: 'QP-CSM-26-010926-Optional-LAW-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-LAW-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-LAW-PAPER_I-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13329,7 +13341,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-LAW-PAPER_I.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-LAW-PAPER_I-1.pdf'
       }
     },
     {
@@ -13343,14 +13355,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · History'
       },
       title: 'QP-CSM-26-010926-Optional-HISTORY-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-HISTORY-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-HISTORY-PAPER_II-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-history-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13358,7 +13370,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-HISTORY-PAPER_II.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-HISTORY-PAPER_II-1.pdf'
       }
     },
     {
@@ -13372,14 +13384,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · History'
       },
       title: 'QP-CSM-26-010926-Optional-HISTORY-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-HISTORY-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-HISTORY-PAPER_I-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-history-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13387,7 +13399,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-HISTORY-PAPER_I.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-HISTORY-PAPER_I-1.pdf'
       }
     },
     {
@@ -13401,14 +13413,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Geology'
       },
       title: 'QP-CSM-26-010926-Optional-GEOLOGY-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-GEOLOGY-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-GEOLOGY-PAPER_II-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-geology-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13416,7 +13428,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-GEOLOGY-PAPER_II.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-GEOLOGY-PAPER_II-1.pdf'
       }
     },
     {
@@ -13430,14 +13442,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Geology'
       },
       title: 'QP-CSM-26-010926-Optional-GEOLOGY-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-GEOLOGY-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-GEOLOGY-PAPER_I-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-geology-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13445,7 +13457,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-GEOLOGY-PAPER_I.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-GEOLOGY-PAPER_I-1.pdf'
       }
     },
     {
@@ -13459,14 +13471,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Geography'
       },
       title: 'QP-CSM-26-010926-Optional-GEOGRAPHY_PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-GEOGRAPHY_PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-GEOGRAPHY_PAPER_II-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-geography-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13488,14 +13500,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Geography'
       },
       title: 'QP-CSM-26-010926-Optional-GEOGRAPHY_PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-GEOGRAPHY_PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-GEOGRAPHY_PAPER_I-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-geography-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13517,14 +13529,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Electrical Engineering'
       },
       title: 'QP-CSM-26-010926-Optional-ELECTRICAL-ENGINEERING-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-ELECTRICAL-ENGINEERING-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-ELECTRICAL-ENGINEERING-PAPER_II-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-electrical-engineering',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13546,14 +13558,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Electrical Engineering'
       },
       title: 'QP-CSM-26-010926-Optional-ELECTRICAL-ENGINEERING-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-ELECTRICAL-ENGINEERING-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-ELECTRICAL-ENGINEERING-PAPER_I-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-electrical-engineering-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13575,14 +13587,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Economics'
       },
       title: 'QP-CSM-26-010926-Optional-ECONOMICS-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-ECONOMICS-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-ECONOMICS-PAPER_II-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-economics-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13604,14 +13616,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Economics'
       },
       title: 'QP-CSM-26-010926-Optional-ECONOMICS-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-ECONOMICS-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-ECONOMICS-PAPER_I-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-economics-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13633,14 +13645,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Commerce Accountancy'
       },
       title: 'QP-CSM-26-010926-Optional-COMMERCE-ACCOUNTANCY PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-COMMERCE-ACCOUNTANCY%20PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-COMMERCE-ACCOUNTANCY-PAPER_II-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-commerce-accountancy-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13662,14 +13674,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Commerce Accountancy'
       },
       title: 'QP-CSM-26-010926-Optional-COMMERCE -ACCOUNTANCY-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-COMMERCE%20-ACCOUNTANCY-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-COMMERCE-ACCOUNTANCY-PAPER_I-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-commerce-accountancy-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13691,14 +13703,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Civil Engineering'
       },
       title: 'QP-CSM-26-010926-Optional-CIVIL-ENGINEERING-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-CIVIL-ENGINEERING-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-CIVIL-ENGINEERING-PAPER_II-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-civil-engineering-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13720,14 +13732,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Civil Engineering'
       },
       title: 'QP-CSM-26-010926-Optional-CIVIL-ENGINEERING-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-CIVIL-ENGINEERING-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-CIVIL-ENGINEERING-PAPER_I-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-civil-engineering-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13749,14 +13761,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Chemistry'
       },
       title: 'QP-CSM-26-010926-Optional-CHEMISTRY-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-CHEMISTRY-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-CHEMISTRY-PAPER_II-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-chemistry-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13778,14 +13790,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Chemistry'
       },
       title: 'QP-CSM-26-010926-Optional-CHEMISTRY-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-CHEMISTRY-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-CHEMISTRY-PAPER_I-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-chemistry-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13807,14 +13819,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Botany'
       },
       title: 'QP-CSM-26-010926-Optional-BOTANY-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-BOTANY-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-BOTANY-PAPER_II-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-botany-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13822,7 +13834,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-BOTANY-PAPER_II.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-BOTANY-PAPER_II-1.pdf'
       }
     },
     {
@@ -13836,14 +13848,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Botany'
       },
       title: 'QP-CSM-26-010926-Optional-BOTANY-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-BOTANY-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-BOTANY-PAPER_I-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-botany-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13851,7 +13863,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-BOTANY-PAPER_I.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-BOTANY-PAPER_I-1.pdf'
       }
     },
     {
@@ -13865,14 +13877,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Anthropology'
       },
       title: 'QP-CSM-26-010926-Optional-ANTHROPOLOGY-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-ANTHROPOLOGY-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-ANTHROPOLOGY-PAPER_II-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-anthropology-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13894,14 +13906,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Anthropology'
       },
       title: 'QP-CSM-26-010926-Optional-ANTHROPOLOGY-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-ANTHROPOLOGY-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-ANTHROPOLOGY-PAPER_I-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-anthropology-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13923,14 +13935,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Animal Husbandry Veterinary Science'
       },
       title: 'QP-CSM-26-010926-Optional-ANIMAL-HUSBANDRY-VETERINARY-SCIENCE-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-ANIMAL-HUSBANDRY-VETERINARY-SCIENCE-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-ANIMAL-HUSBANDRY-VETERINARY-SCIENCE-PAPER_II-2.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-animal-husbandry-veter',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13952,14 +13964,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Animal Husbandry Veterinary Science'
       },
       title: 'QP-CSM-26-010926-Optional-ANIMAL-HUSBANDRY-VETERINARY-SCIENCE-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-ANIMAL-HUSBANDRY-VETERINARY-SCIENCE-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-ANIMAL-HUSBANDRY-VETERINARY-SCIENCE-PAPER_I-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-animal-husbandry-veteri',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -13981,14 +13993,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Agriculture'
       },
       title: 'QP-CSM-26-010926-Optional-AGRICULTURE_PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-AGRICULTURE_PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-AGRICULTURE_PAPER_II-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-agriculture-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14010,14 +14022,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Agriculture'
       },
       title: 'QP-CSM-26-010926-Optional-AGRICULTURE_PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-AGRICULTURE_PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Optional-AGRICULTURE_PAPER_I-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-agriculture-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14040,14 +14052,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Literature · Urdu'
       },
       title: 'QP-CSM-26-010926-Lit-URDU-LITERATURE-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-URDU-LITERATURE-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-URDU-LITERATURE-PAPER_II.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-literature-urdu-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14070,14 +14082,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Literature · Urdu'
       },
       title: 'QP-CSM-26-010926-Lit-URDU-LITERATURE-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-URDU-LITERATURE-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-URDU-LITERATURE-PAPER_I.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-literature-urdu-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14100,14 +14112,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Telugu Literature · Telugu'
       },
       title: 'QP-CSM-26-010926-Lit-TELUGU-LITERATURE-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-TELUGU-LITERATURE-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-TELUGU-LITERATURE-PAPER_II.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-telugu-literature-telu',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14130,14 +14142,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Telugu Literature · Telugu'
       },
       title: 'QP-CSM-26-010926-Lit-TELUGU-LITERATURE-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-TELUGU-LITERATURE-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-TELUGU-LITERATURE-PAPER_I.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-telugu-literature-telug',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14160,14 +14172,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Tamil Literature · Tamil'
       },
       title: 'QP-CSM-26-010926-Lit-TAMIL-LITERATURE-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-TAMIL-LITERATURE-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-TAMIL-LITERATURE-PAPER_II.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-tamil-literature-tamil',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14190,14 +14202,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Tamil Literature · Tamil'
       },
       title: 'QP-CSM-26-010926-Lit-TAMIL-LITERATURE-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-TAMIL-LITERATURE-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-TAMIL-LITERATURE-PAPER_I.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-tamil-literature-tamil-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14220,14 +14232,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Sindhi Devanagari Literature · Sindhi'
       },
       title: 'QP-CSM-26-010926-Lit-SINDHI-DEVANAGARI-LITERATURE-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-SINDHI-DEVANAGARI-LITERATURE-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-SINDHI-DEVANAGARI-LITERATURE-PAPER_II.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-sindhi-devanagari-lite',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14250,14 +14262,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Sindhi Devanagari Literature · Sindhi'
       },
       title: 'QP-CSM-26-010926-Lit-SINDHI-DEVANAGARI-LITERATURE-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-SINDHI-DEVANAGARI-LITERATURE-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-SINDHI-DEVANAGARI-LITERATURE-PAPER_I.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-sindhi-devanagari-liter',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14280,14 +14292,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Sanskrit · Sanskrit'
       },
       title: 'QP-CSM-26-010926-Lit-SANSKRIT-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-SANSKRIT-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-SANSKRIT-PAPER_II.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-sanskrit-sanskrit-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14295,7 +14307,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-SANSKRIT-PAPER_II.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-SANSKRIT-PAPER_II.pdf'
       }
     },
     {
@@ -14310,14 +14322,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Sanskrit · Sanskrit'
       },
       title: 'QP-CSM-26-010926-Lit-SANSKRIT-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-SANSKRIT-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-SANSKRIT-PAPER_I.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-sanskrit-sanskrit-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14325,7 +14337,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-SANSKRIT-PAPER_I.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-SANSKRIT-PAPER_I.pdf'
       }
     },
     {
@@ -14340,14 +14352,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Punjabi · Punjabi'
       },
       title: 'QP-CSM-26-010926-Lit-PUNJABI-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-PUNJABI-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-PUNJABI-PAPER_II.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-punjabi-punjabi-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14355,7 +14367,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-PUNJABI-PAPER_II.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-PUNJABI-PAPER_II.pdf'
       }
     },
     {
@@ -14370,14 +14382,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Punjabi · Punjabi'
       },
       title: 'QP-CSM-26-010926-Lit-PUNJABI-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-PUNJABI-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-PUNJABI-PAPER_I.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-punjabi-punjabi-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14385,7 +14397,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-PUNJABI-PAPER_I.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-PUNJABI-PAPER_I.pdf'
       }
     },
     {
@@ -14400,14 +14412,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Marathi · Marathi'
       },
       title: 'QP-CSM-26-010926-Lit-MARATHI-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-MARATHI-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-MARATHI-PAPER_II.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-marathi-marathi-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14415,7 +14427,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-MARATHI-PAPER_II.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-MARATHI-PAPER_II.pdf'
       }
     },
     {
@@ -14430,14 +14442,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Marathi · Marathi'
       },
       title: 'QP-CSM-26-010926-Lit-MARATHI-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-MARATHI-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-MARATHI-PAPER_I.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-marathi-marathi-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14445,7 +14457,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-MARATHI-PAPER_I.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-MARATHI-PAPER_I.pdf'
       }
     },
     {
@@ -14460,14 +14472,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Manipuri · Manipuri'
       },
       title: 'QP-CSM-26-010926-Lit-MANIPURI-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-MANIPURI-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-MANIPURI-PAPER_II.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-manipuri-manipuri-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14475,7 +14487,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-MANIPURI-PAPER_II.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-MANIPURI-PAPER_II.pdf'
       }
     },
     {
@@ -14490,14 +14502,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Manipuri · Manipuri'
       },
       title: 'QP-CSM-26-010926-Lit-MANIPURI-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-MANIPURI-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-MANIPURI-PAPER_I.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-manipuri-manipuri-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14505,7 +14517,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-MANIPURI-PAPER_I.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-MANIPURI-PAPER_I.pdf'
       }
     },
     {
@@ -14520,14 +14532,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Malayalam · Malayalam'
       },
       title: 'QP-CSM-26-010926-Lit-MALAYALAM-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-MALAYALAM-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-MALAYALAM-PAPER_II.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-malayalam-malayalam-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14535,7 +14547,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-MALAYALAM-PAPER_II.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-MALAYALAM-PAPER_II.pdf'
       }
     },
     {
@@ -14550,14 +14562,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Malayalam · Malayalam'
       },
       title: 'QP-CSM-26-010926-Lit-MALAYALAM-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-MALAYALAM-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-MALAYALAM-PAPER_I.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-malayalam-malayalam-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14565,7 +14577,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-MALAYALAM-PAPER_I.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-MALAYALAM-PAPER_I.pdf'
       }
     },
     {
@@ -14580,14 +14592,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Maithili · Maithili'
       },
       title: 'QP-CSM-26-010926-Lit-MAITHILI-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-MAITHILI-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-MAITHILI-PAPER_II.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-maithili-maithili-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14595,7 +14607,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-MAITHILI-PAPER_II.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-MAITHILI-PAPER_II.pdf'
       }
     },
     {
@@ -14610,14 +14622,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Maithili · Maithili'
       },
       title: 'QP-CSM-26-010926-Lit-MAITHILI-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-MAITHILI-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-MAITHILI-PAPER_I.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-maithili-maithili-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14625,7 +14637,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-MAITHILI-PAPER_I.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-MAITHILI-PAPER_I.pdf'
       }
     },
     {
@@ -14640,14 +14652,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Kannada · Kannada'
       },
       title: 'QP-CSM-26-010926-Lit-KANNADA-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-KANNADA-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-KANNADA-PAPER_II.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-kannada-kannada-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14655,7 +14667,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-KANNADA-PAPER_II.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-KANNADA-PAPER_II.pdf'
       }
     },
     {
@@ -14670,14 +14682,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Kannada · Kannada'
       },
       title: 'QP-CSM-26-010926-Lit-KANNADA- PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-KANNADA-%20PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-KANNADA-PAPER_I.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-kannada-kannada-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14685,7 +14697,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-KANNADA-%20PAPER_I.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-KANNADA-PAPER_I.pdf'
       }
     },
     {
@@ -14700,14 +14712,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Hindi Literature · Hindi'
       },
       title: 'QP-CSM-26-010926-Lit-HINDI-LITERATURE-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-HINDI-LITERATURE-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-HINDI-LITERATURE-PAPER_II.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-hindi-literature-hindi',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14730,14 +14742,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Hindi Literature · Hindi'
       },
       title: 'QP-CSM-26-010926-Lit-HINDI-LITERATURE-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-HINDI-LITERATURE-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-HINDI-LITERATURE-PAPER_I.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-hindi-literature-hindi-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14760,14 +14772,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Gujarati · Gujarati'
       },
       title: 'QP-CSM-26-010926-Lit-GUJARATI-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-GUJARATI-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-GUJARATI-PAPER_II.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-gujarati-gujarati-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14775,7 +14787,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-GUJARATI-PAPER_II.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-GUJARATI-PAPER_II.pdf'
       }
     },
     {
@@ -14790,14 +14802,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Gujarati · Gujarati'
       },
       title: 'QP-CSM-26-010926-Lit-GUJARATI-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-GUJARATI-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-GUJARATI-PAPER_I.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-gujarati-gujarati-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14805,7 +14817,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-GUJARATI-PAPER_I.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-GUJARATI-PAPER_I.pdf'
       }
     },
     {
@@ -14820,14 +14832,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · English Literature · English'
       },
       title: 'QP-CSM-26-010926-Lit-ENGLISH-LITERATURE-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-ENGLISH-LITERATURE-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-ENGLISH-LITERATURE-PAPER_II.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-english-literature-eng',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14850,14 +14862,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · English Literature · English'
       },
       title: 'QP-CSM-26-010926-Lit-ENGLISH-LITERATURE-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-ENGLISH-LITERATURE-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-ENGLISH-LITERATURE-PAPER_I.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-english-literature-engl',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14880,14 +14892,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Bengali · Bengali'
       },
       title: 'QP-CSM-26-010926-Lit-BENGALI-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-BENGALI-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-BENGALI-PAPER_II.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-bengali-bengali-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14895,7 +14907,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-BENGALI-PAPER_II.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-BENGALI-PAPER_II.pdf'
       }
     },
     {
@@ -14910,14 +14922,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Bengali · Bengali'
       },
       title: 'QP-CSM-26-010926-Lit-BENGALI-PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-BENGALI-PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-BENGALI-PAPER_I.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-bengali-bengali-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14925,7 +14937,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-BENGALI-PAPER_I.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-BENGALI-PAPER_I.pdf'
       }
     },
     {
@@ -14940,14 +14952,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-II · Assamese · Assamese'
       },
       title: 'QP-CSM-26-010926-Lit-ASSAMESE-PAPER_II.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-ASSAMESE-PAPER_II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-ASSAMESE-PAPER_II-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-ii-assamese-assamese-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14955,7 +14967,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-ASSAMESE-PAPER_II.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-ASSAMESE-PAPER_II-1.pdf'
       }
     },
     {
@@ -14970,14 +14982,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Paper-I · Assamese · Assamese'
       },
       title: 'QP-CSM-26-010926-Lit-ASSAMESE PAPER_I.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-ASSAMESE%20PAPER_I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-ASSAMESE-PAPER_I-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-paper-i-assamese-assamese-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -14985,7 +14997,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Lit-ASSAMESE%20PAPER_I.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Lit-ASSAMESE-PAPER_I-1.pdf'
       }
     },
     {
@@ -14998,14 +15010,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Essay'
       },
       title: 'QP-CSM-26-010926-ESSAY.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-ESSAY.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-ESSAY-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-essay-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15013,7 +15025,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-ESSAY.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-ESSAY-1.pdf'
       }
     },
     {
@@ -15027,14 +15039,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Urdu · Urdu'
       },
       title: 'QP-CSM-26-010926-Compulsory-URDU.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-URDU.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-URDU.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-urdu-urdu-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15042,7 +15054,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-URDU.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-URDU.pdf'
       }
     },
     {
@@ -15056,14 +15068,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Telugu · Telugu'
       },
       title: 'QP-CSM-26-010926-Compulsory-TELUGU.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-TELUGU.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-TELUGU.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-telugu-telugu-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15071,7 +15083,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-TELUGU.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-TELUGU.pdf'
       }
     },
     {
@@ -15085,14 +15097,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Tamil · Tamil'
       },
       title: 'QP-CSM-26-010926-Compulsory-TAMIL.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-TAMIL.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-TAMIL.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-tamil-tamil-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15100,7 +15112,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-TAMIL.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-TAMIL.pdf'
       }
     },
     {
@@ -15114,14 +15126,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Sanskrit · Sanskrit'
       },
       title: 'QP-CSM-26-010926-Compulsory-SANSKRIT.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-SANSKRIT.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-SANSKRIT.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-sanskrit-sanskrit-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15129,7 +15141,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-SANSKRIT.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-SANSKRIT.pdf'
       }
     },
     {
@@ -15143,14 +15155,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Punjabi · Punjabi'
       },
       title: 'QP-CSM-26-010926-Compulsory-PUNJABI.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-PUNJABI.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-PUNJABI.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-punjabi-punjabi-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15158,7 +15170,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-PUNJABI.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-PUNJABI.pdf'
       }
     },
     {
@@ -15172,14 +15184,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Odia · Odia'
       },
       title: 'QP-CSM-26-010926-Compulsory-ODIA.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-ODIA.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-ODIA.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-odia-odia-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15187,7 +15199,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-ODIA.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-ODIA.pdf'
       }
     },
     {
@@ -15201,14 +15213,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Nepali · Nepali'
       },
       title: 'QP-CSM-26-010926-Compulsory-NEPALI.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-NEPALI.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-NEPALI.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-nepali-nepali-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15216,7 +15228,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-NEPALI.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-NEPALI.pdf'
       }
     },
     {
@@ -15230,14 +15242,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Marathi · Marathi'
       },
       title: 'QP-CSM-26-010926-Compulsory-MARATHI.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-MARATHI.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-MARATHI.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-marathi-marathi-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15245,7 +15257,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-MARATHI.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-MARATHI.pdf'
       }
     },
     {
@@ -15259,14 +15271,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Malayalam · Malayalam'
       },
       title: 'QP-CSM-26-010926-Compulsory-MALAYALAM.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-MALAYALAM.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-MALAYALAM.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-malayalam-malayalam-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15274,7 +15286,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-MALAYALAM.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-MALAYALAM.pdf'
       }
     },
     {
@@ -15288,14 +15300,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Maithili · Maithili'
       },
       title: 'QP-CSM-26-010926-Compulsory-MAITHILI.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-MAITHILI.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-MAITHILI.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-maithili-maithili-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15303,7 +15315,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-MAITHILI.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-MAITHILI.pdf'
       }
     },
     {
@@ -15317,14 +15329,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Kannada · Kannada'
       },
       title: 'QP-CSM-26-010926-Compulsory-KANNADA.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-KANNADA.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-KANNADA.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-kannada-kannada-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15332,7 +15344,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-KANNADA.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-KANNADA.pdf'
       }
     },
     {
@@ -15346,14 +15358,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Hindi · Hindi'
       },
       title: 'QP-CSM-26-010926-Compulsory-HINDI.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-HINDI.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-HINDI.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-hindi-hindi-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15361,7 +15373,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-HINDI.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-HINDI.pdf'
       }
     },
     {
@@ -15375,14 +15387,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Gujarati · Gujarati'
       },
       title: 'QP-CSM-26-010926-Compulsory-GUJARATI.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-GUJARATI.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-GUJARATI.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-gujarati-gujarati-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15390,7 +15402,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-GUJARATI.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-GUJARATI.pdf'
       }
     },
     {
@@ -15404,14 +15416,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · English · English'
       },
       title: 'QP-CSM-26-010926-Compulsory-ENGLISH.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-ENGLISH.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-ENGLISH.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-english-english-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15419,7 +15431,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-ENGLISH.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-ENGLISH.pdf'
       }
     },
     {
@@ -15433,14 +15445,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Bodo · Bodo'
       },
       title: 'QP-CSM-26-010926-Compulsory-BODO.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-BODO.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-BODO.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-bodo-bodo-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15448,7 +15460,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-BODO.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-BODO.pdf'
       }
     },
     {
@@ -15462,14 +15474,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Bengali · Bengali'
       },
       title: 'QP-CSM-26-010926-Compulsory-BENGALI.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-BENGALI.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-BENGALI.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-bengali-bengali-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15477,7 +15489,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-BENGALI.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-BENGALI.pdf'
       }
     },
     {
@@ -15491,14 +15503,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2026 · Main · Assamese · Assamese'
       },
       title: 'QP-CSM-26-010926-Compulsory-ASSAMESE.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-ASSAMESE.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-ASSAMESE.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2026-main-assamese-assamese-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15506,7 +15518,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Compulsory-ASSAMESE.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-Compulsory-ASSAMESE.pdf'
       }
     },
     {
@@ -15520,14 +15532,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-II · Zoology Csm'
       },
       title: 'ZOOLOGY-PAPER-II-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/ZOOLOGY-PAPER-II-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/zoology-paper-ii-1-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-ii-zoology-csm-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15535,7 +15547,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/ZOOLOGY-PAPER-II-QP-CSM-25-010925.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/07/zoology-paper-ii-1-1.pdf'
       }
     },
     {
@@ -15549,14 +15561,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-I · Zoology Csm'
       },
       title: 'ZOOLOGY-PAPER-I-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/ZOOLOGY-PAPER-I-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/zoology-paper-i-1-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-i-zoology-csm-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15564,7 +15576,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/ZOOLOGY-PAPER-I-QP-CSM-25-010925.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/07/zoology-paper-i-1-1.pdf'
       }
     },
     {
@@ -15579,14 +15591,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-II · Literature Csm · Urdu'
       },
       title: 'URDU-LITERATURE-PAPER-II-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/URDU-LITERATURE-PAPER-II-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/urdu-literature-paper-ii-8.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-ii-literature-csm-urdu-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15594,7 +15606,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/URDU-LITERATURE-PAPER-II-QP-CSM-25-010925.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/07/urdu-literature-paper-ii-8.pdf'
       }
     },
     {
@@ -15609,14 +15621,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-I · Literature Csm · Urdu'
       },
       title: 'URDU-LITERATURE-PAPER-I-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/URDU-LITERATURE-PAPER-I-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/urdu-literature-paper-i-8.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-i-literature-csm-urdu-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15624,7 +15636,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/URDU-LITERATURE-PAPER-I-QP-CSM-25-010925.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/07/urdu-literature-paper-i-8.pdf'
       }
     },
     {
@@ -15637,14 +15649,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Urdu'
       },
       title: 'URDU-COMPULSORY-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/URDU-COMPULSORY-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/urdu-compulsory-7.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-urdu-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15652,7 +15664,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/URDU-COMPULSORY-QP-CSM-25-010925.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/07/urdu-compulsory-7.pdf'
       }
     },
     {
@@ -15666,14 +15678,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Telugu Csm · Telugu'
       },
       title: 'TELUGU-COMPULSORY-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/TELUGU-COMPULSORY-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/telugu-compulsory-7.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-telugu-csm-telugu-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15681,7 +15693,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/TELUGU-COMPULSORY-QP-CSM-25-010925.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/07/telugu-compulsory-7.pdf'
       }
     },
     {
@@ -15696,14 +15708,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-II · Telugu (literature) Csm · Telugu'
       },
       title: 'TELUGU (LITERATURE) PAPER II-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/TELUGU%20%28LITERATURE%29%20PAPER%20II-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/telugu-literature-paper-ii-8.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-ii-telugu-literature-csm-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15726,14 +15738,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-I · Telugu (literature) Csm · Telugu'
       },
       title: 'TELUGU (LITERATURE) PAPER I-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/TELUGU%20%28LITERATURE%29%20PAPER%20I-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/telugu-literature-paper-i-8.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-i-telugu-literature-csm-t',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15756,14 +15768,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-I · Tamil Literature Csm · Tamil'
       },
       title: 'TAMIL-LITERATURE-PAPER-I-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/TAMIL-LITERATURE-PAPER-I-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/tamil-literature-paper-i-8.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-i-tamil-literature-csm-ta',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15771,7 +15783,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/TAMIL-LITERATURE-PAPER-I-QP-CSM-25-010925.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/07/tamil-literature-paper-i-8.pdf'
       }
     },
     {
@@ -15786,14 +15798,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-II · Tamil Literature Csm · Tamil'
       },
       title: 'TAMIL-LITERATURE-PAPER II-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/TAMIL-LITERATURE-PAPER%20II-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/tamil-literature-paper-ii-8.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-ii-tamil-literature-csm-t',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15815,14 +15827,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Tamil Csm · Tamil'
       },
       title: 'TAMIL-COMPULSORY-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/TAMIL-COMPULSORY-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/tamil-compulsory-7.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-tamil-csm-tamil-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15830,7 +15842,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/TAMIL-COMPULSORY-QP-CSM-25-010925.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/07/tamil-compulsory-7.pdf'
       }
     },
     {
@@ -15844,14 +15856,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-II · Statistics Csm'
       },
       title: 'STATISTICS-PAPER-II-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/STATISTICS-PAPER-II-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/statistics-paper-ii-2-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-ii-statistics-csm-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15859,7 +15871,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/STATISTICS-PAPER-II-QP-CSM-25-010925.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/07/statistics-paper-ii-2-1.pdf'
       }
     },
     {
@@ -15873,14 +15885,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-I · Statistics Csm'
       },
       title: 'STATISTICS-PAPER-I-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/STATISTICS-PAPER-I-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/statistics-paper-i-2-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-i-statistics-csm-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15888,7 +15900,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/STATISTICS-PAPER-I-QP-CSM-25-010925.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/07/statistics-paper-i-2-1.pdf'
       }
     },
     {
@@ -15902,14 +15914,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-II · Sociology Csm'
       },
       title: 'SOCIOLOGY-PAPER-II-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/SOCIOLOGY-PAPER-II-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/sociology-paper-ii-10.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-ii-sociology-csm-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15917,7 +15929,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/SOCIOLOGY-PAPER-II-QP-CSM-25-010925.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/07/sociology-paper-ii-10.pdf'
       }
     },
     {
@@ -15931,14 +15943,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-I · Sociology Csm'
       },
       title: 'SOCIOLOGY-PAPER-I-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/SOCIOLOGY-PAPER-I-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/sociology-paper-i-10.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-i-sociology-csm-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15946,7 +15958,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/SOCIOLOGY-PAPER-I-QP-CSM-25-010925.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/07/sociology-paper-i-10.pdf'
       }
     },
     {
@@ -15961,14 +15973,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-II · Sindhi Devanagari Literature Csm · Sindhi'
       },
       title: 'SINDHI-DEVANAGARI-LITERATURE-PAPER-II-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/SINDHI-DEVANAGARI-LITERATURE-PAPER-II-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/sindhi-devnagari-literature-paper-ii-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-ii-sindhi-devanagari-lite',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -15991,14 +16003,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-I · Sindhi Devanagari Literature Csm · Sindhi'
       },
       title: 'SINDHI-DEVANAGARI-LITERATURE-PAPER-I-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/SINDHI-DEVANAGARI-LITERATURE-PAPER-I-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/sindhi-devnagari-literature-paper-i-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-i-sindhi-devanagari-liter',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -16020,14 +16032,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Sindhi Devanagari Csm · Sindhi'
       },
       title: 'SINDHI-DEVANAGARI-COMPULSORY-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/SINDHI-DEVANAGARI-COMPULSORY-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/sindhi-devanagari-compulsory-3.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-sindhi-devanagari-csm-sindhi-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -16050,14 +16062,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-II · Sanskrit Literature Csm · Sanskrit'
       },
       title: 'SANSKRIT-LITERATURE-PAPER-II-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/SANSKRIT-LITERATURE-PAPER-II-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/sanskrit-literature-paper-ii-8.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-ii-sanskrit-literature-cs',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -16080,14 +16092,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-I · Sanskrit Literature Csm · Sanskrit'
       },
       title: 'SANSKRIT-LITERATURE-PAPER-I-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/SANSKRIT-LITERATURE-PAPER-I-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/sanskrit-literature-paper-i-8.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-i-sanskrit-literature-csm',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -16109,14 +16121,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Sanskrit Csm · Sanskrit'
       },
       title: 'SANSKRIT-COMPULSORY-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/SANSKRIT-COMPULSORY-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/sanskrit-compulsory-7.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-sanskrit-csm-sanskrit-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -16124,7 +16136,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/SANSKRIT-COMPULSORY-QP-CSM-25-010925.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/07/sanskrit-compulsory-7.pdf'
       }
     },
     {
@@ -16139,14 +16151,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-II · Punjabi Literature Csm · Punjabi'
       },
       title: 'PUNJABI-LITERATURE-PAPER-II-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/PUNJABI-LITERATURE-PAPER-II-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/punjabi-literature-paper-ii-8.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-ii-punjabi-literature-csm',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -16169,14 +16181,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-I · Punjabi Literature Csm · Punjabi'
       },
       title: 'PUNJABI-LITERATURE-PAPER-I-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/PUNJABI-LITERATURE-PAPER-I-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/punjabi-literature-paper-i-8.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-i-punjabi-literature-csm-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -16198,14 +16210,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Punjabi Csm · Punjabi'
       },
       title: 'PUNJABI-COMPULSORY-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/PUNJABI-COMPULSORY-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/punjabi-compulsory-7.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-punjabi-csm-punjabi-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -16213,7 +16225,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/PUNJABI-COMPULSORY-QP-CSM-25-010925.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/07/punjabi-compulsory-7.pdf'
       }
     },
     {
@@ -16227,14 +16239,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-II · Public Administration Csm'
       },
       title: 'PUBLIC-ADMINISTRATION-PAPER-II-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/PUBLIC-ADMINISTRATION-PAPER-II-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/public-administration-paper-ii-10.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-ii-public-administration-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -16256,14 +16268,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-I · Public Administration Csm'
       },
       title: 'PUBLIC-ADMINISTRATION-PAPER-I-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/PUBLIC-ADMINISTRATION-PAPER-I-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/public-administration-paper-i-10.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-i-public-administration-c',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -16285,14 +16297,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-II · Psychology Csm'
       },
       title: 'PSYCHOLOGY-PAPER-II-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/PSYCHOLOGY-PAPER-II-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/psychology-paper-ii-10.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-ii-psychology-csm-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -16300,7 +16312,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/PSYCHOLOGY-PAPER-II-QP-CSM-25-010925.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/07/psychology-paper-ii-10.pdf'
       }
     },
     {
@@ -16314,14 +16326,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-I · Psychology Csm'
       },
       title: 'PSYCHOLOGY-PAPER-I-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/PSYCHOLOGY-PAPER-I-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/psychology-paper-i-10.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-i-psychology-csm-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -16329,7 +16341,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/PSYCHOLOGY-PAPER-I-QP-CSM-25-010925.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/07/psychology-paper-i-10.pdf'
       }
     },
     {
@@ -16343,14 +16355,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-II · Political Science Interanational Relations Csm'
       },
       title: 'POLITICAL-SCIENCE-INTERANATIONAL-RELATIONS-PAPER-II-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/POLITICAL-SCIENCE-INTERANATIONAL-RELATIONS-PAPER-II-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/political-science-and-international-relation-paper-ii-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-ii-political-science-inte',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -16372,14 +16384,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-I · Political Science Interanational Relations Csm'
       },
       title: 'POLITICAL-SCIENCE-INTERANATIONAL-RELATIONS-PAPER-I-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/POLITICAL-SCIENCE-INTERANATIONAL-RELATIONS-PAPER-I-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/political-science-and-international-relation-paper-i-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-i-political-science-inter',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -16401,14 +16413,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-II · Physics Csm'
       },
       title: 'PHYSICS-PAPER-II-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/PHYSICS-PAPER-II-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/physics-paper-ii-1-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-ii-physics-csm-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -16416,7 +16428,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/PHYSICS-PAPER-II-QP-CSM-25-010925.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/07/physics-paper-ii-1-1.pdf'
       }
     },
     {
@@ -16430,14 +16442,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-I · Physics Csm'
       },
       title: 'PHYSICS-PAPER-I-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/PHYSICS-PAPER-I-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/physics-paper-i-1-1.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-i-physics-csm-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -16445,7 +16457,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/PHYSICS-PAPER-I-QP-CSM-25-010925.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/07/physics-paper-i-1-1.pdf'
       }
     },
     {
@@ -16459,14 +16471,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-II · Philosophy Csm'
       },
       title: 'PHILOSOPHY-PAPER-II-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/PHILOSOPHY-PAPER-II-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/philosophy-paper-ii-10.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-ii-philosophy-csm-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -16474,7 +16486,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/PHILOSOPHY-PAPER-II-QP-CSM-25-010925.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/07/philosophy-paper-ii-10.pdf'
       }
     },
     {
@@ -16488,14 +16500,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-I · Philosophy Csm'
       },
       title: 'PHILOSOPHY-PAPER-I-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/PHILOSOPHY-PAPER-I-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/philosophy-paper-i-10.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-i-philosophy-csm-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -16503,7 +16515,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/PHILOSOPHY-PAPER-I-QP-CSM-25-010925.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/07/philosophy-paper-i-10.pdf'
       }
     },
     {
@@ -16516,14 +16528,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Odia'
       },
       title: 'ODIA-COMPULSORY-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/ODIA-COMPULSORY-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/odia-compulsory-5.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-odia-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -16531,7 +16543,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/ODIA-COMPULSORY-QP-CSM-25-010925.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/07/odia-compulsory-5.pdf'
       }
     },
     {
@@ -16545,14 +16557,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Nepali Csm · Nepali'
       },
       title: 'NEPALI-COMPULSORY-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/NEPALI-COMPULSORY-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/nepali-compulsory-7.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-nepali-csm-nepali-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -16560,7 +16572,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/NEPALI-COMPULSORY-QP-CSM-25-010925.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/07/nepali-compulsory-7.pdf'
       }
     },
     {
@@ -16574,14 +16586,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-II · Medical Science Csm'
       },
       title: 'MEDICAL-SCIENCE-PAPER-II-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/MEDICAL-SCIENCE-PAPER-II-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/medical-science-paper-ii-10.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-ii-medical-science-csm-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -16589,7 +16601,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/MEDICAL-SCIENCE-PAPER-II-QP-CSM-25-010925.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/07/medical-science-paper-ii-10.pdf'
       }
     },
     {
@@ -16603,14 +16615,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-I · Medical Science Csm'
       },
       title: 'MEDICAL-SCIENCE-PAPER-I-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/MEDICAL-SCIENCE-PAPER-I-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/medical-science-paper-i-10.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-i-medical-science-csm-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -16618,7 +16630,7 @@ export const UPSC_CSE_EXAM: Exam = {
         verifiedBy: 'GovOS exam builder — read from the source',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'https://www.upsc.gov.in/sites/default/files/MEDICAL-SCIENCE-PAPER-I-QP-CSM-25-010925.pdf'
+        excerptText: 'https://www.upsc.gov.in/uploads/2026/07/medical-science-paper-i-10.pdf'
       }
     },
     {
@@ -16632,14 +16644,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-II · Mechanical Engineering Csm'
       },
       title: 'MECHANICAL-ENGINEERING-PAPER-II-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/MECHANICAL-ENGINEERING-PAPER-II-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/mechanical-engineering-paper-ii-2-2.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-ii-mechanical-engineering',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -16661,14 +16673,14 @@ export const UPSC_CSE_EXAM: Exam = {
         describe: '2025 · Main · Paper-I · Mechanical Engineering Csm'
       },
       title: 'MECHANICAL-ENGINEERING-PAPER-I-QP-CSM-25-010925.pdf',
-      url: 'https://www.upsc.gov.in/sites/default/files/MECHANICAL-ENGINEERING-PAPER-I-QP-CSM-25-010925.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/mechanical-engineering-paper-i-2-2.pdf',
       status: 'VERIFIED',
       contentsStatus: 'NOT_EXTRACTED',
       contentsNote: 'published as an image scan with no text layer, so its questions cannot be read without OCR; OCR of a scanned booklet loses word spacing and misreads option labels, so nothing is transcribed from it here',
       provenance: {
         id: 'prov-paper-exam-upsc-cse-2026-2025-main-paper-i-mechanical-engineering-',
         documentTitle: 'Previous question papers listing',
-        officialUrl: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+        officialUrl: 'https://www.upsc.gov.in/exam-documents/question-papers/',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-09-22',
@@ -16695,8 +16707,10 @@ export const UPSC_CSE_EXAM: Exam = {
       portalNote: 'the portal is the authority’s own sign-in page, named in this record rather than in the row; it is not a direct link to the document',
       provenance: {
         id: 'prov-exam-upsc-cse-2026-admit-card-exam-2026-05-15',
-        documentTitle: 'Civil Services (Preliminary) Examination, 2026',
-        officialUrl: 'https://www.upsc.gov.in/examinations/Civil%20Services%20%28Preliminary%29%20Examination%2C%202026',
+        // The examination page this row was read from was removed when upsc.gov.in was rebuilt (19 Nov
+        // 2026), and the new Previous Exam Details lists no admit-card row for CS(P) 2026: no link remains.
+        documentTitle: 'Civil Services (Preliminary) Examination, 2026 — the Commission’s examination page, read 2026-09-22 (removed from upsc.gov.in in November 2026)',
+        officialUrl: '',
         pageNumber: 1,
         clauseNumber: 'pattern',
         publishedDate: '2026-05-15',
@@ -16722,20 +16736,20 @@ export const UPSC_CSE_EXAM: Exam = {
       stageRef: 'preliminary',
       declaredAt: '2026-06-15',
       declaredPrecision: 'DAY',
-      documentUrl: 'https://www.upsc.gov.in/sites/default/files/WR-CSP-2026-RollList-Engl-150626.pdf',
+      documentUrl: 'https://www.upsc.gov.in/uploads/2026/06/WR-CSP-2026-RollList-Engl-150626.pdf',
       portalUrl: 'https://upsconline.nic.in/',
       provenance: {
         id: 'prov-exam-upsc-cse-2026-result-written-result-preliminary-2026-06-15',
-        documentTitle: 'Civil Services (Preliminary) Examination, 2026',
-        officialUrl: 'https://www.upsc.gov.in/examinations/Civil%20Services%20%28Preliminary%29%20Examination%2C%202026',
+        documentTitle: 'UPSC — Previous Exam Details: Civil Services (Preliminary) Examination, 2026',
+        officialUrl: 'https://www.upsc.gov.in/previous-exam-details/',
         pageNumber: 1,
-        clauseNumber: 'pattern',
-        publishedDate: '2026-09-23',
-        verifiedDate: '2026-09-23',
-        verifiedBy: 'GovOS exam builder — read from the source',
+        clauseNumber: 'Civil Services (Preliminary) Examination, 2026 — Written Result',
+        publishedDate: '2026-06-15',
+        verifiedDate: UPSC_LINK_CHECK,
+        verifiedBy: 'GovOS exam builder read the Commission’s examination page on 2026-09-23; re-read from Previous Exam Details on 2026-12-03 after upsc.gov.in was rebuilt',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'Written Result WR-CSP-2026-RollList-Engl-150626.pdf 15/06/2026 https://www.upsc.gov.in/sites/default/files/WR-CSP-2026-RollList-Engl-150626.pdf'
+        excerptText: 'Civil Services (Preliminary) Examination, 2026 · Written Result · 15/06/2026 · WR-CSP-2026-RollList-Engl-150626.pdf'
       }
     },
     {
@@ -16752,20 +16766,20 @@ export const UPSC_CSE_EXAM: Exam = {
       stageRef: 'preliminary',
       declaredAt: '2026-06-18',
       declaredPrecision: 'DAY',
-      documentUrl: 'https://www.upsc.gov.in/sites/default/files/WR-NameList-CSP-2026-Engl-18062026.pdf',
+      documentUrl: 'https://web.archive.org/web/20261001115554/https://www.upsc.gov.in/sites/default/files/WR-NameList-CSP-2026-Engl-18062026.pdf',
       portalUrl: 'https://upsconline.nic.in/',
       provenance: {
         id: 'prov-exam-upsc-cse-2026-result-written-result-preliminary-2026-06-18',
-        documentTitle: 'Civil Services (Preliminary) Examination, 2026',
-        officialUrl: 'https://www.upsc.gov.in/examinations/Civil%20Services%20%28Preliminary%29%20Examination%2C%202026',
+        documentTitle: 'UPSC Press Note — Result of the Civil Services (Preliminary) Examination, 2026 (names), dated 18 June 2026 — the Internet Archive’s copy of UPSC’s file; UPSC’s rebuilt site no longer lists it',
+        officialUrl: 'https://web.archive.org/web/20261001115554/https://www.upsc.gov.in/sites/default/files/WR-NameList-CSP-2026-Engl-18062026.pdf',
         pageNumber: 1,
-        clauseNumber: 'pattern',
-        publishedDate: '2026-09-23',
-        verifiedDate: '2026-09-23',
-        verifiedBy: 'GovOS exam builder — read from the source',
+        clauseNumber: 'Whole document',
+        publishedDate: '2026-06-18',
+        verifiedDate: UPSC_LINK_CHECK,
+        verifiedBy: 'GovOS exam builder read the row “Written Result (with name) … 18/06/2026” on the Commission’s examination page on 2026-09-23; that page was removed when upsc.gov.in was rebuilt (19 Nov 2026)',
         taxonomyType: 'FACT',
         verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'Written Result (with name) WR-NameList-CSP-2026-Engl-18062026.pdf 18/06/2026 https://www.upsc.gov.in/sites/default/files/WR-NameList-CSP-2026-Engl-18062026.pdf'
+        excerptText: 'In continuation of the Press Note dated 15/06/2026 declaring the Roll Number Wise Result of the Civil Services (Preliminary) Examination, 2026 held on 24/05/2026'
       }
     }
   ],
@@ -16800,10 +16814,10 @@ export const UPSC_CSE_EXAM: Exam = {
     {
       id: 'corr-upsc-02',
       title: 'Last date for applications extended from 24 February to 27 February 2026, 6:00 PM',
-      noticeNumber: 'UPSC — Civil Services (Preliminary) Examination, 2026 (Commission’s examination page)',
+      noticeNumber: 'UPSC — Civil Services (Preliminary) Examination, 2026 (Commission’s examination page; now its Archived Examination Notifications table)',
       publishedDate: '2026-02-04',
       effectiveDate: '2026-02-24',
-      summary: 'Examination Notice No. 05/2026-CSE, including its 06.02.2026 revision, prints 24 February 2026 till 6:00 PM as the last date for online applications. The Commission’s own examination page for CS(P) 2026 records the Last Date for Receipt of Applications as 27/02/2026 - 6:00pm. GovOS follows the page, which is the later statement, and keeps the notice’s date struck through rather than deleting it.',
+      summary: 'Examination Notice No. 05/2026-CSE, including its 06.02.2026 revision, prints 24 February 2026 till 6:00 PM as the last date for online applications. The Commission’s own examination page for CS(P) 2026 recorded the Last Date for Receipt of Applications as 27/02/2026 - 6:00pm (read 2026-09-15); since upsc.gov.in was rebuilt in November 2026 the same date is printed in its Archived Examination Notifications table as 27/02/2026, 06:00 PM. GovOS follows the Commission’s later statement and keeps the notice’s date struck through rather than deleting it.',
       pdfUrl: UPSC_CSE_PAGE_URL,
       status: 'ACTIVE',
       diffSummary: 'Last date: 24-02-2026, 6:00 PM (notice) → 27-02-2026, 6:00 PM (Commission’s examination page).'
@@ -16815,7 +16829,7 @@ export const UPSC_CSE_EXAM: Exam = {
       publishedDate: '2026-06-18',
       effectiveDate: '2026-06-18',
       summary: 'The 4 February notice said the number of vacancies was expected to be approximately 933 and might change once the Cadre Controlling Authorities firmed up their numbers. The Preliminary result press note records 1,016 vacancies notified for CSE 2026, against which 13,343 candidates were shortlisted for the Main Examination.',
-      pdfUrl: 'https://www.upsc.gov.in/sites/default/files/WR-NameList-CSP-2026-Engl-18062026.pdf',
+      pdfUrl: 'https://web.archive.org/web/20261001115554/https://www.upsc.gov.in/sites/default/files/WR-NameList-CSP-2026-Engl-18062026.pdf',
       status: 'ACTIVE',
       diffSummary: 'Vacancies: approx. 933 (notice, 04-02-2026) → 1,016 (press note, 18-06-2026).'
     }
@@ -16869,7 +16883,7 @@ export const UPSC_CSE_EXAM: Exam = {
       officialTag: 'UPSC — PRIMARY NOTIFICATION (PDF, 2.9 MB)',
       recommendedFor: 'The one document that governs the cycle: eligibility, attempts, fee, scheme, the full syllabus (Section III) and the list of services. Verify every claim, including GovOS’s, against it.',
       description: 'The Commission’s notice for the Civil Services (Preliminary) Examination, 2026, hosted on upsc.gov.in. Sections I–III carry the services, eligibility, scheme and syllabi; the appendices carry the rules, centres and certificate formats. GovOS links to the file on the UPSC server rather than keeping a copy.',
-      linkVerifiedDate: UPSC_CHECK,
+      linkVerifiedDate: UPSC_LINK_CHECK,
       isEssential: true,
       provenance: officialSource('prov-res-upsc-notice', 'UPSC CSE 2026 — Examination Notice No. 05/2026-CSE', UPSC_NOTICE_URL, 200)
     },
@@ -16884,7 +16898,7 @@ export const UPSC_CSE_EXAM: Exam = {
       officialTag: 'UPSC — APPLICATION, e-ADMIT CARD, QPReP',
       recommendedFor: 'Registering (URN), applying, downloading the e-Admit Card, paying the Mains fee and filing question-paper representations.',
       description: 'The only portal for the Civil Services Examination application. Four modules — account, Universal Registration, Common Application Form, exam-specific form — and the e-Admit Card download. No admit card is sent by post or email.',
-      linkVerifiedDate: UPSC_CHECK,
+      linkVerifiedDate: UPSC_LINK_CHECK,
       isEssential: true,
       provenance: officialSource('prov-res-upsc-portal', 'UPSC Online Application Portal', 'https://upsconline.nic.in', 200)
     },
@@ -16895,13 +16909,13 @@ export const UPSC_CSE_EXAM: Exam = {
       author: 'Union Public Service Commission',
       type: 'OFFICIAL_PORTAL',
       resourceFormat: 'OFFICIAL_PORTAL',
-      url: 'https://www.upsc.gov.in/examinations/previous-question-papers',
+      url: 'https://www.upsc.gov.in/exam-documents/question-papers/',
       officialTag: 'UPSC — QUESTION PAPER ARCHIVE',
       recommendedFor: 'The real papers, as printed. Start every subject by reading five years of them.',
       description: 'UPSC publishes each question booklet after the examination — Preliminary GS-I and GS-II, and every Main paper including all optionals. This page lists them by examination and year.',
-      linkVerifiedDate: UPSC_CHECK,
+      linkVerifiedDate: UPSC_LINK_CHECK,
       isEssential: true,
-      provenance: officialSource('prov-res-upsc-pyq-page', 'UPSC Previous Question Papers', 'https://www.upsc.gov.in/examinations/previous-question-papers', 200)
+      provenance: officialSource('prov-res-upsc-pyq-page', 'UPSC Previous Question Papers', 'https://www.upsc.gov.in/exam-documents/question-papers/', 200)
     },
     {
       id: 'res-upsc-qp-2026-gs1',
@@ -16910,14 +16924,14 @@ export const UPSC_CSE_EXAM: Exam = {
       author: 'Union Public Service Commission',
       type: 'OFFICIAL_PDF',
       resourceFormat: 'DIRECT_PDF',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP_CSP_2026_GENERAL_STUDIES_PAPER-I_25052026.pdf',
-      directPdfUrl: 'https://www.upsc.gov.in/sites/default/files/QP_CSP_2026_GENERAL_STUDIES_PAPER-I_25052026.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/QP_CSP_2026_GENERAL_STUDIES_PAPER-I_25052026.pdf',
+      directPdfUrl: 'https://www.upsc.gov.in/uploads/2026/07/QP_CSP_2026_GENERAL_STUDIES_PAPER-I_25052026.pdf',
       downloadFileName: 'QP_CSP_2026_GENERAL_STUDIES_PAPER-I_25052026.pdf',
       officialTag: 'UPSC — 2026 PAPER (100 questions, 200 marks, 2 hours)',
       recommendedFor: 'The most recent GS Paper-I, exactly as candidates saw it on 24 May 2026.',
       description: 'The Series-A booklet of the 2026 Preliminary GS Paper-I published by UPSC the day after the examination. Scanned, so search does not work inside it; read it as a paper.',
-      linkVerifiedDate: UPSC_CHECK,
-      provenance: officialSource('prov-res-upsc-qp-2026-gs1', 'CSE 2026 Preliminary — GS Paper-I', 'https://www.upsc.gov.in/sites/default/files/QP_CSP_2026_GENERAL_STUDIES_PAPER-I_25052026.pdf', 200)
+      linkVerifiedDate: UPSC_LINK_CHECK,
+      provenance: officialSource('prov-res-upsc-qp-2026-gs1', 'CSE 2026 Preliminary — GS Paper-I', 'https://www.upsc.gov.in/uploads/2026/07/QP_CSP_2026_GENERAL_STUDIES_PAPER-I_25052026.pdf', 200)
     },
     {
       id: 'res-upsc-qp-2026-gs2',
@@ -16926,14 +16940,14 @@ export const UPSC_CSE_EXAM: Exam = {
       author: 'Union Public Service Commission',
       type: 'OFFICIAL_PDF',
       resourceFormat: 'DIRECT_PDF',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP_CSP_2026_GENERAL_STUDIES_PAPER-II_25052026.pdf',
-      directPdfUrl: 'https://www.upsc.gov.in/sites/default/files/QP_CSP_2026_GENERAL_STUDIES_PAPER-II_25052026.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/07/QP_CSP_2026_GENERAL_STUDIES_PAPER-II_25052026.pdf',
+      directPdfUrl: 'https://www.upsc.gov.in/uploads/2026/07/QP_CSP_2026_GENERAL_STUDIES_PAPER-II_25052026.pdf',
       downloadFileName: 'QP_CSP_2026_GENERAL_STUDIES_PAPER-II_25052026.pdf',
       officialTag: 'UPSC — 2026 PAPER (80 questions, 200 marks, 2 hours, qualifying 33%)',
       recommendedFor: 'Calibrating CSAT: time yourself on the real 80 questions before assuming it is a formality.',
       description: 'The Series-A booklet of the 2026 CSAT paper published by UPSC the day after the examination.',
-      linkVerifiedDate: UPSC_CHECK,
-      provenance: officialSource('prov-res-upsc-qp-2026-gs2', 'CSE 2026 Preliminary — GS Paper-II (CSAT)', 'https://www.upsc.gov.in/sites/default/files/QP_CSP_2026_GENERAL_STUDIES_PAPER-II_25052026.pdf', 200)
+      linkVerifiedDate: UPSC_LINK_CHECK,
+      provenance: officialSource('prov-res-upsc-qp-2026-gs2', 'CSE 2026 Preliminary — GS Paper-II (CSAT)', 'https://www.upsc.gov.in/uploads/2026/07/QP_CSP_2026_GENERAL_STUDIES_PAPER-II_25052026.pdf', 200)
     },
     {
       id: 'res-upsc-qp-2026-essay',
@@ -16942,14 +16956,14 @@ export const UPSC_CSE_EXAM: Exam = {
       author: 'Union Public Service Commission',
       type: 'OFFICIAL_PDF',
       resourceFormat: 'DIRECT_PDF',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-ESSAY.pdf',
-      directPdfUrl: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-ESSAY.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-ESSAY-1.pdf',
+      directPdfUrl: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-ESSAY-1.pdf',
       downloadFileName: 'QP-CSM-26-010926-ESSAY.pdf',
       officialTag: 'UPSC — 2026 MAIN PAPER I (250 marks)',
       recommendedFor: 'Practising the Essay paper on this year’s topics.',
       description: 'The Essay paper of the Civil Services (Main) Examination, 2026, published by UPSC on 1 September 2026.',
-      linkVerifiedDate: UPSC_CHECK,
-      provenance: officialSource('prov-res-upsc-qp-2026-essay', 'CSE 2026 Main — Essay', 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-ESSAY.pdf', 200)
+      linkVerifiedDate: UPSC_LINK_CHECK,
+      provenance: officialSource('prov-res-upsc-qp-2026-essay', 'CSE 2026 Main — Essay', 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-ESSAY-1.pdf', 200)
     },
     {
       id: 'res-upsc-qp-2026-gs-i',
@@ -16958,14 +16972,14 @@ export const UPSC_CSE_EXAM: Exam = {
       author: 'Union Public Service Commission',
       type: 'OFFICIAL_PDF',
       resourceFormat: 'DIRECT_PDF',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-GENERAL%20STUDIES%20PAPER%20-%20I.pdf',
-      directPdfUrl: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-GENERAL%20STUDIES%20PAPER%20-%20I.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-GENERAL-STUDIES-PAPER-I-2.pdf',
+      directPdfUrl: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-GENERAL-STUDIES-PAPER-I-2.pdf',
       downloadFileName: 'QP-CSM-26-GS-I.pdf',
       officialTag: 'UPSC — 2026 MAIN PAPER II (250 marks)',
       recommendedFor: 'History, culture, geography and society answer-writing on the real 2026 questions.',
       description: 'General Studies Paper-I of the Main Examination, 2026, as published by UPSC.',
-      linkVerifiedDate: UPSC_CHECK,
-      provenance: officialSource('prov-res-upsc-qp-2026-gs-i', 'CSE 2026 Main — GS Paper-I', 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-GENERAL%20STUDIES%20PAPER%20-%20I.pdf', 200)
+      linkVerifiedDate: UPSC_LINK_CHECK,
+      provenance: officialSource('prov-res-upsc-qp-2026-gs-i', 'CSE 2026 Main — GS Paper-I', 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-GENERAL-STUDIES-PAPER-I-2.pdf', 200)
     },
     {
       id: 'res-upsc-qp-2026-gs-ii',
@@ -16974,14 +16988,14 @@ export const UPSC_CSE_EXAM: Exam = {
       author: 'Union Public Service Commission',
       type: 'OFFICIAL_PDF',
       resourceFormat: 'DIRECT_PDF',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-GENERAL-STUDIES-PAPER%20-%20II.pdf',
-      directPdfUrl: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-GENERAL-STUDIES-PAPER%20-%20II.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-GENERAL-STUDIES-PAPER-II-1.pdf',
+      directPdfUrl: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-GENERAL-STUDIES-PAPER-II-1.pdf',
       downloadFileName: 'QP-CSM-26-GS-II.pdf',
       officialTag: 'UPSC — 2026 MAIN PAPER III (250 marks)',
       recommendedFor: 'Polity, governance, social justice and international relations answer-writing.',
       description: 'General Studies Paper-II of the Main Examination, 2026, as published by UPSC.',
-      linkVerifiedDate: UPSC_CHECK,
-      provenance: officialSource('prov-res-upsc-qp-2026-gs-ii', 'CSE 2026 Main — GS Paper-II', 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-GENERAL-STUDIES-PAPER%20-%20II.pdf', 200)
+      linkVerifiedDate: UPSC_LINK_CHECK,
+      provenance: officialSource('prov-res-upsc-qp-2026-gs-ii', 'CSE 2026 Main — GS Paper-II', 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-GENERAL-STUDIES-PAPER-II-1.pdf', 200)
     },
     {
       id: 'res-upsc-qp-2026-gs-iii',
@@ -16990,14 +17004,14 @@ export const UPSC_CSE_EXAM: Exam = {
       author: 'Union Public Service Commission',
       type: 'OFFICIAL_PDF',
       resourceFormat: 'DIRECT_PDF',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-GENERAL-STUDIES-PAPER-III.pdf',
-      directPdfUrl: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-GENERAL-STUDIES-PAPER-III.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-GENERAL-STUDIES-PAPER-III-1.pdf',
+      directPdfUrl: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-GENERAL-STUDIES-PAPER-III-1.pdf',
       downloadFileName: 'QP-CSM-26-GS-III.pdf',
       officialTag: 'UPSC — 2026 MAIN PAPER IV (250 marks)',
       recommendedFor: 'Economy, science, environment, security and disaster-management answer-writing.',
       description: 'General Studies Paper-III of the Main Examination, 2026, as published by UPSC.',
-      linkVerifiedDate: UPSC_CHECK,
-      provenance: officialSource('prov-res-upsc-qp-2026-gs-iii', 'CSE 2026 Main — GS Paper-III', 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-GENERAL-STUDIES-PAPER-III.pdf', 200)
+      linkVerifiedDate: UPSC_LINK_CHECK,
+      provenance: officialSource('prov-res-upsc-qp-2026-gs-iii', 'CSE 2026 Main — GS Paper-III', 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-GENERAL-STUDIES-PAPER-III-1.pdf', 200)
     },
     {
       id: 'res-upsc-qp-2026-gs-iv',
@@ -17006,14 +17020,14 @@ export const UPSC_CSE_EXAM: Exam = {
       author: 'Union Public Service Commission',
       type: 'OFFICIAL_PDF',
       resourceFormat: 'DIRECT_PDF',
-      url: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-GENERAL-STUDIES-PAPER-IV.pdf',
-      directPdfUrl: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-GENERAL-STUDIES-PAPER-IV.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-GENERAL-STUDIES-PAPER-IV-1.pdf',
+      directPdfUrl: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-GENERAL-STUDIES-PAPER-IV-1.pdf',
       downloadFileName: 'QP-CSM-26-GS-IV.pdf',
       officialTag: 'UPSC — 2026 MAIN PAPER V (250 marks)',
       recommendedFor: 'Ethics theory and the case studies exactly as set in 2026.',
       description: 'General Studies Paper-IV of the Main Examination, 2026, as published by UPSC.',
-      linkVerifiedDate: UPSC_CHECK,
-      provenance: officialSource('prov-res-upsc-qp-2026-gs-iv', 'CSE 2026 Main — GS Paper-IV', 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-GENERAL-STUDIES-PAPER-IV.pdf', 200)
+      linkVerifiedDate: UPSC_LINK_CHECK,
+      provenance: officialSource('prov-res-upsc-qp-2026-gs-iv', 'CSE 2026 Main — GS Paper-IV', 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-GENERAL-STUDIES-PAPER-IV-1.pdf', 200)
     },
     {
       id: 'res-upsc-cutoffs',
@@ -17022,12 +17036,12 @@ export const UPSC_CSE_EXAM: Exam = {
       author: 'Union Public Service Commission',
       type: 'OFFICIAL_PORTAL',
       resourceFormat: 'OFFICIAL_PORTAL',
-      url: 'https://www.upsc.gov.in/examinations/cutoff-marks',
+      url: 'https://www.upsc.gov.in/exam-documents/cut-off-marks/',
       officialTag: 'UPSC — MINIMUM QUALIFYING MARKS, BY YEAR',
       recommendedFor: 'Seeing the real bar for each stage and category, from the Commission, not from a coaching estimate.',
       description: 'UPSC publishes, after each final result, the marks secured by the last recommended candidate at the Preliminary, Main and Final stages for every category. The 2025 sheet (CSE_2025_Cut-OffMks_Eng_09032026.pdf) is the latest; GovOS’s cut-off table is read from these sheets.',
-      linkVerifiedDate: UPSC_CHECK,
-      provenance: officialSource('prov-res-upsc-cutoffs', 'UPSC Cut-off Marks', 'https://www.upsc.gov.in/examinations/cutoff-marks', 200)
+      linkVerifiedDate: UPSC_LINK_CHECK,
+      provenance: officialSource('prov-res-upsc-cutoffs', 'UPSC Cut-off Marks', 'https://www.upsc.gov.in/exam-documents/cut-off-marks/', 200)
     },
     {
       id: 'res-upsc-calendar-2027',
@@ -17036,14 +17050,14 @@ export const UPSC_CSE_EXAM: Exam = {
       author: 'Union Public Service Commission',
       type: 'OFFICIAL_PDF',
       resourceFormat: 'DIRECT_PDF',
-      url: 'https://www.upsc.gov.in/sites/default/files/Calendar-Year-2027-Engl-200526.pdf',
-      directPdfUrl: 'https://www.upsc.gov.in/sites/default/files/Calendar-Year-2027-Engl-200526.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/06/Calendar-Year-2027-Engl-200526.pdf',
+      directPdfUrl: 'https://www.upsc.gov.in/uploads/2026/06/Calendar-Year-2027-Engl-200526.pdf',
       downloadFileName: 'Calendar-Year-2027-Engl-200526.pdf',
       officialTag: 'UPSC — NEXT CYCLE DATES (published 20 May 2026)',
       recommendedFor: 'Planning the 2027 attempt: notification 13 Jan 2027, last date 2 Feb 2027, Prelims 23 May 2027, Mains from 20 Aug 2027.',
       description: 'The Commission’s annual calendar for 2027. The CSE 2027 dates on GovOS’s timeline are read from row 9 (Preliminary) and row 19 (Main) of this document.',
-      linkVerifiedDate: UPSC_CHECK,
-      provenance: officialSource('prov-res-upsc-calendar-2027', 'UPSC Calendar of Examinations, 2027', 'https://www.upsc.gov.in/sites/default/files/Calendar-Year-2027-Engl-200526.pdf', 200)
+      linkVerifiedDate: UPSC_LINK_CHECK,
+      provenance: officialSource('prov-res-upsc-calendar-2027', 'UPSC Calendar of Examinations, 2027', 'https://www.upsc.gov.in/uploads/2026/06/Calendar-Year-2027-Engl-200526.pdf', 200)
     },
     {
       id: 'res-upsc-mains-press',
@@ -17052,14 +17066,14 @@ export const UPSC_CSE_EXAM: Exam = {
       author: 'Union Public Service Commission',
       type: 'OFFICIAL_PDF',
       resourceFormat: 'DIRECT_PDF',
-      url: 'https://www.upsc.gov.in/sites/default/files/PressNote-CSM-2026-Engl-190826.pdf',
-      directPdfUrl: 'https://www.upsc.gov.in/sites/default/files/PressNote-CSM-2026-Engl-190826.pdf',
+      url: 'https://www.upsc.gov.in/uploads/2026/09/PressNote-CSM-2026-Engl-190826.pdf',
+      directPdfUrl: 'https://www.upsc.gov.in/uploads/2026/09/PressNote-CSM-2026-Engl-190826.pdf',
       downloadFileName: 'PressNote-CSM-2026-Engl-190826.pdf',
       officialTag: 'UPSC — PRESS NOTE, 19 AUG 2026',
       recommendedFor: 'Confirming the Main Examination dates and the representation window from the Commission itself.',
       description: 'States that the Main Examination is held 21–23 and 29–30 August 2026 and that the Question Paper Representation Portal is open 31 August to 4 September 2026 on upsconline.nic.in.',
-      linkVerifiedDate: UPSC_CHECK,
-      provenance: officialSource('prov-res-upsc-mains-press', 'CSE 2026 — Main Examination press note', 'https://www.upsc.gov.in/sites/default/files/PressNote-CSM-2026-Engl-190826.pdf', 200)
+      linkVerifiedDate: UPSC_LINK_CHECK,
+      provenance: officialSource('prov-res-upsc-mains-press', 'CSE 2026 — Main Examination press note', 'https://www.upsc.gov.in/uploads/2026/09/PressNote-CSM-2026-Engl-190826.pdf', 200)
     },
     {
       id: 'res-upsc-prelims-result',
@@ -17068,14 +17082,14 @@ export const UPSC_CSE_EXAM: Exam = {
       author: 'Union Public Service Commission',
       type: 'OFFICIAL_PDF',
       resourceFormat: 'DIRECT_PDF',
-      url: 'https://www.upsc.gov.in/sites/default/files/WR-NameList-CSP-2026-Engl-18062026.pdf',
-      directPdfUrl: 'https://www.upsc.gov.in/sites/default/files/WR-NameList-CSP-2026-Engl-18062026.pdf',
+      url: 'https://web.archive.org/web/20261001115554/https://www.upsc.gov.in/sites/default/files/WR-NameList-CSP-2026-Engl-18062026.pdf',
+      directPdfUrl: 'https://web.archive.org/web/20261001115554/https://www.upsc.gov.in/sites/default/files/WR-NameList-CSP-2026-Engl-18062026.pdf',
       downloadFileName: 'WR-NameList-CSP-2026-Engl-18062026.pdf',
       officialTag: 'UPSC — PRESS NOTE, 18 JUN 2026 (505 pages)',
       recommendedFor: 'Checking the Mains window, the ₹200 fee and the revised vacancy figure of 1,016.',
       description: 'Declares the 13,343 candidates qualified for the Main Examination, the 19–28 June window for fee, scribe and cadre preferences, and records 1,016 vacancies notified for CSE 2026.',
-      linkVerifiedDate: UPSC_CHECK,
-      provenance: officialSource('prov-res-upsc-prelims-result', 'CSE 2026 — Preliminary result press note', 'https://www.upsc.gov.in/sites/default/files/WR-NameList-CSP-2026-Engl-18062026.pdf', 200)
+      linkVerifiedDate: UPSC_LINK_CHECK,
+      provenance: officialSource('prov-res-upsc-prelims-result', 'CSE 2026 — Preliminary result press note', 'https://web.archive.org/web/20261001115554/https://www.upsc.gov.in/sites/default/files/WR-NameList-CSP-2026-Engl-18062026.pdf', 200)
     },
     {
       id: 'res-upsc-constitution',
@@ -17088,7 +17102,7 @@ export const UPSC_CSE_EXAM: Exam = {
       officialTag: 'GOVERNMENT OF INDIA — PRIMARY TEXT',
       recommendedFor: 'GS-II and the Prelims polity questions: read the articles themselves, then the commentary.',
       description: 'The Legislative Department’s page for the Constitution of India as amended, with the full text and the amendment acts. Every polity claim in GovOS should be checkable here.',
-      linkVerifiedDate: UPSC_CHECK,
+      linkVerifiedDate: UPSC_LINK_CHECK,
       isEssential: true,
       provenance: officialSource('prov-res-upsc-constitution', 'The Constitution of India — official text', 'https://legislative.gov.in/constitution-of-india/', 200)
     },
@@ -17103,7 +17117,7 @@ export const UPSC_CSE_EXAM: Exam = {
       officialTag: 'GOVERNMENT OF INDIA — STATUTES',
       recommendedFor: 'Governance and social-justice questions that turn on what a statute actually says.',
       description: 'The official repository of Central and State Acts with amendments, rules and notifications.',
-      linkVerifiedDate: UPSC_CHECK,
+      linkVerifiedDate: UPSC_LINK_CHECK,
       provenance: officialSource('prov-res-upsc-indiacode', 'India Code', 'https://www.indiacode.nic.in/', 200)
     },
     {
@@ -17117,7 +17131,7 @@ export const UPSC_CSE_EXAM: Exam = {
       officialTag: 'GOVERNMENT OF INDIA — DAILY RELEASES',
       recommendedFor: 'Current affairs from the source: schemes, cabinet decisions, reports, in the government’s own words.',
       description: 'Every press release of the Government of India, searchable by ministry and date. The primary source most current-affairs compilations are built from.',
-      linkVerifiedDate: UPSC_CHECK,
+      linkVerifiedDate: UPSC_LINK_CHECK,
       isEssential: true,
       provenance: officialSource('prov-res-upsc-pib', 'Press Information Bureau', 'https://pib.gov.in/', 200)
     },
@@ -17132,7 +17146,7 @@ export const UPSC_CSE_EXAM: Exam = {
       officialTag: 'GOVERNMENT OF INDIA — ANNUAL SURVEY',
       recommendedFor: 'GS-III economy and the Prelims economic-development questions; read the chapter summaries and the data tables.',
       description: 'The Economic Survey tabled before the Union Budget each year, with all chapters and statistical appendices as PDFs.',
-      linkVerifiedDate: UPSC_CHECK,
+      linkVerifiedDate: UPSC_LINK_CHECK,
       isEssential: true,
       provenance: officialSource('prov-res-upsc-economic-survey', 'Economic Survey of India', 'https://www.indiabudget.gov.in/economicsurvey/', 200)
     },
@@ -17147,7 +17161,7 @@ export const UPSC_CSE_EXAM: Exam = {
       officialTag: 'REGULATOR — MONETARY POLICY & BANKING',
       recommendedFor: 'Monetary policy, banking regulation and the RBI annual report and bulletins.',
       description: 'The central bank’s site: policy statements, the Annual Report, Financial Stability Report and the database on the Indian economy.',
-      linkVerifiedDate: UPSC_CHECK,
+      linkVerifiedDate: UPSC_LINK_CHECK,
       provenance: officialSource('prov-res-upsc-rbi', 'Reserve Bank of India', 'https://www.rbi.org.in/', 200)
     },
     {
@@ -17161,7 +17175,7 @@ export const UPSC_CSE_EXAM: Exam = {
       officialTag: 'GOVERNMENT OF INDIA — POLICY THINK TANK',
       recommendedFor: 'SDG India Index, multidimensional poverty, health and innovation indices that recur in GS-II and GS-III.',
       description: 'The Government’s policy think tank: its reports and indices are frequent sources for Mains questions on development.',
-      linkVerifiedDate: UPSC_CHECK,
+      linkVerifiedDate: UPSC_LINK_CHECK,
       provenance: officialSource('prov-res-upsc-niti', 'NITI Aayog', 'https://www.niti.gov.in/', 200)
     },
     {
@@ -17175,7 +17189,7 @@ export const UPSC_CSE_EXAM: Exam = {
       officialTag: 'GOVERNMENT OF INDIA — FOREIGN POLICY',
       recommendedFor: 'International relations in GS-II: the country briefs and joint statements are the primary source.',
       description: 'Official briefs on India’s relations with every country and organisation, press releases and speeches.',
-      linkVerifiedDate: UPSC_CHECK,
+      linkVerifiedDate: UPSC_LINK_CHECK,
       provenance: officialSource('prov-res-upsc-mea', 'Ministry of External Affairs', 'https://www.mea.gov.in/', 200)
     },
     {
@@ -17189,7 +17203,7 @@ export const UPSC_CSE_EXAM: Exam = {
       officialTag: 'PARLIAMENT OF INDIA — PRIMARY RECORDS',
       recommendedFor: 'Bills, committee reports and parliamentary questions, as introduced and answered.',
       description: 'The integrated portal of both Houses: legislation, debates, questions and committee reports.',
-      linkVerifiedDate: UPSC_CHECK,
+      linkVerifiedDate: UPSC_LINK_CHECK,
       provenance: officialSource('prov-res-upsc-sansad', 'Sansad — Parliament of India', 'https://sansad.in/', 200)
     },
     {
@@ -17203,7 +17217,7 @@ export const UPSC_CSE_EXAM: Exam = {
       officialTag: 'TRUSTED PUBLIC SOURCE — NOT GOVERNMENT',
       recommendedFor: 'Understanding a bill quickly before reading it on Sansad; widely cited, but it is analysis, not the statute.',
       description: 'Independent, non-partisan summaries of bills, budgets and state legislatures. GovOS lists it as a trusted public source; the Act on India Code governs where they differ.',
-      linkVerifiedDate: UPSC_CHECK,
+      linkVerifiedDate: UPSC_LINK_CHECK,
       provenance: communitySource('prov-res-upsc-prs', 'PRS Legislative Research', 'https://prsindia.org/', 'widely cited by candidates and the press')
     },
     {
@@ -17217,7 +17231,7 @@ export const UPSC_CSE_EXAM: Exam = {
       officialTag: 'NCERT — FULL TEXTBOOKS, FREE',
       recommendedFor: 'The foundation for History, Geography, Polity, Economics and Science: read the NCERTs before any coaching notes.',
       description: 'Every NCERT textbook, chapter by chapter, on the Ministry of Education’s DIKSHA platform. Linked here because ncert.nic.in has timed out from Indian networks; the content is NCERT’s own.',
-      linkVerifiedDate: UPSC_CHECK,
+      linkVerifiedDate: UPSC_LINK_CHECK,
       isEssential: true,
       provenance: officialSource('prov-res-upsc-ncert-diksha', 'NCERT textbooks on DIKSHA', 'https://diksha.gov.in/ncert', 200)
     },
@@ -17232,7 +17246,7 @@ export const UPSC_CSE_EXAM: Exam = {
       officialTag: 'GOVERNMENT OF INDIA — GAZETTE',
       recommendedFor: 'The Civil Services Examination Rules are notified in the Gazette (Extraordinary) each February; this is where to find them.',
       description: 'The official electronic Gazette of India. The 2026 rules were published in the Gazette Extraordinary dated 4 February 2026, as the notice states.',
-      linkVerifiedDate: UPSC_CHECK,
+      linkVerifiedDate: UPSC_LINK_CHECK,
       provenance: officialSource('prov-res-upsc-egazette', 'e-Gazette of India', 'https://egazette.gov.in/', 200)
     },
     {
@@ -17246,7 +17260,7 @@ export const UPSC_CSE_EXAM: Exam = {
       officialTag: 'OFFICIAL BROADCASTER — FREE',
       recommendedFor: 'Perspective, In Depth and the debate coverage that Mains answers draw on; an official source, unlike coaching channels.',
       description: 'The Parliament of India’s own channel: proceedings, and discussion programmes on policy and current affairs. Channel identity confirmed from the channel page on 2026-09-12.',
-      linkVerifiedDate: UPSC_CHECK,
+      linkVerifiedDate: UPSC_LINK_CHECK,
       provenance: officialSource('prov-res-upsc-sansadtv', 'Sansad TV (YouTube)', 'https://www.youtube.com/channel/UCISgnSNwqQ2i8lhCun3KtQg', 200)
     },
     {
@@ -17260,7 +17274,7 @@ export const UPSC_CSE_EXAM: Exam = {
       officialTag: 'FREE · COACHING · 20.5M SUBSCRIBERS (checked 2026-09-12)',
       recommendedFor: 'Daily current-affairs and editorial analysis in Hindi and English; the most-followed UPSC channel.',
       description: 'Coaching content, not a government source. Listed because it is the most-subscribed UPSC channel; GovOS confirmed the channel identity and count from the channel page and has not fact-checked its lessons.',
-      linkVerifiedDate: UPSC_CHECK,
+      linkVerifiedDate: UPSC_LINK_CHECK,
       provenance: communitySource('prov-res-upsc-yt-studyiq', 'StudyIQ IAS (YouTube)', 'https://www.youtube.com/channel/UCrC8mOqJQpoB7NuIMKIS6rQ', '20.5M subscribers')
     },
     {
@@ -17274,7 +17288,7 @@ export const UPSC_CSE_EXAM: Exam = {
       officialTag: 'FREE · COACHING · 12.9M SUBSCRIBERS (checked 2026-09-12)',
       recommendedFor: 'Hindi-medium candidates especially: answer writing, editorial analysis and ethics discussions.',
       description: 'Coaching content, not a government source. Identity and subscriber count confirmed from the channel page on 2026-09-12; lessons not fact-checked by GovOS.',
-      linkVerifiedDate: UPSC_CHECK,
+      linkVerifiedDate: UPSC_LINK_CHECK,
       provenance: communitySource('prov-res-upsc-yt-drishti', 'Drishti IAS (YouTube)', 'https://www.youtube.com/channel/UCzLqOSZPtUKrmSEnlH4LAvw', '12.9M subscribers')
     },
     {
@@ -17288,7 +17302,7 @@ export const UPSC_CSE_EXAM: Exam = {
       officialTag: 'FREE · COACHING · 2.1M SUBSCRIBERS (checked 2026-09-12)',
       recommendedFor: 'Economy — budget and Economic Survey walkthroughs that candidates widely use for GS-III.',
       description: 'Coaching content, not a government source. Identity and subscriber count confirmed from the channel page on 2026-09-12; lessons not fact-checked by GovOS.',
-      linkVerifiedDate: UPSC_CHECK,
+      linkVerifiedDate: UPSC_LINK_CHECK,
       provenance: communitySource('prov-res-upsc-yt-mrunal', 'Mrunal Patel (YouTube)', 'https://www.youtube.com/channel/UCwDfgcUkKKTxPozU9UnQ8Pw', '2.1M subscribers')
     },
     {
@@ -17302,7 +17316,7 @@ export const UPSC_CSE_EXAM: Exam = {
       officialTag: 'FREE · COACHING · 1.82M SUBSCRIBERS (checked 2026-09-12)',
       recommendedFor: 'Monthly current-affairs revision and Prelims–Mains linkage.',
       description: 'Coaching content, not a government source. Identity and subscriber count confirmed from the channel page on 2026-09-12; lessons not fact-checked by GovOS.',
-      linkVerifiedDate: UPSC_CHECK,
+      linkVerifiedDate: UPSC_LINK_CHECK,
       provenance: communitySource('prov-res-upsc-yt-vision', 'Vision IAS (YouTube)', 'https://www.youtube.com/channel/UCw4wosjC-DKq95xI5klz92w', '1.82M subscribers')
     },
     {
@@ -17316,7 +17330,7 @@ export const UPSC_CSE_EXAM: Exam = {
       officialTag: 'FREE · COACHING · 1.28M SUBSCRIBERS (checked 2026-09-12)',
       recommendedFor: 'Ethics (GS-IV), essay and answer-writing sessions.',
       description: 'Coaching content, not a government source. Identity and subscriber count confirmed from the channel page on 2026-09-12; lessons not fact-checked by GovOS.',
-      linkVerifiedDate: UPSC_CHECK,
+      linkVerifiedDate: UPSC_LINK_CHECK,
       provenance: communitySource('prov-res-upsc-yt-sleepy', 'Sleepy Classes IAS (YouTube)', 'https://www.youtube.com/channel/UCgRf62bnK3uX4N-YEhG4Jog', '1.28M subscribers')
     },
     {
@@ -17330,7 +17344,7 @@ export const UPSC_CSE_EXAM: Exam = {
       officialTag: 'FREE · COACHING · 689K SUBSCRIBERS (checked 2026-09-12)',
       recommendedFor: 'Strategy sessions and topic lectures from one of the oldest Delhi institutes.',
       description: 'Coaching content, not a government source. Identity and subscriber count confirmed from the channel page on 2026-09-12; lessons not fact-checked by GovOS.',
-      linkVerifiedDate: UPSC_CHECK,
+      linkVerifiedDate: UPSC_LINK_CHECK,
       provenance: communitySource('prov-res-upsc-yt-vajiram', 'Vajiram and Ravi (YouTube)', 'https://www.youtube.com/channel/UCzelA5kqD9v6k6drK44l4_g', '689K subscribers')
     }
   ],
@@ -17660,23 +17674,289 @@ export const UPSC_CSE_EXAM: Exam = {
 // IBPS PROBATIONARY OFFICER (CRP PO/MT-XVI) 2026
 // ============================================================================
 
-const IBPS_NOTICE_TITLE = 'Institute of Banking Personnel Selection — Detailed Notification, Common Recruitment Process for Probationary Officers/ Management Trainees (CRP PO/MT-XVI)';
-const IBPS_NOTICE_URL = 'https://www.ibps.in/wp-content/uploads/Detailed-Notification_CRP-PO-XVI_Final_V1_30.06.2026.pdf';
+/*
+ * Read on 2026-12-04 from the Institute's own documents, every one listed on its page for this
+ * recruitment (https://www.ibps.in/index.php/management-trainees-xvi/) and fetched from its own
+ * /wp-content/uploads/ store: the Notification of 01.07.2026 (54 pp., the file named
+ * "..._Final_V1_30.06.2026.pdf"), the Window Notification, the corrigenda of 20.07.2026 and
+ * 27.08.2026 with their updated Annexure I, the PwBD notice of 07.08.2026, the Main result of
+ * 27.11.2026 (155 pp. of registration numbers -- none is transcribed here) and the Main
+ * examination's "Process for Arriving at Scores" with its cut-offs. Every one has a text layer.
+ *
+ * Pages are the PDF's own page numbers (what a PDF viewer shows). The notification also prints a
+ * number at the foot of each page from its 4th page on, three less than the PDF's: its own index
+ * says "How to Apply ... 21", which is PDF page 24.
+ *
+ * IBPS took the Preliminary examination's dates and its result down from that page before this
+ * reading, so neither is here: the Preliminary stays at the month the notification planned
+ * (August, 2026), tentative, and its result at the month planned (September, 2026), as a
+ * scheduled row. Nothing GovOS has not read is filled in.
+ */
+const IBPS_AUTHORITY = 'Institute of Banking Personnel Selection (IBPS)';
+const IBPS_CHECK = '2026-12-04';
+const IBPS_PAGE_URL = 'https://www.ibps.in/index.php/management-trainees-xvi/';
+const IBPS_UPLOADS = 'https://www.ibps.in/wp-content/uploads/';
+const IBPS_NOTICE_TITLE = 'IBPS — Notification, Common Recruitment Process for Recruitment of Probationary Officers/ Management Trainees in Participating Banks (CRP PO/MT-XVI, vacancies of 2027-28), dated 01.07.2026';
+const IBPS_NOTICE_URL = `${IBPS_UPLOADS}Detailed-Notification_CRP-PO-XVI_Final_V1_30.06.2026.pdf`;
+const IBPS_PRELIMS = 'Online Preliminary Examination';
+const IBPS_MAINS = 'Online Main Examination';
 
-/** A citation into IBPS's own detailed notification, for one clause of it. */
-const ibpsNotice = (id: string, clause: string, page: number, excerpt: string): DataProvenance => ({
-  id,
-  documentTitle: IBPS_NOTICE_TITLE,
-  officialUrl: IBPS_NOTICE_URL,
-  pageNumber: page,
-  clauseNumber: clause,
-  publishedDate: '2026-06-30',
-  verifiedDate: '2026-09-22',
-  verifiedBy: 'GovOS \u2014 read from the Institute\u2019s own notification',
-  taxonomyType: 'FACT',
-  verificationLevel: 'OFFICIALLY_VERIFIED',
-  excerptText: excerpt
+const IBPS_SOURCES = {
+  notice: { title: IBPS_NOTICE_TITLE, url: IBPS_NOTICE_URL, published: '2026-07-01' },
+  window: { title: 'IBPS — Window Notification for CRP- PO/MTs -XVI (important dates of CRP PO/MT-XVI and CRP SPL-XVI), dated 01.07.2026', url: `${IBPS_UPLOADS}PO_SPL_Combined_Window_CRP-XVI.pdf`, published: '2026-07-01' },
+  corr1: { title: 'IBPS — Corrigendum dated 20-07-2026 to the Notification for CRP PO/MT-XVI (indicative vacancies updated)', url: `${IBPS_UPLOADS}Corrigendum-CRP-PO_MT-XVI_Vacancy_Update1.pdf`, published: '2026-07-20' },
+  annex1: { title: 'IBPS — Annexure I, Indent for PO/MT for the year 2027-28 (indicative): updated vacancies as on 20-07-2026', url: `${IBPS_UPLOADS}CRP_PO_XVI_ANNEXURE-I_updated_20.07.2026.pdf`, published: '2026-07-20' },
+  pwbd: { title: 'IBPS — Important Notice for PwBD Category Candidates (CRP PO/MT-XVI), dated 07-08-2026', url: `${IBPS_UPLOADS}PO_MT_Notice.pdf`, published: '2026-08-07' },
+  corr2: { title: 'IBPS — Corrigendum dated 27.08.2026 to the Notification for CRP PO/MT-XVI (indicative vacancies updated)', url: `${IBPS_UPLOADS}Corrigendum-CRP-PO_MT-XVI_Vacancy_Update2.pdf`, published: '2026-08-27' },
+  annex2: { title: 'IBPS — Annexure I, Indent for PO/MT for the year 2027-28 (indicative): updated vacancies as on 27.08.2026', url: `${IBPS_UPLOADS}ANNEXURE-I_updated_25.08.2026.pdf`, published: '2026-08-27' },
+  mainResult: { title: 'IBPS — Result of CRP-PO/MT-XVI – Online Main Exam held on 04.10.2026 (registration numbers provisionally shortlisted for Personality Test/ Interviews), dated 27.11.2026', url: `${IBPS_UPLOADS}1_Notification-1.pdf`, published: '2026-11-27' },
+  scores: { title: 'IBPS — Online Main Examination for Recruitment of Probationary Officers/ Management Trainees (CRP-PO/MT-XVI): Process for Arriving at Scores, with the cut-offs applied (listed 27.11.2026)', url: `${IBPS_UPLOADS}4_Process-for-Arriving-at-Standard-Scores-in-the-Online-CWE-After-ME.pdf`, published: '2026-11-27' },
+  page: { title: 'IBPS — CRP Process Probationary Officers / Management Trainees XVI (the Institute’s own page for this recruitment, as listed on 2026-12-04)', url: IBPS_PAGE_URL, published: '' }
+} as const;
+
+/** A citation into one of IBPS's own documents for this recruitment; `pageNumber` is the PDF's page. */
+const ibpsDoc = (id: string, doc: keyof typeof IBPS_SOURCES, pageNumber: number | undefined, clauseNumber: string, excerptText: string,
+  how = 'from the text of the Institute’s PDF'): DataProvenance => ({
+  id, documentTitle: IBPS_SOURCES[doc].title, officialUrl: IBPS_SOURCES[doc].url,
+  ...(pageNumber ? { pageNumber } : {}), clauseNumber,
+  publishedDate: IBPS_SOURCES[doc].published, verifiedDate: IBPS_CHECK,
+  verifiedBy: `GovOS verifier — read ${how} on ${IBPS_CHECK}`,
+  taxonomyType: 'FACT', verificationLevel: 'OFFICIALLY_VERIFIED', excerptText, authorityName: IBPS_AUTHORITY
 });
+
+/** A citation into IBPS's own notification (01.07.2026), for one clause of it; `page` is the PDF's page. */
+const ibpsNotice = (id: string, clause: string, page: number, excerpt: string): DataProvenance =>
+  ibpsDoc(id, 'notice', page, clause, excerpt);
+
+/** A later IBPS statement that replaced earlier ones: the governing one names them, each names it. */
+const ibpsReplaced = (newer: DataProvenance, ...older: DataProvenance[]): DataProvenance => ({
+  ...newer, evidenceType: 'RECONCILED',
+  supersedes: older.map(o => ({ ...o, verificationLevel: 'SUPERSEDED' as const, evidenceType: 'RECONCILED' as const, supersededBy: { ...newer, evidenceType: 'RECONCILED' as const } }))
+});
+
+// ---- the notification (01.07.2026)
+const ibpsP_notified = ibpsNotice('prov-ibps-notified', 'S. Disclaimer — signature of the Director', 35, 'Mumbai DIRECTOR Date: 01.07.2026');
+const ibpsP_twoTier = ibpsNotice('prov-ibps-two-tier', 'Introduction', 4,
+  'The online examination will be two tier i.e. the online examination will be held in two phases, Online Preliminary and Online Main.');
+const ibpsP_tentative = ibpsNotice('prov-ibps-tentative', 'Important Dates — Tentative Schedule (cover page)', 1,
+  'will be conducted by the Institute of Banking Personnel Selection (IBPS) as per the tentative schedule provided below');
+const ibpsP_registration = ibpsNotice('prov-ibps-registration', 'Important Dates — Tentative Schedule (cover page)', 1,
+  'Online Registration including Edit/Modification of Application by candidates 01-07-2026 to 21-07-2026');
+const ibpsP_feeWindow = ibpsNotice('prov-ibps-fee-window', 'C. Application Fees & Intimation Charges', 15,
+  'Application Fees/ Intimation Charges [Payable from 01.07.2026 to 21.07.2026 (Only online payment), both dates inclusive]');
+const ibpsP_editPlan = ibpsNotice('prov-ibps-edit-plan', 'Important Dates — Tentative Schedule (cover page)', 1,
+  'Edit window for Modification of Application by Candidates (will be notified on Official IBPS website) For 2 days after closing of Registration');
+const ibpsP_petPlan = ibpsNotice('prov-ibps-pet-plan', 'Important Dates — Tentative Schedule (cover page)', 1, 'Conduct of Pre-Examination Training (PET) August, 2026');
+const ibpsP_callPrePlan = ibpsNotice('prov-ibps-call-pre-plan', 'Important Dates — Tentative Schedule (cover page)', 1, 'Download of call letters for Online examination – Preliminary August, 2026');
+const ibpsP_prePlan = ibpsNotice('prov-ibps-pre-plan', 'Important Dates — Tentative Schedule (cover page)', 1, 'Online Examination – Preliminary August, 2026');
+const ibpsP_resPrePlan = ibpsNotice('prov-ibps-res-pre-plan', 'Important Dates — Tentative Schedule (cover page)', 1, 'Result of Online examination – Preliminary September, 2026');
+const ibpsP_callMainPlan = ibpsNotice('prov-ibps-call-main-plan', 'Important Dates — Tentative Schedule (cover page)', 1, 'Download of Call letter for Online examination – Main September, 2026');
+const ibpsP_allotPlan = ibpsNotice('prov-ibps-allot-plan', 'Important Dates — Tentative Schedule (cover page)', 1, 'Provisional Allotment January, 2027');
+const ibpsP_banks = ibpsNotice('prov-ibps-banks', 'A. Participating Banks', 5,
+  'Bank of Baroda Bank of India Bank of Maharashtra Canara Bank Central Bank of India Indian Bank Indian Overseas Bank Punjab National Bank Punjab & Sind Bank UCO Bank Union Bank of India');
+const ibpsP_pay = ibpsNotice('prov-ibps-pay', 'A. Compensation — Scale of Pay', 5,
+  'Probationary Officer/ Management Trainee Basic: ₹ 48480-2000/7-62480-2340/2-67160-2680/7-85920 The official will be eligible for allowances & perquisites as per rules of the Participating Bank in force from time to time.');
+const ibpsP_nationality = ibpsNotice('prov-ibps-nationality', 'B. I. Nationality / Citizenship', 6,
+  'A candidate must be either - (i) a Citizen of India or (ii) a subject of Nepal or (iii) a subject of Bhutan or (iv) a Tibetan Refugee who came over to India before 1st January 1962 with the intention of permanently settling in India');
+const ibpsP_age = ibpsNotice('prov-ibps-age', 'B. II. Age (as on 01.07.2026)', 6,
+  'AGE (AS ON 01.07.2026) Minimum: 20 years Maximum: 30 years i.e. A candidate must have been born not earlier than 02.07.1996 and not later than 01.07.2006 (both dates inclusive)');
+const ibpsP_relax = ibpsNotice('prov-ibps-relax', 'B. II. Relaxation of Upper age limit, Sr. No. 1–3', 6,
+  'Scheduled Caste/Scheduled Tribe 5 years 2 Other Backward Classes (Non-Creamy Layer) 3 years 3 Persons With Benchmark Disabilities as defined under “The Rights of Persons with Disabilities Act, 2016” 10 years');
+const ibpsP_relaxEsm = ibpsNotice('prov-ibps-relax-esm', 'B. II. Relaxation of Upper age limit, Sr. No. 4', 6,
+  'Ex-Servicemen, Commissioned Officers including Emergency Commissioned Officers (ECOs)/ Short Service Commissioned Officers (SSCOs) who have rendered at least 5 years military service and have been released on completion of assignment');
+const ibpsP_relaxNote = ibpsNotice('prov-ibps-relax-note', 'B. II. Note (i) and (ii)', 7,
+  'The relaxation in upper age limit to SC/ST/OBC (Non-Creamy Layer) candidates is allowed on cumulative basis with only one of the remaining categories for which age relaxation is permitted as mentioned above in Point No. II (3) and II (4). (ii) The maximum age limit specified is applicable to General Category candidates and Economically Weaker Section (EWS) Category Candidates.');
+const ibpsP_obcCert = ibpsNotice('prov-ibps-obc-cert', 'B. II. Note (v)', 7,
+  'OBC category candidates should submit the OBC certificate on the format prescribed by Govt. of India containing the \'non-creamy layer\' clause, issued on or after 01.04.2026 till the date of interview.');
+const ibpsP_noEsmReservation = ibpsNotice('prov-ibps-no-esm-reservation', 'B. II. Note (vi)', 7, 'There is no reservation for Ex-servicemen in Officers’ Cadre.');
+const ibpsP_pwbdPost = ibpsNotice('prov-ibps-pwbd-post', 'B. III. Reservation for Persons with Benchmark Disabilities', 8,
+  'The post is identified suitable for the Persons with undernoted categories of disabilities as defined in the Schedule of RPWD Act 2016');
+const ibpsP_udid = ibpsNotice('prov-ibps-udid', 'B. III. Reservation for Persons with Benchmark Disabilities', 10,
+  'PwBD/PwSD candidates may be subjected to authentication of UDID cards and disability certificates through the UDID portal or the concerned State issuing authority.');
+const ibpsP_scribe = ibpsNotice('prov-ibps-scribe', 'B. III (i). Guidelines for Persons with Benchmark Disabilities/ Specified Disabilities using a Scribe', 10,
+  'The scribe will be allowed to be used as per the guidelines issued vide Office Memorandum F. No. 16-110/2003-DDIII dated February 26, 2013');
+const ibpsP_compTime = ibpsNotice('prov-ibps-comp-time', 'B. III (i). Guidelines for Persons with Benchmark Disabilities/ Specified Disabilities using a Scribe', 11,
+  'Those candidates who are eligible to use scribe facility shall be eligible for compensatory time of 20 minutes or otherwise advised for every hour of the examination.');
+const ibpsP_ews = ibpsNotice('prov-ibps-ews', 'B. IV. Economically Weaker Section (EWS)', 13,
+  'For Economically Weaker Section (EWS) Category Candidates, the certificate should be valid for the year 2026-2027 for the financial year 2025-26.');
+const ibpsP_qual = ibpsNotice('prov-ibps-qual', 'B. V. Educational Qualifications (As on 21.07.2026)', 13,
+  'A Degree (Graduation) in any discipline from a University recognised by the Govt. Of India or any equivalent qualification recognized as such by the Central Government.');
+const ibpsP_qualDay = ibpsNotice('prov-ibps-qual-day', 'B. V. Educational Qualifications (As on 21.07.2026)', 13,
+  'The candidate must possess valid Mark-sheet / Degree Certificate that he/ she is a graduate on the day he / she registers and indicate the percentage of marks obtained in Graduation while registering online.');
+const ibpsP_qualResult = ibpsNotice('prov-ibps-qual-result', 'B. V. Note (1)', 14, 'the final result should have been declared on or before 21.07.2026.');
+const ibpsP_fee = ibpsNotice('prov-ibps-fee', 'C. Application Fees & Intimation Charges', 15,
+  'Rs. 175/- (inclusive of GST) for SC/ST/PwBD candidates. - Rs. 850 /- (inclusive of GST) for all others.');
+const ibpsP_prelims = ibpsNotice('prov-ibps-prelims', 'D. Structure of Examination — a. Preliminary Examination (Objective Test)', 15,
+  'a. Preliminary Examination (Objective Test) … Total 100 100 60 Minutes');
+const ibpsP_preEnglish = ibpsNotice('prov-ibps-pre-english', 'D. a. Preliminary Examination, Sr. No. 1', 15, '1 English Language 30 30 English 20 minutes');
+const ibpsP_preQuant = ibpsNotice('prov-ibps-pre-quant', 'D. a. Preliminary Examination, Sr. No. 2', 15, '2 Quantitative Aptitude 35 30 English and Hindi 20 minutes');
+const ibpsP_preReasoning = ibpsNotice('prov-ibps-pre-reasoning', 'D. a. Preliminary Examination, Sr. No. 3', 15, '3 Reasoning Ability 35 40 English and Hindi 20 minutes');
+const ibpsP_preQualify = ibpsNotice('prov-ibps-pre-qualify', 'D. a. Preliminary Examination', 15,
+  'Candidates have to qualify in each of the three tests by securing minimum cut-off marks to be decided by IBPS. Adequate number of candidates in each category as decided by IBPS depending upon requirements will be shortlisted for Online Main Examination.');
+const ibpsP_mains = ibpsNotice('prov-ibps-mains', 'D. Structure of Examination — b. Main Examination (Objective and Descriptive)', 15,
+  'b. Main Examination (Objective and Descriptive) … TOTAL 170 200 160 minutes');
+const ibpsP_mainReasoning = ibpsNotice('prov-ibps-main-reasoning', 'D. b. Main Examination, Sr. No. 1', 15, '1 Reasoning 40 60 English & Hindi 45 minutes');
+const ibpsP_mainAwareness = ibpsNotice('prov-ibps-main-awareness', 'D. b. Main Examination, Sr. No. 2', 15,
+  '2 General/ Economy/ Banking Awareness / Digital/ Financial Awareness including RBI circulars 50 60 English & Hindi 35 minutes');
+const ibpsP_mainEnglish = ibpsNotice('prov-ibps-main-english', 'D. b. Main Examination, Sr. No. 3', 15, '3 English Language 40 20 English 35 minutes');
+const ibpsP_mainDI = ibpsNotice('prov-ibps-main-di', 'D. b. Main Examination, Sr. No. 4', 15, '4 Data Analysis & Interpretation 40 60 English & Hindi 45 minutes');
+const ibpsP_descriptive = ibpsNotice('prov-ibps-descriptive', 'D. b. Main Examination, Sr. No. 5', 16,
+  '5 Descriptive Paper* (Essay and Comprehension) 02 25 English 30 minutes * May be broadly based on Economic and Social issues, emerging trends in Banking and Technology, Current events, Ethics etc.');
+const ibpsP_autoScoring = ibpsNotice('prov-ibps-auto-scoring', 'D. b. Main Examination', 16,
+  'Descriptive Paper may be evaluated by an automated scoring mechanism for identifying features related to writing proficiency.');
+const ibpsP_personality = ibpsNotice('prov-ibps-personality', 'D. c. Personality Test', 16,
+  'The Personality Test will be non-qualifying in nature. However, appearing in the Personality Test will be mandatory for being eligible for appearing for the Interview process.');
+const ibpsP_preDuration = ibpsNotice('prov-ibps-pre-duration', 'D. Please note (4)', 16,
+  'Though the duration of the Online Preliminary examination is 1 hour, candidates may be required to be at the venue for about 2 hours or more');
+const ibpsP_mainDuration = ibpsNotice('prov-ibps-main-duration', 'D. Please note (5)', 16,
+  'For the Online Main examination the duration of the examination is 3 hours 10 minutes, candidates may be required to be at the venue for about 4 hours or more');
+const ibpsP_lateReporting = ibpsNotice('prov-ibps-late', 'D. Please note (3)', 16,
+  'Candidates reporting late i.e. after the reporting time specified on the call letter for Examination will not be permitted to take the examination.');
+const ibpsP_penalty = ibpsNotice('prov-ibps-penalty', 'E. Penalty for wrong answers (Online Preliminary and Online Main Examination)', 17,
+  'For each question for which a wrong answer has been given by the candidate one fourth or 0.25 of the marks assigned to that question will be deducted as penalty to arrive at corrected score.');
+const ibpsP_mainCutoff = ibpsNotice('prov-ibps-main-cutoff', 'F. Cut-off Score (Online Main Examination)', 17,
+  'Each candidate will be required to obtain a minimum score in each test of Online Main examination and also a minimum total score to be considered to be shortlisted for personality test and interview.');
+const ibpsP_mainsOnly = ibpsNotice('prov-ibps-mains-only', 'F. Cut-off Score (Online Main Examination)', 17,
+  'MARKS OBTAINED IN THE ONLINE MAIN EXAMINATION ONLY WILL BE CONSIDERED FOR SHORTLISTING FOR PERSONALITY TEST & INTERVIEW AND ALSO FOR FINAL MERIT LISTING');
+const ibpsP_noScoresBefore = ibpsNotice('prov-ibps-no-scores-before', 'F. Cut-off Score (Online Main Examination)', 17,
+  'Prior to the completion of the interview process, scores obtained in the Online Main examination will not be shared with the candidates shortlisted for personality test and interview.');
+const ibpsP_normalised = ibpsNotice('prov-ibps-normalised', 'G. Scores', 17,
+  'The corrected scores obtained by each of the candidates in different sessions (if held) will be normalized using equi-percentile method.');
+const ibpsP_centres = ibpsNotice('prov-ibps-centres', 'H. Examination Centres (ii)–(iv)', 17,
+  'No request for change of centre for Examination shall be entertained.');
+const ibpsP_pet = ibpsNotice('prov-ibps-pet', 'I. Pre-Examination Training', 17,
+  'Pre-Examination Training may be arranged in Online Mode to a limited number of candidates belonging to Scheduled Caste/ Scheduled Tribes/ Other Backward Classes/ Minority Communities.');
+const ibpsP_interview = ibpsNotice('prov-ibps-interview', 'J. Interview', 18,
+  'The total marks allotted for Interview are 100. The minimum qualifying marks in interview will not be less than 40% (35% for SC/ST/OBC/PwBD candidates).');
+const ibpsP_ratio = ibpsNotice('prov-ibps-ratio', 'J. Interview', 18,
+  'The relative weightage (ratio) of Online Main Exam and interview will be 80:20 respectively.');
+const ibpsP_upload = ibpsNotice('prov-ibps-upload', 'J. Interview', 18,
+  'Candidates will be required to upload softcopy of requisite documents (in PDF format) Online in support of their eligibility through a link which will be available on official IBPS website.');
+const ibpsP_interviewDocs = ibpsNotice('prov-ibps-interview-docs', 'J. List of Documents to be produced at the time of interview', 19,
+  'The following documents in original and self-attested photocopies in support of the candidate’s eligibility and identity arranged in seriatim are to be invariably submitted at the time of interview');
+const ibpsP_noc = ibpsNotice('prov-ibps-noc', 'J. List of Documents (xi)', 19,
+  'are required to produce a “No Objection Certificate” in original from their employer at the time of interview');
+const ibpsP_esmCert = ibpsNotice('prov-ibps-esm-cert', 'J. List of Documents (x)', 19,
+  'Those who are still in defence service should submit a certificate from a competent authority that they will be relieved from defence services, on or before 20.07.2027.');
+const ibpsP_noDocsSent = ibpsNotice('prov-ibps-no-docs-sent', 'J. Note 3', 20, 'No documents shall be directly sent to IBPS/ Nodal Banks by candidates before or after the interview.');
+const ibpsP_verifiedWithIssuer = ibpsNotice('prov-ibps-verified-with-issuer', 'J. Note 4', 20,
+  'All documents like Educational Qualification, Caste Certificates including OBC Non Creamy Layer certificate, EWS Certificate, Disability Certificate etc. will be verified with the concerned issuing authority');
+const ibpsP_competent = ibpsNotice('prov-ibps-competent', 'J. Competent Authority for the issue of certificates', 20,
+  'The Competent Authority for the issue of the certificate to SC / ST / OBC (NCL) / Economically Weaker Section/ PERSONS WITH BENCHMARK DISABILITIES is as under');
+const ibpsP_medicalBoard = ibpsNotice('prov-ibps-medical-board', 'J. Competent Authority — Persons with Benchmark Disabilities', 21,
+  'Authorised certifying authority will be the Medical Board at the District level consisting of Chief Medical Officer, Sub-Divisional Medical Officer in the District and an Orthopaedic / Ophthalmic / ENT Surgeon');
+const ibpsP_allotment = ibpsNotice('prov-ibps-allotment', 'K. Provisional Allotment', 21,
+  'Vacancies given in this notification are indicative. Provisional allotment shall be done on the basis of actual vacancies to be reported by the Participating Banks.');
+const ibpsP_tie = ibpsNotice('prov-ibps-tie', 'K. Provisional Allotment', 21,
+  'In the event of two or more candidates having obtained the same score, merit order is decided as per date of birth (the candidate senior in age is placed before/ above the candidate junior in age)');
+const ibpsP_reserveList = ibpsNotice('prov-ibps-reserve-list', 'K. Provisional Allotment', 22,
+  'A reserve list to the extent of approximately 20 percent of the vacancies under each category may be kept, subject to the availability of candidates.');
+const ibpsP_allIndia = ibpsNotice('prov-ibps-all-india', 'K. Provisional Allotment', 22,
+  'This is an All India cadre and provisionally allotted candidates (subject to fulfilling all required criteria) may be posted anywhere in India/ outside India as per discretion of the Participating Bank.');
+const ibpsP_idProof = ibpsNotice('prov-ibps-id-proof', 'L. Identity Verification (i)', 22,
+  'In the examination hall as well as at the time of interview, the call letter along with a photocopy of the candidate’s currently valid photo identity (bearing exactly the same name as it appears on the call letter)');
+const ibpsP_rationCard = ibpsNotice('prov-ibps-ration-card', 'L. Identity Verification (i)', 23,
+  'Ration Card and Learner’s Driving License will not be accepted as valid id proof for this selection process.');
+const ibpsP_biometric = ibpsNotice('prov-ibps-biometric', 'L. Identity Verification (ii) — Biometric Verification', 23,
+  'Refusal to participate in the process of Biometric Thumb Impression capture/verification on any occasion may lead to cancellation of candidature.');
+const ibpsP_extraPhoto = ibpsNotice('prov-ibps-extra-photo', 'Instructions for candidates at the exam venue', 24,
+  'Candidates reporting without photograph pasted on the call letter or without one additional photograph (same as pasted on call letter) will not be allowed to appear for the exam.');
+const ibpsP_mainsCallLetter = ibpsNotice('prov-ibps-mains-call-letter', 'Instructions for candidates at the exam venue', 24,
+  'Candidates who do not bring the authenticated/ stamped call letter of preliminary examination and authenticated/ stamped photocopy of ID proof at the time of main examination will not be allowed to appear for the examination.');
+const ibpsP_procedure = ibpsNotice('prov-ibps-procedure', 'M. How to Apply — Procedure for applying online (1)', 25,
+  'Candidates are first required to go to the official IBPS website www.ibps.in and click on the Home Page to open the link “CRP PO/MT”');
+const ibpsP_uploads = ibpsNotice('prov-ibps-uploads', 'M. How to Apply — Procedure for applying online (3)', 25,
+  'Candidates will also be required to capture and upload their live photograph through webcam or mobile phone during the registration process.');
+const ibpsP_saveNext = ibpsNotice('prov-ibps-save-next', 'M. How to Apply — Procedure for applying online (4)', 25,
+  'No change is permitted after clicking on COMPLETE REGISTRATION Button.');
+const ibpsP_payModes = ibpsNotice('prov-ibps-pay-modes', 'M. Mode of Payment (iii)', 26,
+  'The payment can be made by using Debit Cards (RuPay/Visa/MasterCard/Maestro), Credit Cards, Internet Banking, IMPS, Cash Cards/ Mobile Wallets/ UPI by providing information as asked on the screen.');
+const ibpsP_noEditFields = ibpsNotice('prov-ibps-no-edit-fields', 'M. How to Apply', 27,
+  'Please note that the particulars mentioned in the online application for ’Name’, ‘Email ID’, ‘Mobile Number’, ‘State/UT’ field in correspondence address and Permanent Address, ‘Post’, and ‘Nationality’ fields cannot be edited');
+const ibpsP_incomplete = ibpsNotice('prov-ibps-incomplete', 'M. How to Apply', 27,
+  'An online application which is incomplete in any respect such as without proper passport size photograph, signature, left thumb impression, the hand written declaration and certificate as mentioned in clause J (ix) (if applicable) uploaded in the online application form/ unsuccessful fee /intimation charges payment will not be considered as valid.');
+const ibpsP_editWindow = ibpsNotice('prov-ibps-edit-window', '‘Edit Window’ for Candidates to Modify/ Correct Application Form', 28,
+  'After the closing date for receipt of online applications, candidates will be provided for a period of 2 days’ edit window to enable candidates to correct/ modify online application form');
+const ibpsP_editFee = ibpsNotice('prov-ibps-edit-fee', '‘Edit Window’, point 6', 28,
+  'Fee applicable for Modifying/ Correcting the Application form through ‘Edit Window’ is Rs. 200/- (inclusive of GST).');
+const ibpsP_oneApplication = ibpsNotice('prov-ibps-one-application', 'N. General Instructions (12) and (14)', 30,
+  'Not more than one application should be submitted by any candidate. In case of multiple applications, only the latest valid (completed) application will be retained');
+const ibpsP_noRefund = ibpsNotice('prov-ibps-no-refund', 'N. General Instructions (14)', 30,
+  'Online applications once registered will not be allowed to be withdrawn and/or the application fee/ intimation charges once paid will not be refunded nor be held in reserve for any other examination.');
+const ibpsP_twin = ibpsNotice('prov-ibps-twin', 'N. General Instructions (24)', 30,
+  'In case a candidate has a twin/triplet/quadruplet brother/sister, such information must be mandatorily provided in the application form under Twin Status.');
+const ibpsP_travel = ibpsNotice('prov-ibps-travel', 'N. General Instructions (26)', 31,
+  'eligible outstation SC/ST/Persons with Benchmark Disabilities category candidates called for interview will be paid II class to & fro railway/ bus fare or actual expenses incurred, whichever is less, by shortest route on production of proof of travel');
+const ibpsP_bankPreference = ibpsNotice('prov-ibps-bank-preference', 'N. General Instructions (32)', 31,
+  'Order of preference for Participating Banks has been inbuilt in the online application form. Candidates should necessarily indicate their order of preferences at this stage. No request for change in this connection shall be entertained.');
+const ibpsP_banned = ibpsNotice('prov-ibps-banned', 'O. Items not allowed inside the examination centre', 32,
+  '(b) Any communication device like Mobile Phone, Bluetooth, Earphones, Microphone, Pager, Health Band etc.');
+const ibpsP_stationery = ibpsNotice('prov-ibps-stationery', 'O. Items not allowed inside the examination centre (a)', 32,
+  'Any stationery item like textual material (printed or written), bits of papers, Geometry/Pencil Box, Plastic Pouch, Calculator, Scale, Writing Pad, Pen Drives, Log Table, Electronic Pen/Scanner etc.');
+const ibpsP_callLetters = ibpsNotice('prov-ibps-call-letters', 'Q. Call Letters', 34,
+  'An eligible candidate should download his/her call letter from the official IBPS website www.ibps.in by entering his/ her details i.e. Registration Number and Password/Date of Birth.');
+const ibpsP_callLetterVenue = ibpsNotice('prov-ibps-call-letter-venue', 'Q. Call Letters', 34,
+  'The Centre, venue address, date and time for Online Preliminary, Online Main examinations, Personality Test and interview shall be intimated in the respective Call Letter.');
+const ibpsP_prelimsCallLetterKept = ibpsNotice('prov-ibps-prelims-call-letter-kept', 'Q. Call Letters — Please note', 35,
+  'Call letter of Preliminary Exam will not be collected at the examination venue. However, it will be duly authenticated/ Stamped by the exam venue staff.');
+const ibpsP_announcements = ibpsNotice('prov-ibps-announcements', 'R. Announcements', 35,
+  'All further announcements/ details pertaining to this Recruitment process will only be published/ provided on official IBPS website www.ibps.in from time to time.');
+const ibpsP_complaints = ibpsNotice('prov-ibps-complaints', 'Cover page', 1, 'In case of queries / complaints please log in to http://cgrs.ibps.in');
+const ibpsP_annex0 = ibpsNotice('prov-ibps-annex0', 'Annexure I — Indent for PO/MT for the year 2027-28 (INDICATIVE)', 36,
+  'TOTAL 1009 502 1816 669 2719 6715');
+const ibpsP_photo = ibpsNotice('prov-ibps-photo', 'Annexure III — Photograph Image', 39,
+  'Dimensions 200 x 230 pixels (preferred). Size of file should be between 20kb–50 kb.');
+const ibpsP_signature = ibpsNotice('prov-ibps-signature', 'Annexure III — Signature', 40,
+  'The applicant has to sign on white paper with Black Ink pen. o Dimensions 140 x 60 pixels (preferred). o Size of file should be between 10kb – 20kb.');
+const ibpsP_tenth = ibpsNotice('prov-ibps-tenth', 'Annexure III — SSC/ SSLC/ 10th Standard or Equivalent Certificate', 41,
+  'Document must be in PDF format. o Page size of the document to be A4. o Size of the file should not be exceeding 500 KB.');
+
+// ---- the Window Notification (01.07.2026): the same plan, beside CRP SPL-XVI's
+const ibpsP_windowPersonality = ibpsDoc('prov-ibps-window-personality', 'window', 1, 'Important Dates — PO/MT column', 'Personality Test November 2026');
+const ibpsP_windowInterview = ibpsDoc('prov-ibps-window-interview', 'window', 1, 'Important Dates — PO/MT column', 'Conduct of interview November / December 2026');
+const ibpsP_windowMain = ibpsDoc('prov-ibps-window-main', 'window', 1, 'Important Dates — PO/MT column', 'Online Examination – Main October 2026');
+const ibpsP_windowMainResult = ibpsDoc('prov-ibps-window-main-result', 'window', 1, 'Important Dates — PO/MT column', 'Declaration of Result – Main Examination November 2026');
+
+// ---- the vacancy updates: 6,715 (01.07) -> 7,365 (20.07) -> 7,565 (27.08)
+const ibpsP_corr1 = ibpsDoc('prov-ibps-corr1', 'corr1', 1, 'Corrigendum — Important Notice',
+  'Detailed Notification dated 01.07.2026 with indicative vacancies was issued for recruitment of CRP PO/MT XVI. The indicative Vacancies as on 20.07.2026 have been updated in Annexure I.');
+const ibpsP_annex1 = ibpsDoc('prov-ibps-annex1', 'annex1', 1, 'Annexure I — updated vacancies as on 20-07-2026', 'UPDATED VACANCIES AS ON 20-07-2026 … TOTAL 1131 562 2015 721 2936 7365');
+const ibpsP_corr2 = ibpsDoc('prov-ibps-corr2', 'corr2', 1, 'Corrigendum — Important Notice',
+  'Detailed Notification dated 01.07.2026 with indicative vacancies was issued for recruitment of CRP PO/MT XVI. The indicative Vacancies as on 27.08.2026 have been updated in Annexure I.');
+const ibpsP_annex2 = ibpsDoc('prov-ibps-annex2', 'annex2', 1, 'Annexure I — updated vacancies as on 27.08.2026', 'UPDATED VACANCIES AS ON 27.08.2026 … TOTAL 1161 577 2069 741 3017 7565');
+const ibpsP_vacancies = ibpsReplaced(ibpsP_annex2, ibpsP_annex1, ibpsP_annex0);
+const ibpsP_pwbdNotice = ibpsDoc('prov-ibps-pwbd-notice', 'pwbd', 1, 'Important Notice for PwBD Category Candidates',
+  'This Notice is issued to the above Notification for CRP PO/MT –XVI dated 01.07.2026 for the purpose of clarification.');
+
+// ---- the Main examination's result (27.11.2026) and its scores
+const ibpsP_mainResult = ibpsDoc('prov-ibps-main-result', 'mainResult', 1, 'Heading', 'Result of CRP-PO/MT-XVI – Online Main Exam held on 04.10.2026');
+const ibpsP_mainResultDate = ibpsDoc('prov-ibps-main-result-date', 'mainResult', 155, 'Signature of the Director', 'Mumbai Director Date: 27.11.2026');
+const ibpsP_personalityExpected = ibpsDoc('prov-ibps-personality-expected', 'mainResult', 1, 'Para 2',
+  'Online Personality Test is expected to be conducted on 30th November, 2026.');
+const ibpsP_interviewsPlanned = ibpsDoc('prov-ibps-interviews-planned', 'mainResult', 1, 'Para 3',
+  'The Interviews are planned from 08th December, 2026 onwards.');
+const ibpsP_personalityGate = ibpsDoc('prov-ibps-personality-gate', 'mainResult', 1, 'Para 4',
+  'Only those candidates who appear in the Personality Test will be allowed to appear for the interview.');
+const ibpsP_originals = ibpsDoc('prov-ibps-originals', 'mainResult', 1, 'Para 5',
+  'All original documents as prescribed in the notification and/ or call letter should be produced without any exception at the time of interview.');
+const ibpsP_mainsBiometric = ibpsDoc('prov-ibps-mains-biometric', 'mainResult', 1, 'Para 7',
+  'Photo, Biometric Thumb Impression and Aadhaar captured at the time of Online Main Examination (CRP- PO/MT-XVI) shall be verified at the time of interview.');
+const ibpsP_scoresProcess = ibpsDoc('prov-ibps-scores-process', 'scores', 1, 'I. Process for Arriving at Scores',
+  'Number of questions answered correctly by a candidate in each objective test is considered for arriving at the Corrected Score after applying penalty for wrong answers.');
+const ibpsP_totalOf225 = ibpsDoc('prov-ibps-total-225', 'scores', 1, 'III. Cut-offs on Total Weighted Scores', 'Category Cut-offs on Total (Out of 225)');
+/** One row of the Main examination's cut-off table, as printed. */
+const ibpsCut = (id: string, clause: string, excerpt: string) => ibpsDoc(`prov-ibps-cut-${id}`, 'scores', 1, clause, excerpt);
+
+// ---- the Institute's own page, for what it lists only as a login link
+const ibpsP_interviewCallLetter = ibpsDoc('prov-ibps-interview-call-letter', 'page', undefined, 'Listing row, 02 Dec 2026',
+  '02 Dec 2026 Interview Call Letter for CRP-PO/MTs-XVI', 'from the Institute’s own page');
+const ibpsP_docUpload = ibpsDoc('prov-ibps-doc-upload', 'page', undefined, 'Listing row, 03 Dec 2026',
+  '03 Dec 2026 Link for uploading Documents by the Provisionally Shortlisted Candidates for Interview of CRP-PO/MT', 'from the Institute’s own page');
+const ibpsP_scoresLink = ibpsDoc('prov-ibps-scores-link', 'page', undefined, 'Listing row, 27 Nov 2026',
+  '27 Nov 2026 Scores of Online Main Examination for CRP-PO/MT-XVI', 'from the Institute’s own page');
+const IBPS_INTERVIEW_CALL_LETTER_URL = 'https://ibpsreg.ibps.in/crppoxvijun26/intcla_nove26/login.php?appid=df2c4d47a33e8a7ef438c4057fe33cc1';
+const IBPS_SCORES_URL = 'https://ibpsreg.ibps.in/crppoxvijun26/scda_nov26/login.php?appid=2a7dd5add93ea67b756b92d1034e5daf';
+const IBPS_DOC_UPLOAD_URL = 'https://ibpsreg.ibps.in/crppoxvijun26/docupload26';
 
 /**
  * IBPS PO's mock application form, authored from IBPS's own notification on 2026-09-22.
@@ -17701,7 +17981,7 @@ const IBPS_APPLICATION_SIMULATOR: ApplicationSimulatorSpec = {
     'This mock follows the four steps of IBPS\u2019s own online application, in the order the notification sets them out under \u201cProcedure for applying online\u201d. It is a practice form inside GovOS \u2014 nothing here reaches IBPS, and no application is submitted on your behalf.',
   cleanSubmissionNote:
     'No rule in the notification was broken by these answers. On the real portal the next thing you would see is the e-receipt and the system-generated application form \u2014 print both, and keep the Registration Number and Password, because there is no correction after COMPLETE REGISTRATION except through the paid edit window.',
-  provenance: ibpsNotice('prov-ibps-appsim', 'How to Apply \u2014 Procedure for applying online', 22,
+  provenance: ibpsNotice('prov-ibps-appsim', 'M. How to Apply', 24,
     'Candidates can apply online only and no other mode of application will be accepted.'),
   modules: [
     {
@@ -17710,7 +17990,7 @@ const IBPS_APPLICATION_SIMULATOR: ApplicationSimulatorSpec = {
       title: 'Register on www.ibps.in and note the provisional credentials',
       introduction:
         'The notification\u2019s first step: open \u201cCLICK HERE TO APPLY ONLINE FOR CRP-PROBATIONARY OFFICERS/ MANAGEMENT TRAINEES (CRP-PO/MT-XVI)\u201d, then \u201cCLICK HERE FOR NEW REGISTRATION\u201d. The system generates a provisional registration number and password and sends them by e-mail and SMS; they are what reopens a half-filled form.',
-      noticeReference: 'Notice p.22, How to Apply \u2014 Procedure for applying online (1) and (2)',
+      noticeReference: 'Notice p.25, M. How to Apply — Procedure for applying online (1) and (2)',
       fields: [
         {
           id: 'candidateName',
@@ -17769,7 +18049,7 @@ const IBPS_APPLICATION_SIMULATOR: ApplicationSimulatorSpec = {
       title: 'Fill in what decides your fee, your age relaxation and your eligibility',
       introduction:
         'These are the answers the rest of the form depends on. The category decides the fee and the age relaxation; the graduation percentage must be entered to two decimals, and a candidate must already be a graduate on the day of registration.',
-      noticeReference: 'Notice p.4, II Age; p.11, V Educational Qualifications; p.22, Application Fees',
+      noticeReference: 'Notice p.6, B.II Age; p.13, B.V Educational Qualifications; p.15, C. Application Fees & Intimation Charges',
       fields: [
         {
           id: 'category',
@@ -17836,7 +18116,7 @@ const IBPS_APPLICATION_SIMULATOR: ApplicationSimulatorSpec = {
       title: 'Six uploads, and a live photograph in addition to the uploaded one',
       introduction:
         'The notice lists what is uploaded: photograph, signature, left thumb impression, a hand-written declaration, the SSC/SSLC/10th certificate, and the clause J (ix) certificate where it applies \u2014 and then, separately, a live photograph captured through a webcam or a phone. Until the photograph and signature meet the specifications the portal will not let the form move on.',
-      noticeReference: 'Notice p.22, Procedure for applying online (3); pp.37-38, Guidelines for Scanning and Upload (Annexure III)',
+      noticeReference: 'Notice p.25, Procedure for applying online (3); pp.39-42, Annexure III — Guidelines for Scanning and Upload of Documents',
       fields: [
         {
           id: 'photoSpec',
@@ -17918,7 +18198,7 @@ const IBPS_APPLICATION_SIMULATOR: ApplicationSimulatorSpec = {
       title: 'Pay online, and understand that the form closes when you press the button',
       introduction:
         'Payment is online only, through the gateway built into the form. The notice is explicit that no change is permitted after COMPLETE REGISTRATION, and that the only later correction is the paid edit window, which opens after the closing date for two days and may be used once.',
-      noticeReference: 'Notice pp.22-24, How to Apply and Mode of Payment; p.25, \u2018Edit Window\u2019 for Candidates to Modify/ Correct Application Form',
+      noticeReference: 'Notice pp.24-27, M. How to Apply and Mode of Payment; p.28, ‘Edit Window’ for Candidates to Modify/ Correct Application Form',
       fields: [
         {
           id: 'paymentMode',
@@ -17937,7 +18217,7 @@ const IBPS_APPLICATION_SIMULATOR: ApplicationSimulatorSpec = {
           label: 'Date you are paying the fee',
           kind: 'DATE',
           defaultValue: '2026-07-10',
-          noteFromNotice: 'The notification prints the window as 01.07.2026 to 21.07.2026, both dates inclusive. GovOS\u2019s own timeline for this exam currently shows a later window; where two official documents disagree, check the Institute\u2019s own page before you rely on either.'
+          noteFromNotice: 'The notification prints the window as 01.07.2026 to 21.07.2026, both dates inclusive (Clauses C and M). GovOS found no extension of it on the Institute’s page.'
         },
         {
           id: 'verifiedBeforeSubmit',
@@ -17989,8 +18269,8 @@ const IBPS_APPLICATION_SIMULATOR: ApplicationSimulatorSpec = {
       problem: 'Rs 175 is the fee for SC, ST and PwBD candidates. Every other candidate, including EWS and OBC (NCL), pays Rs 850.',
       whyItMatters: 'An unsuccessful or short fee payment makes the application invalid, and the notice says so in the same breath as a missing photograph or signature.',
       rememberRule: 'Rs 175 for SC / ST / PwBD; Rs 850 for everyone else. The bank\u2019s transaction charges are yours on top.',
-      officialClause: 'Rs. 175/- (inclusive of GST) for SC/ST/PwBD candidates. Rs. 850/- (inclusive of GST) for all others.',
-      noticeReference: 'Notice p.22, How to Apply \u2014 Application Fees/ Intimation Charges'
+      officialClause: 'Rs. 175/- (inclusive of GST) for SC/ST/PwBD candidates. - Rs. 850 /- (inclusive of GST) for all others.',
+      noticeReference: 'Notice p.15, C. Application Fees & Intimation Charges; p.24, M. How to Apply'
     },
     {
       id: 'ibps-trap-payment-mode',
@@ -18001,7 +18281,7 @@ const IBPS_APPLICATION_SIMULATOR: ApplicationSimulatorSpec = {
       whyItMatters: 'The notice says the online procedure is the only valid procedure for applying, and that applications following any other mode would be rejected.',
       rememberRule: 'Online only: debit card, credit card, internet banking, IMPS, cash card, wallet or UPI.',
       officialClause: 'Candidates can make the payment of requisite fees/ intimation charges through the ONLINE mode only.',
-      noticeReference: 'Notice p.23, Mode of Payment'
+      noticeReference: 'Notice p.26, M. Mode of Payment'
     },
     {
       id: 'ibps-trap-window',
@@ -18012,7 +18292,7 @@ const IBPS_APPLICATION_SIMULATOR: ApplicationSimulatorSpec = {
       whyItMatters: 'An application whose fee payment did not succeed within the window is not a valid application, and the notice warns against leaving it to the last day because of load on the website.',
       rememberRule: 'Pay inside the window and well before its last day \u2014 and check the Institute\u2019s own page, because a window can be extended after the notice is printed.',
       officialClause: 'Application Fees/ Intimation Charges [Online payment from 01.07.2026 to 21.07.2026, both dates inclusive]',
-      noticeReference: 'Notice p.22, How to Apply'
+      noticeReference: 'Notice p.24, M. How to Apply'
     },
     {
       id: 'ibps-trap-age',
@@ -18020,21 +18300,21 @@ const IBPS_APPLICATION_SIMULATOR: ApplicationSimulatorSpec = {
       severity: 'CRITICAL',
       title: 'The date of birth is outside the age band',
       problem: 'Age is reckoned as on 01.07.2026: a candidate must have been born not earlier than 02.07.1996 and not later than 01.07.2006.',
-      whyItMatters: 'The band is the General and EWS band. Relaxation for SC/ST, OBC (NCL), PwBD and Ex-Servicemen is applied on top of it, and is allowed on a cumulative basis with only one of the remaining categories.',
+      whyItMatters: 'The band is the General and EWS band. SC/ST get 5 more years, OBC (NCL) 3, PwBD 10 and Ex-Servicemen 5; the SC/ST/OBC relaxation can be added to only one of the other two.',
       rememberRule: '20 to 30 years as on 01.07.2026, before any relaxation your category carries.',
       officialClause: 'AGE (AS ON 01.07.2026) Minimum: 20 years Maximum: 30 years i.e. A candidate must have been born not earlier than 02.07.1996 and not later than 01.07.2006 (both dates inclusive)',
-      noticeReference: 'Notice p.4, II AGE'
+      noticeReference: 'Notice p.6, B.II Age (as on 01.07.2026)'
     },
     {
       id: 'ibps-trap-graduation',
       rule: { kind: 'VALUE_IN', fieldId: 'graduationStatus', values: ['RESULT_AWAITED', 'PASSED_NO_PROOF'] },
       severity: 'CRITICAL',
       title: 'The degree is not in hand on the day of registering',
-      problem: 'This recruitment does not accept a result awaited. The candidate must hold a valid mark sheet or degree certificate showing that he or she is a graduate on the day of registering.',
+      problem: 'The notice asks for a valid mark sheet or degree certificate showing that the candidate is a graduate on the day of registering — a result still awaited is not that.',
       whyItMatters: 'The qualification is reckoned as on 21.07.2026, and proof from the board or university that the result was declared on or before that date has to be produced later.',
       rememberRule: 'Be a graduate, with the mark sheet, on the day you register \u2014 and enter the percentage while registering.',
       officialClause: 'The candidate must possess valid Mark-sheet / Degree Certificate that he/ she is a graduate on the day he / she registers and indicate the percentage of marks obtained in Graduation while registering online.',
-      noticeReference: 'Notice p.11, V EDUCATIONAL QUALIFICATIONS (As on 21.07.2026)'
+      noticeReference: 'Notice p.13, B.V Educational Qualifications (As on 21.07.2026); p.14, Note (1)'
     },
     {
       id: 'ibps-trap-ews-certificate',
@@ -18048,7 +18328,7 @@ const IBPS_APPLICATION_SIMULATOR: ApplicationSimulatorSpec = {
       whyItMatters: 'Certificates are verified with the issuing authority, and a claim that cannot be supported costs the reservation and can cost the candidature.',
       rememberRule: 'EWS: the certificate must be for 2026-2027, on FY 2025-26 income.',
       officialClause: 'For Economically Weaker Section (EWS) Category Candidates, the certificate should be valid for the year 2026-2027 for the financial year 2025-26.',
-      noticeReference: 'Notice p.10, IV (v)'
+      noticeReference: 'Notice p.13, B.IV Economically Weaker Section (EWS); p.7, Note (v)'
     },
     {
       id: 'ibps-trap-live-photo',
@@ -18059,7 +18339,7 @@ const IBPS_APPLICATION_SIMULATOR: ApplicationSimulatorSpec = {
       whyItMatters: 'An application incomplete in any respect \u2014 the notice lists the photograph among them \u2014 is not treated as valid.',
       rememberRule: 'Upload the passport photo, and then capture the live one through the webcam or the phone QR.',
       officialClause: 'Candidates will also be required to capture and upload their live photograph through webcam or mobile phone during the registration process.',
-      noticeReference: 'Notice p.22, Procedure for applying online (3)'
+      noticeReference: 'Notice p.25, Procedure for applying online (3)'
     },
     {
       id: 'ibps-trap-photo-spec',
@@ -18067,10 +18347,10 @@ const IBPS_APPLICATION_SIMULATOR: ApplicationSimulatorSpec = {
       severity: 'CRITICAL',
       title: 'The photograph breaks the specification',
       problem: 'A cap or dark glasses, or a dark and improper background, is outside what the notice accepts.',
-      whyItMatters: 'The portal itself blocks the next stage until the photograph and signature meet the specifications, and a photograph that passes upload but is unclear can still be questioned at the centre.',
+      whyItMatters: 'The portal itself blocks the next stage until the photograph and signature meet the specifications, and the notice says an application whose photograph is unclear or smudged may be rejected.',
       rememberRule: 'Passport style, colour, light background, no cap and no dark glasses; 200 x 230 pixels and 20-50 KB.',
       officialClause: 'Caps, hats and dark glasses are not acceptable. Religious headwear is allowed but it must not cover your face.',
-      noticeReference: 'Notice p.37, Annexure III \u2014 Photograph Image'
+      noticeReference: 'Notice p.39, Annexure III — Photograph Image; p.43, Note (1)'
     },
     {
       id: 'ibps-trap-signature-capitals',
@@ -18078,10 +18358,10 @@ const IBPS_APPLICATION_SIMULATOR: ApplicationSimulatorSpec = {
       severity: 'CRITICAL',
       title: 'The signature is in capitals, or not in black ink',
       problem: 'The notice asks for a signature on white paper in black ink, and says in terms that it must not be in capital letters.',
-      whyItMatters: 'The signature on the application is what the signature in the examination hall is checked against; a mismatch is treated as an attempt at impersonation.',
+      whyItMatters: 'The signature uploaded is what the signature on the attendance sheet and the call letter is checked against, and the notice says a mismatch disqualifies the applicant.',
       rememberRule: 'Black ink, white paper, ordinary running hand \u2014 never block capitals.',
       officialClause: 'The applicant has to sign on white paper with Black Ink pen. \u2026 Signature (NOT IN CAPITAL LETTERS) uploaded should be of appropriate size and clearly visible.',
-      noticeReference: 'Notice p.37, Annexure III \u2014 Signature'
+      noticeReference: 'Notice p.40, Annexure III — Signature; p.41'
     },
     {
       id: 'ibps-trap-declaration',
@@ -18092,7 +18372,7 @@ const IBPS_APPLICATION_SIMULATOR: ApplicationSimulatorSpec = {
       whyItMatters: 'This is one of the few places the notice states the consequence outright: written by anybody else, or in another language, and the application is considered invalid.',
       rememberRule: 'Your handwriting, English, ordinary case, black ink, 50-100 KB.',
       officialClause: 'The hand written declaration has to be in the candidate\u2019s hand writing and in English only. The text should NOT BE IN CAPITAL LETTERS. If it is written by anybody else and uploaded or in any other language, the application will be considered as invalid.',
-      noticeReference: 'Notice p.38, Annexure III \u2014 Hand-written declaration Image'
+      noticeReference: 'Notice p.41, Annexure III — Hand-written declaration Image'
     },
     {
       id: 'ibps-trap-thumb',
@@ -18103,7 +18383,7 @@ const IBPS_APPLICATION_SIMULATOR: ApplicationSimulatorSpec = {
       whyItMatters: 'The notice lists the left thumb impression among the uploads whose absence makes an application invalid.',
       rememberRule: 'If you upload anything other than the left thumb, write on the image which finger or toe it is, and of which hand.',
       officialClause: 'In all such cases where left thumb impression is not uploaded, the candidate should specify in the uploaded document the name of finger and the specification of left/ right hand or toe.',
-      noticeReference: 'Notice p.38, Annexure III \u2014 Left thumb impression'
+      noticeReference: 'Notice p.40, Annexure III — Left thumb impression; p.27, M. How to Apply'
     },
     {
       id: 'ibps-trap-tenth-certificate',
@@ -18111,10 +18391,10 @@ const IBPS_APPLICATION_SIMULATOR: ApplicationSimulatorSpec = {
       severity: 'WARNING',
       title: 'The 10th certificate is not a PDF under 500 KB',
       problem: 'The notice asks for a PDF at A4 page size, not exceeding 500 KB.',
-      whyItMatters: 'This document is how the date of birth is established, and an unreadable or rejected upload holds up the form at the stage that will not let you past it.',
+      whyItMatters: 'The notice says the online application will not be registered unless this certificate is uploaded as specified, and that an unclear or smudged upload may get the application rejected.',
       rememberRule: 'PDF, A4, under 500 KB, clear and readable.',
-      officialClause: 'Document must be in PDF format. Page size of the document to be A4. Size of the file should not be exceeding 500 KB.',
-      noticeReference: 'Notice p.38, Annexure III'
+      officialClause: 'Document must be in PDF format. … Page size of the document to be A4. … Size of the file should not be exceeding 500 KB.',
+      noticeReference: 'Notice p.41, Annexure III; p.42, Procedure for uploading the documents'
     },
     {
       id: 'ibps-trap-correction',
@@ -18125,7 +18405,7 @@ const IBPS_APPLICATION_SIMULATOR: ApplicationSimulatorSpec = {
       whyItMatters: 'Six fields cannot be corrected even then \u2014 Name, E-mail ID, Mobile Number, State/UT, Post and Nationality \u2014 so the time to catch a mistake is before the button, using SAVE AND NEXT.',
       rememberRule: 'Verify every field before COMPLETE REGISTRATION. The edit window is one chance, paid, and cannot touch your name.',
       officialClause: 'No change is permitted after clicking on COMPLETE REGISTRATION Button. \u2026 A candidate will be allowed to correct and re-submit the modified/ corrected application only once during the \u2018Edit Window to Modify/ Correct Application Form\u2019.',
-      noticeReference: 'Notice p.22, Procedure (4); p.25, Edit Window points 2 and 3'
+      noticeReference: 'Notice p.25, Procedure (4); p.28, Edit Window points 2 and 3'
     },
     {
       id: 'ibps-trap-category-change',
@@ -18139,7 +18419,7 @@ const IBPS_APPLICATION_SIMULATOR: ApplicationSimulatorSpec = {
       whyItMatters: 'The change is one-way by design, and fees already paid are not refunded when a candidate moves from GEN/EWS/OBC to SC/ST/PwBD.',
       rememberRule: 'Get the category right the first time; the edit window cannot move you back.',
       officialClause: 'Modification/Correction in \u201cCategory\u201d can be made as per the following combinations: SC/ST/PwBD \u2192 SC/ST/PwBD; GEN/ EWS/ OBC (NCL) \u2192 GEN/EWS/OBC (NCL)/ SC/ ST/ PwBD.',
-      noticeReference: 'Notice p.25, Edit Window point 4'
+      noticeReference: 'Notice p.28, Edit Window points 4 and 5'
     },
     {
       id: 'ibps-trap-printout',
@@ -18150,7 +18430,7 @@ const IBPS_APPLICATION_SIMULATOR: ApplicationSimulatorSpec = {
       whyItMatters: 'Nothing is sent to IBPS by post at this stage, and the notice separately says no documents are to be sent directly before or after the interview.',
       rememberRule: 'Print the e-receipt and the form, keep them with your registration number and password, and send nothing.',
       officialClause: 'They should not send this printout to the IBPS/ Participating Banks.',
-      noticeReference: 'Notice p.24, How to Apply'
+      noticeReference: 'Notice p.27, M. How to Apply'
     },
     {
       id: 'ibps-trap-email-ownership',
@@ -18160,8 +18440,8 @@ const IBPS_APPLICATION_SIMULATOR: ApplicationSimulatorSpec = {
       problem: 'The provisional registration number, the password and the acknowledgement all arrive at this address.',
       whyItMatters: 'The e-mail cannot be corrected later \u2014 it is one of the six fields the edit window cannot touch \u2014 and the notice treats the absence of the acknowledgement as a sign that the application was never registered.',
       rememberRule: 'Use an e-mail and a mobile you will still control when the final result is declared.',
-      officialClause: 'An email/ SMS intimation with the Registration Number and Password generated on successful registration of the application will be sent to the candidate\u2019s email ID/ Mobile Number specified in the online application form.',
-      noticeReference: 'Notice p.24, How to Apply'
+      officialClause: 'An email/ SMS intimation with the Registration Number and Password generated on successful registration of the application will be sent to the candidate\u2019s email ID/ Mobile Number specified in the online application form as a system generated acknowledgement.',
+      noticeReference: 'Notice p.27, M. How to Apply'
     },
     {
       id: 'ibps-trap-mobile',
@@ -18172,7 +18452,7 @@ const IBPS_APPLICATION_SIMULATOR: ApplicationSimulatorSpec = {
       whyItMatters: 'It is also one of the six fields the edit window cannot change.',
       rememberRule: 'One number, kept active until allotment.',
       officialClause: 'The mobile number & Email ID, registered in the application form should be active & maintained by the candidate till conclusion of the CRP.',
-      noticeReference: 'Notice p.24, How to Apply \u2014 Note'
+      noticeReference: 'Notice p.27, M. How to Apply — Note'
     },
     {
       id: 'ibps-trap-rushed-submit',
@@ -18183,570 +18463,198 @@ const IBPS_APPLICATION_SIMULATOR: ApplicationSimulatorSpec = {
       whyItMatters: 'A name spelt differently from the certificates may disqualify the candidature, and \u2018Name\u2019 is one of the fields the edit window cannot repair.',
       rememberRule: 'Save, re-read every field against your certificates, then complete the registration.',
       officialClause: 'Prior to submission of the online application candidates, are advised to use the \u201cSAVE AND NEXT\u201d facility to verify the details in the online application form and modify the same if required.',
-      noticeReference: 'Notice p.22, Procedure for applying online (4)'
+      noticeReference: 'Notice p.25, Procedure for applying online (4)'
     }
   ]
 };
 
 
-const ibpsProvenance: DataProvenance = {
-  id: 'prov-ibps-01',
-  documentTitle: 'No IBPS document read yet (placeholder record)',
-  officialUrl: '',
-  publishedDate: '',
-  verifiedDate: '',
-  verifiedBy: 'Not verified — this placeholder record was written before GovOS read IBPS’s own documents; nothing in it has been checked against the advertisement',
-  taxonomyType: 'FACT',
-  verificationLevel: 'UNDER_VERIFICATION',
-  excerptText: ''
-};
+/** A test of the Main examination, as the scheme on p.15–16 prints it. */
+const ibpsMainTest = (id: string, name: string, order: number, questions: number, marks: number, minutes: number, languages: string[], provenance: DataProvenance): ExamPatternNode => ({
+  id, level: 'SUBJECT', levelLabel: 'Test', name, order, status: 'VERIFIED', questions, marks, durationMinutes: minutes, languages,
+  questionType: 'Objective', negativeMarking: 'One fourth (0.25) of the marks assigned to the question, for each wrong answer', negativeFractionOfMarks: 0.25,
+  provenance
+});
 
 export const IBPS_PO_EXAM: Exam = {
   id: 'exam-ibps-po-2026',
   code: 'IBPS_PO_2026',
   title: 'IBPS Probationary Officer (CRP PO/MT-XVI) 2026',
-  authorityName: 'Institute of Banking Personnel Selection (IBPS)',
+  authorityName: IBPS_AUTHORITY,
   officialDomain: 'https://ibps.in',
-  crucialEligibilityDate: '2026-08-01',
+  crucialEligibilityDate: '2026-07-01',
   minimumQualification: 'GRADUATION',
   careerFields: ['Banking & Financial Sector', 'Government Job'],
   categoryTag: 'BANKING',
   isGoldenJourney: false,
   isDemoData: false,
-  overviewDescription: 'Common Recruitment Process for selection of Probationary Officers / Management Trainees across 11 participating public sector banks including PNB, Bank of Baroda, Canara Bank, and Union Bank of India.',
-  vacanciesTotal: '4,455 (Tentative)',
+  overviewDescription:
+    'The Institute of Banking Personnel Selection’s Common Recruitment Process for Probationary Officers / Management Trainees in eleven public sector banks (CRP PO/MT-XVI, vacancies of 2027-28), under its Notification of 01.07.2026: Bank of Baroda, Bank of India, Bank of Maharashtra, Canara Bank, Central Bank of India, Indian Bank, Indian Overseas Bank, Punjab National Bank, Punjab & Sind Bank, UCO Bank and Union Bank of India. 7,565 indicative vacancies as on 27.08.2026 (Union Bank of India has reported none). Selection is an online Preliminary examination that only shortlists, an online Main examination (four objective tests and a descriptive paper, 225 marks, held on 04.10.2026), a non-qualifying Personality Test and a Common Interview of 100 marks; the final merit is the Main examination and the interview in the ratio 80:20, followed by provisional allotment to one bank. The Main result was declared on 27.11.2026, and interviews are planned from 08.12.2026.',
+  vacanciesTotal: '7,565 (indicative, as on 27.08.2026)',
+  factEvidence: { vacanciesTotal: ibpsP_vacancies, crucialEligibilityDate: ibpsP_age },
+  ageRelaxations: [
+    { category: 'SC', years: 5, status: 'VERIFIED', provenance: ibpsP_relax },
+    { category: 'ST', years: 5, status: 'VERIFIED', provenance: ibpsP_relax },
+    { category: 'Other Backward Classes (Non-Creamy Layer)', years: 3, status: 'VERIFIED', provenance: ibpsP_relax },
+    { category: 'Persons With Benchmark Disabilities', years: 10, status: 'VERIFIED', provenance: ibpsP_relax },
+    { category: 'Ex-Servicemen, Commissioned Officers including ECOs / SSCOs', years: 5,
+      condition: 'At least 5 years of military service, released on completion of assignment (or due to be completed within one year from the last date of receipt of application, printed as 20.07.2027) otherwise than by dismissal, discharge for misconduct or inefficiency, or invalidment; subject to the ceiling in Government guidelines. The SC/ST/OBC (NCL) relaxation can be added to only one of PwBD and this one (Note (i), p.7).',
+      status: 'VERIFIED', provenance: ibpsP_relaxEsm }
+  ],
   posts: [
     {
       id: 'post-ibps-po',
-      postName: 'Probationary Officer / Management Trainee (Scale-I)',
-      department: '11 Public Sector Participating Banks',
-      payLevel: 'Scale I (Basic ₹36,000 + Allowances)',
-      payScale: '₹36,000 (Basic) + DA, HRA & Allowances',
-      classification: 'Group B (Non-Gazetted)',
+      postName: 'Probationary Officer / Management Trainee',
+      department: 'Eleven Participating Public Sector Banks (provisional allotment to one of them)',
+      payLevel: 'Basic ₹48,480 – ₹85,920',
+      payScale: '₹ 48480-2000/7-62480-2340/2-67160-2680/7-85920 (basic, as printed), with allowances & perquisites as per rules of the Participating Bank in force from time to time',
+      classification: 'Officers’ Cadre',
       minAge: 20,
       maxAge: 30,
-      natureOfWork: 'Branch banking operations, credit appraisal, customer service, and commercial banking leadership.',
-      provenance: ibpsProvenance
+      postConditions: [
+        'An All India cadre: a provisionally allotted candidate may be posted anywhere in India or outside India at the bank’s discretion (Clause K, p.22).',
+        'Provisional allotment is on merit-cum-preference among the eleven banks, on the actual vacancies the banks report; the order of bank preference is given in the online application and cannot be changed (Clause K, p.21; N (32), p.31).',
+        'There is no reservation for Ex-servicemen in the Officers’ Cadre (Note (vi), p.7).'
+      ],
+      provenance: ibpsP_pay
     }
   ],
   dates: [
-    {
-      id: 'date-ibps-notif',
-      type: 'NOTIFICATION',
-      label: 'IBPS CRP PO/MT-XVI Official Notification Released',
-      dateTimeStr: '2026-08-01 10:00:00',
-      timezone: 'Asia/Kolkata (IST)',
-      isTentative: false,
-      status: 'AVAILABLE',
-      provenance: ibpsProvenance
-    },
-    {
-      id: 'date-ibps-app-open',
-      type: 'APPLICATION_OPEN',
-      label: 'Online Registration & Payment Window Opens',
-      dateTimeStr: '2026-08-01 10:00:00',
-      timezone: 'Asia/Kolkata (IST)',
-      isTentative: false,
-      status: 'AVAILABLE',
-      provenance: ibpsProvenance
-    },
-    {
-      id: 'date-ibps-app-close',
-      type: 'APPLICATION_CLOSE',
-      label: 'Application & Online Fee Closing Date (23:59 IST)',
-      dateTimeStr: '2026-08-28 23:59:00',
-      timezone: 'Asia/Kolkata (IST)',
-      isTentative: false,
-      status: 'AVAILABLE',
-      provenance: ibpsProvenance
-    },
-    {
-      id: 'date-ibps-correction',
-      type: 'CORRECTION_WINDOW',
-      label: 'Online Application Edit / Photo Verification Window',
-      dateTimeStr: '2026-08-29 10:00:00',
-      timezone: 'Asia/Kolkata (IST)',
-      isTentative: false,
-      status: 'AVAILABLE',
-      provenance: ibpsProvenance
-    },
-    {
-      id: 'date-ibps-admit-pre',
-      type: 'ADMIT_CARD',
-      label: 'Online Preliminary Exam Call Letter Download',
-      dateTimeStr: '2026-10-05 12:00:00',
-      timezone: 'Asia/Kolkata (IST)',
-      isTentative: true,
-      status: 'AVAILABLE',
-      provenance: ibpsProvenance
-    },
-    {
-      id: 'date-ibps-prelims',
-      type: 'EXAM_TIER1',
-      label: 'IBPS PO Preliminary Online Examination',
-      dateTimeStr: '2026-10-19 09:00:00',
-      timezone: 'Asia/Kolkata (IST)',
-      isTentative: false,
-      status: 'AVAILABLE',
-      provenance: ibpsProvenance
-    },
-    {
-      id: 'date-ibps-anskey',
-      type: 'ANSWER_KEY',
-      label: 'Preliminary Exam Scorecard & Cutoff Marks',
-      dateTimeStr: '2026-10-28 17:00:00',
-      timezone: 'Asia/Kolkata (IST)',
-      isTentative: true,
-      status: 'AVAILABLE',
-      provenance: ibpsProvenance
-    },
-    {
-      id: 'date-ibps-result-pre',
-      type: 'RESULT',
-      label: 'Online Preliminary Examination Result Status',
-      dateTimeStr: '2026-11-08 18:00:00',
-      timezone: 'Asia/Kolkata (IST)',
-      isTentative: true,
-      status: 'AVAILABLE',
-      provenance: ibpsProvenance
-    },
-    {
-      id: 'date-ibps-mains',
-      type: 'EXAM_TIER2',
-      label: 'Online Main Examination (Objective + Descriptive)',
-      dateTimeStr: '2026-11-30 08:30:00',
-      timezone: 'Asia/Kolkata (IST)',
-      isTentative: false,
-      status: 'AVAILABLE',
-      provenance: ibpsProvenance
-    }
+    { id: 'date-ibps-notif', type: 'NOTIFICATION', label: 'Notification for CRP PO/MT-XVI published (dated 01.07.2026)', dateTimeStr: '2026-07-01 00:00:00', timezone: 'Asia/Kolkata (IST)', isTentative: false, status: 'AVAILABLE', provenance: ibpsP_notified, displayWhen: '01.07.2026' },
+    { id: 'date-ibps-app-open', type: 'APPLICATION_OPEN', label: 'Online registration and fee payment open', dateTimeStr: '2026-07-01 00:00:00', timezone: 'Asia/Kolkata (IST)', isTentative: false, status: 'AVAILABLE', provenance: ibpsP_feeWindow, displayWhen: '01.07.2026' },
+    { id: 'date-ibps-app-close', type: 'APPLICATION_CLOSE', label: 'Last date for online registration and fee payment (both dates inclusive; no closing hour printed)', dateTimeStr: '2026-07-21 23:59:00', timezone: 'Asia/Kolkata (IST)', isTentative: false, status: 'AVAILABLE', provenance: ibpsP_feeWindow, displayWhen: '21.07.2026' },
+    { id: 'date-ibps-correction', type: 'CORRECTION_WINDOW', label: 'Edit window to modify / correct the application — 2 days after registration closes, ₹200, once', dateTimeStr: '2026-07-23 23:59:00', timezone: 'Asia/Kolkata (IST)', isTentative: true, status: 'AVAILABLE', provenance: ibpsP_editPlan, displayWhen: 'For 2 days after closing of registration (dates notified on the IBPS website)' },
+    { id: 'date-ibps-pet', type: 'OTHER', label: 'Pre-Examination Training (online, for a limited number of SC / ST / OBC / minority candidates who opted for it)', dateTimeStr: '2026-08-31 00:00:00', timezone: 'Asia/Kolkata (IST)', isTentative: true, status: 'AVAILABLE', provenance: ibpsP_petPlan, displayWhen: 'August, 2026' },
+    { id: 'date-ibps-admit-pre', type: 'ADMIT_CARD', label: 'Preliminary examination call letters (the month planned)', dateTimeStr: '2026-08-31 00:00:00', timezone: 'Asia/Kolkata (IST)', isTentative: true, status: 'AVAILABLE', provenance: ibpsP_callPrePlan, displayWhen: 'August, 2026' },
+    { id: 'date-ibps-prelims', type: 'EXAM_TIER1', label: 'Online Preliminary Examination — the month planned (IBPS no longer lists the dates it was held)', dateTimeStr: '2026-08-31 00:00:00', timezone: 'Asia/Kolkata (IST)', isTentative: true, status: 'AVAILABLE', provenance: ibpsP_prePlan, displayWhen: 'August, 2026', stageLabel: IBPS_PRELIMS },
+    { id: 'date-ibps-result-pre', type: 'RESULT', label: 'Result of the Preliminary examination — the month planned (IBPS no longer lists the result)', dateTimeStr: '2026-09-30 00:00:00', timezone: 'Asia/Kolkata (IST)', isTentative: true, status: 'AVAILABLE', provenance: ibpsP_resPrePlan, displayWhen: 'September, 2026' },
+    { id: 'date-ibps-admit-mains', type: 'ADMIT_CARD', label: 'Main examination call letter (the month planned)', dateTimeStr: '2026-09-30 00:00:00', timezone: 'Asia/Kolkata (IST)', isTentative: true, status: 'AVAILABLE', provenance: ibpsP_callMainPlan, displayWhen: 'September, 2026' },
+    { id: 'date-ibps-mains', type: 'EXAM_TIER2', label: 'Online Main Examination held (planned for October, 2026)', dateTimeStr: '2026-10-04 00:00:00', timezone: 'Asia/Kolkata (IST)', isTentative: false, status: 'AVAILABLE', provenance: ibpsP_mainResult, stageLabel: IBPS_MAINS },
+    { id: 'date-ibps-result-mains', type: 'RESULT', label: 'Result of the Main examination declared — registration numbers shortlisted for the Personality Test / Interviews', dateTimeStr: '2026-11-27 00:00:00', timezone: 'Asia/Kolkata (IST)', isTentative: false, status: 'AVAILABLE', provenance: ibpsP_mainResultDate },
+    { id: 'date-ibps-personality', type: 'OTHER', label: 'Online Personality Test (expected; non-qualifying, but only those who sit it may be interviewed)', dateTimeStr: '2026-11-30 00:00:00', timezone: 'Asia/Kolkata (IST)', isTentative: true, status: 'AVAILABLE', provenance: ibpsP_personalityExpected },
+    { id: 'date-ibps-interview-call', type: 'ADMIT_CARD', label: 'Interview call letter link opened on the IBPS website', dateTimeStr: '2026-12-02 00:00:00', timezone: 'Asia/Kolkata (IST)', isTentative: false, status: 'AVAILABLE', provenance: ibpsP_interviewCallLetter },
+    { id: 'date-ibps-doc-upload', type: 'OTHER', label: 'Document-upload link opened for candidates shortlisted for interview', dateTimeStr: '2026-12-03 00:00:00', timezone: 'Asia/Kolkata (IST)', isTentative: false, status: 'AVAILABLE', provenance: ibpsP_docUpload },
+    { id: 'date-ibps-interview', type: 'INTERVIEW', label: 'Common Interviews (planned to begin)', dateTimeStr: '2026-12-08 00:00:00', timezone: 'Asia/Kolkata (IST)', isTentative: true, status: 'AVAILABLE', provenance: ibpsP_interviewsPlanned, displayWhen: 'From 08.12.2026 onwards (planned)' },
+    { id: 'date-ibps-allotment', type: 'OTHER', label: 'Provisional allotment to the Participating Banks (the month planned)', dateTimeStr: '2027-01-31 00:00:00', timezone: 'Asia/Kolkata (IST)', isTentative: true, status: 'AVAILABLE', provenance: ibpsP_allotPlan, displayWhen: 'January, 2027' }
   ],
   globalRuleGroup: {
     id: 'rg-ibps-global',
     operator: 'AND',
     rules: [
-      {
-        id: 'rule-ibps-age-min',
-        ruleType: 'AGE_MIN',
-        operator: '>=',
-        ruleValue: 20,
-        category: 'GENERAL',
-        provenance: ibpsProvenance
-      },
-      {
-        id: 'rule-ibps-age-max',
-        ruleType: 'AGE_MAX',
-        operator: '<=',
-        ruleValue: 30,
-        category: 'GENERAL',
-        provenance: ibpsProvenance
-      },
-      {
-        id: 'rule-ibps-deg',
-        ruleType: 'DEGREE_REQUIRED',
-        operator: '=',
-        ruleValue: ['Bachelor Degree', 'Graduation', 'B.E', 'B.Tech', 'B.Sc', 'B.Com', 'B.A', 'BBA', 'BCA'],
-        category: 'GENERAL',
-        provenance: ibpsProvenance
-      },
-      {
-        id: 'rule-ibps-nat',
-        ruleType: 'NATIONALITY',
-        operator: '=',
-        ruleValue: ['Indian', 'Citizen of India', 'Subject of Nepal'],
-        category: 'GENERAL',
-        provenance: ibpsProvenance
-      }
+      { id: 'rule-ibps-age-min', ruleType: 'AGE_MIN', operator: '>=', ruleValue: 20, category: 'GENERAL', provenance: ibpsP_age },
+      { id: 'rule-ibps-age-max', ruleType: 'AGE_MAX', operator: '<=', ruleValue: 30, category: 'GENERAL', provenance: ibpsP_age },
+      { id: 'rule-ibps-deg', ruleType: 'DEGREE_REQUIRED', operator: '=', ruleValue: ['Bachelor Degree'],
+        statedAs: 'A Degree (Graduation) in any discipline from a University recognised by the Govt. of India, or an equivalent qualification recognised by the Central Government, with the result declared on or before 21.07.2026 and the mark sheet / degree certificate in hand on the day of registering (Clause B.V, pp.13–14)',
+        category: 'GENERAL', provenance: ibpsP_qual },
+      { id: 'rule-ibps-nat', ruleType: 'NATIONALITY', operator: '=', ruleValue: ['Indian', 'Citizen of India', 'Subject of Nepal', 'Subject of Bhutan'],
+        statedAs: 'A citizen of India; or a subject of Nepal or Bhutan, a Tibetan refugee who came before 1 January 1962, or a person of Indian origin who migrated from the countries the notice lists, with a certificate of eligibility from the Government of India (Clause B.I, p.6)',
+        category: 'GENERAL', provenance: ibpsP_nationality }
     ]
   },
   patternTree: [
     {
-      id: 'stage-preliminary-examination-objective-test',
-      level: 'STAGE',
-      levelLabel: 'Stage',
-      name: 'Preliminary Examination (Objective Test)',
-      code: '',
-      order: 1,
-      status: 'VERIFIED',
-      questions: 100,
-      marks: 100.0,
-      durationMinutes: 60,
-      mode: 'Online',
-      questionType: 'Objective',
-      sectionalTiming: true,
-      provenance: {
-        id: 'prov-stage-preliminary-examination-objective-test',
-        documentTitle: 'Institute of Banking Personnel Selection — Detailed-Notification_CRP-PO-XVI_Final_V1_30.06.2026.pdf',
-        officialUrl: 'https://www.ibps.in/wp-content/uploads/Detailed-Notification_CRP-PO-XVI_Final_V1_30.06.2026.pdf',
-        pageNumber: 1,
-        clauseNumber: 'pattern',
-        publishedDate: '2026-09-20T14:19:48',
-        verifiedDate: '2026-09-20T14:19:48',
-        verifiedBy: 'GovOS exam builder — read from the source',
-        taxonomyType: 'FACT',
-        verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'a. Preliminary Examination (Objective Test)'
-      },
+      id: 'ibps-prelims', level: 'STAGE', levelLabel: 'Stage', code: 'Preliminary', name: 'Preliminary Examination (Objective Test)', order: 1, status: 'VERIFIED',
+      questions: 100, marks: 100, durationMinutes: 60, mode: 'Online', questionType: 'Objective', sectionalTiming: true, languages: ['English', 'Hindi'],
+      negativeMarking: 'One fourth (0.25) of the marks assigned to the question, for each wrong answer; none for a question left blank', negativeFractionOfMarks: 0.25,
+      qualifying: { asPrinted: 'Candidates have to qualify in each of the three tests by securing minimum cut-off marks to be decided by IBPS; adequate numbers in each category are shortlisted for the Main examination. Only the Main examination’s marks count for the shortlist to interview and the final merit (Clause F, p.17).', countsTowardsMerit: false },
+      note: 'Each test is separately timed. The examination lasts 1 hour, but candidates may be at the venue for about 2 hours or more (p.16).',
+      provenance: ibpsP_prelims,
       children: [
-        {
-          id: 'stage-preliminary-examination-objective-test-english-language',
-          level: 'SUBJECT',
-          levelLabel: 'Name of Tests',
-          name: 'English Language',
-          code: '',
-          order: 1,
-          status: 'VERIFIED',
-          questions: 30,
-          marks: 30.0,
-          durationMinutes: 20,
-          marksPerQuestion: 1.0,
-          derived: [
-            'marksPerQuestion'
-          ],
-          languages: [
-            'English'
-          ],
-          provenance: {
-            id: 'prov-stage-preliminary-examination-objective-test-english-language',
-            documentTitle: 'Institute of Banking Personnel Selection — Detailed-Notification_CRP-PO-XVI_Final_V1_30.06.2026.pdf',
-            officialUrl: 'https://www.ibps.in/wp-content/uploads/Detailed-Notification_CRP-PO-XVI_Final_V1_30.06.2026.pdf',
-            pageNumber: 1,
-            clauseNumber: 'pattern',
-            publishedDate: '2026-09-20T14:19:48',
-            verifiedDate: '2026-09-20T14:19:48',
-            verifiedBy: 'GovOS exam builder — read from the source',
-            taxonomyType: 'FACT',
-            verificationLevel: 'OFFICIALLY_VERIFIED',
-            excerptText: '1 English Language 30 30 English 20 minutes'
-          }
-        },
-        {
-          id: 'stage-preliminary-examination-objective-test-quantitative-aptitude',
-          level: 'SUBJECT',
-          levelLabel: 'Name of Tests',
-          name: 'Quantitative Aptitude',
-          code: '',
-          order: 2,
-          status: 'VERIFIED',
-          questions: 35,
-          marks: 30.0,
-          durationMinutes: 20,
-          languages: [
-            'English',
-            'Hindi'
-          ],
-          provenance: {
-            id: 'prov-stage-preliminary-examination-objective-test-quantitative-aptitude',
-            documentTitle: 'Institute of Banking Personnel Selection — Detailed-Notification_CRP-PO-XVI_Final_V1_30.06.2026.pdf',
-            officialUrl: 'https://www.ibps.in/wp-content/uploads/Detailed-Notification_CRP-PO-XVI_Final_V1_30.06.2026.pdf',
-            pageNumber: 1,
-            clauseNumber: 'pattern',
-            publishedDate: '2026-09-20T14:19:48',
-            verifiedDate: '2026-09-20T14:19:48',
-            verifiedBy: 'GovOS exam builder — read from the source',
-            taxonomyType: 'FACT',
-            verificationLevel: 'OFFICIALLY_VERIFIED',
-            excerptText: '2 Quantitative Aptitude 35 30 English and Hindi 20 minutes'
-          }
-        },
-        {
-          id: 'stage-preliminary-examination-objective-test-reasoning-ability',
-          level: 'SUBJECT',
-          levelLabel: 'Name of Tests',
-          name: 'Reasoning Ability',
-          code: '',
-          order: 3,
-          status: 'VERIFIED',
-          questions: 35,
-          marks: 40.0,
-          durationMinutes: 20,
-          languages: [
-            'English',
-            'Hindi'
-          ],
-          provenance: {
-            id: 'prov-stage-preliminary-examination-objective-test-reasoning-ability',
-            documentTitle: 'Institute of Banking Personnel Selection — Detailed-Notification_CRP-PO-XVI_Final_V1_30.06.2026.pdf',
-            officialUrl: 'https://www.ibps.in/wp-content/uploads/Detailed-Notification_CRP-PO-XVI_Final_V1_30.06.2026.pdf',
-            pageNumber: 1,
-            clauseNumber: 'pattern',
-            publishedDate: '2026-09-20T14:19:48',
-            verifiedDate: '2026-09-20T14:19:48',
-            verifiedBy: 'GovOS exam builder — read from the source',
-            taxonomyType: 'FACT',
-            verificationLevel: 'OFFICIALLY_VERIFIED',
-            excerptText: '3 Reasoning Ability 35 40 English and Hindi 20 minutes'
-          }
-        }
+        { id: 'ibps-pre-english', level: 'SUBJECT', levelLabel: 'Test', name: 'English Language', order: 1, status: 'VERIFIED', questions: 30, marks: 30, durationMinutes: 20, languages: ['English'], provenance: ibpsP_preEnglish },
+        { id: 'ibps-pre-quant', level: 'SUBJECT', levelLabel: 'Test', name: 'Quantitative Aptitude', order: 2, status: 'VERIFIED', questions: 35, marks: 30, durationMinutes: 20, languages: ['English', 'Hindi'], provenance: ibpsP_preQuant },
+        { id: 'ibps-pre-reasoning', level: 'SUBJECT', levelLabel: 'Test', name: 'Reasoning Ability', order: 3, status: 'VERIFIED', questions: 35, marks: 40, durationMinutes: 20, languages: ['English', 'Hindi'], provenance: ibpsP_preReasoning }
       ]
     },
     {
-      id: 'stage-main-examination-objective-and-descriptive',
-      level: 'STAGE',
-      levelLabel: 'Stage',
-      name: 'Main Examination (Objective and Descriptive)',
-      code: '',
-      order: 2,
-      status: 'VERIFIED',
-      questions: 170,
-      marks: 200.0,
-      durationMinutes: 160,
-      mode: 'Online',
-      questionType: 'Objective',
-      sectionalTiming: true,
-      provenance: {
-        id: 'prov-stage-main-examination-objective-and-descriptive',
-        documentTitle: 'Institute of Banking Personnel Selection — Detailed-Notification_CRP-PO-XVI_Final_V1_30.06.2026.pdf',
-        officialUrl: 'https://www.ibps.in/wp-content/uploads/Detailed-Notification_CRP-PO-XVI_Final_V1_30.06.2026.pdf',
-        pageNumber: 1,
-        clauseNumber: 'pattern',
-        publishedDate: '2026-09-20T14:19:48',
-        verifiedDate: '2026-09-20T14:19:48',
-        verifiedBy: 'GovOS exam builder — read from the source',
-        taxonomyType: 'FACT',
-        verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'b. Main Examination (Objective and Descriptive)'
-      },
+      id: 'ibps-mains', level: 'STAGE', levelLabel: 'Stage', code: 'Main', name: 'Main Examination (Objective and Descriptive)', order: 2, status: 'VERIFIED',
+      marks: 225, durationMinutes: 190, mode: 'Online', sectionalTiming: true, languages: ['English', 'Hindi'],
+      negativeMarking: 'One fourth (0.25) of the marks assigned to the question, for each wrong answer in the objective tests', negativeFractionOfMarks: 0.25,
+      qualifying: { asPrinted: 'A minimum score in each test and a minimum total score is needed to be shortlisted for the Personality Test and Interview; the Main examination’s marks count for the final merit, with the interview, at 80:20 (Clauses F and J, pp.17–18).', countsTowardsMerit: true },
+      note: 'Four objective tests (170 questions, 200 marks, 160 minutes; “not by sequence”) and a descriptive paper (25 marks, 30 minutes): 3 hours 10 minutes in all (p.16). The total out of 225 is the one the Main result’s cut-offs are applied to.',
+      provenance: ibpsP_mains,
       children: [
-        {
-          id: 'stage-main-examination-objective-and-descriptive-reasoning',
-          level: 'SUBJECT',
-          levelLabel: 'Name of Tests',
-          name: 'Reasoning',
-          code: '',
-          order: 1,
-          status: 'VERIFIED',
-          questions: 40,
-          marks: 60.0,
-          durationMinutes: 45,
-          marksPerQuestion: 1.5,
-          derived: [
-            'marksPerQuestion'
-          ],
-          languages: [
-            'English',
-            'Hindi'
-          ],
-          provenance: {
-            id: 'prov-stage-main-examination-objective-and-descriptive-reasoning',
-            documentTitle: 'Institute of Banking Personnel Selection — Detailed-Notification_CRP-PO-XVI_Final_V1_30.06.2026.pdf',
-            officialUrl: 'https://www.ibps.in/wp-content/uploads/Detailed-Notification_CRP-PO-XVI_Final_V1_30.06.2026.pdf',
-            pageNumber: 1,
-            clauseNumber: 'pattern',
-            publishedDate: '2026-09-20T14:19:48',
-            verifiedDate: '2026-09-20T14:19:48',
-            verifiedBy: 'GovOS exam builder — read from the source',
-            taxonomyType: 'FACT',
-            verificationLevel: 'OFFICIALLY_VERIFIED',
-            excerptText: '1 Reasoning 40 60 English & Hindi 45 minutes'
-          }
-        },
-        {
-          id: 'stage-main-examination-objective-and-descriptive-general-economy-banking-awareness-digital-fi',
-          level: 'SUBJECT',
-          levelLabel: 'Name of Tests',
-          name: 'General/ Economy/ Banking Awareness / Digital/ Financial Awareness including RBI circulars',
-          code: '',
-          order: 2,
-          status: 'VERIFIED',
-          questions: 50,
-          marks: 60.0,
-          durationMinutes: 35,
-          marksPerQuestion: 1.2,
-          derived: [
-            'marksPerQuestion'
-          ],
-          languages: [
-            'English',
-            'Hindi'
-          ],
-          provenance: {
-            id: 'prov-stage-main-examination-objective-and-descriptive-general-economy-banking-awareness-digital-fi',
-            documentTitle: 'Institute of Banking Personnel Selection — Detailed-Notification_CRP-PO-XVI_Final_V1_30.06.2026.pdf',
-            officialUrl: 'https://www.ibps.in/wp-content/uploads/Detailed-Notification_CRP-PO-XVI_Final_V1_30.06.2026.pdf',
-            pageNumber: 1,
-            clauseNumber: 'pattern',
-            publishedDate: '2026-09-20T14:19:48',
-            verifiedDate: '2026-09-20T14:19:48',
-            verifiedBy: 'GovOS exam builder — read from the source',
-            taxonomyType: 'FACT',
-            verificationLevel: 'OFFICIALLY_VERIFIED',
-            excerptText: '2 General/ Economy/ Banking Awareness / Digital/ Financial Awareness including RBI circulars 50 60 English & Hindi 35 minutes'
-          }
-        },
-        {
-          id: 'stage-main-examination-objective-and-descriptive-english-language',
-          level: 'SUBJECT',
-          levelLabel: 'Name of Tests',
-          name: 'English Language',
-          code: '',
-          order: 3,
-          status: 'VERIFIED',
-          questions: 40,
-          marks: 20.0,
-          durationMinutes: 35,
-          marksPerQuestion: 0.5,
-          derived: [
-            'marksPerQuestion'
-          ],
-          languages: [
-            'English'
-          ],
-          provenance: {
-            id: 'prov-stage-main-examination-objective-and-descriptive-english-language',
-            documentTitle: 'Institute of Banking Personnel Selection — Detailed-Notification_CRP-PO-XVI_Final_V1_30.06.2026.pdf',
-            officialUrl: 'https://www.ibps.in/wp-content/uploads/Detailed-Notification_CRP-PO-XVI_Final_V1_30.06.2026.pdf',
-            pageNumber: 1,
-            clauseNumber: 'pattern',
-            publishedDate: '2026-09-20T14:19:48',
-            verifiedDate: '2026-09-20T14:19:48',
-            verifiedBy: 'GovOS exam builder — read from the source',
-            taxonomyType: 'FACT',
-            verificationLevel: 'OFFICIALLY_VERIFIED',
-            excerptText: '3 English Language 40 20 English 35 minutes'
-          }
-        },
-        {
-          id: 'stage-main-examination-objective-and-descriptive-data-analysis-interpretation',
-          level: 'SUBJECT',
-          levelLabel: 'Name of Tests',
-          name: 'Data Analysis & Interpretation',
-          code: '',
-          order: 4,
-          status: 'VERIFIED',
-          questions: 40,
-          marks: 60.0,
-          durationMinutes: 45,
-          marksPerQuestion: 1.5,
-          derived: [
-            'marksPerQuestion'
-          ],
-          languages: [
-            'English',
-            'Hindi'
-          ],
-          provenance: {
-            id: 'prov-stage-main-examination-objective-and-descriptive-data-analysis-interpretation',
-            documentTitle: 'Institute of Banking Personnel Selection — Detailed-Notification_CRP-PO-XVI_Final_V1_30.06.2026.pdf',
-            officialUrl: 'https://www.ibps.in/wp-content/uploads/Detailed-Notification_CRP-PO-XVI_Final_V1_30.06.2026.pdf',
-            pageNumber: 1,
-            clauseNumber: 'pattern',
-            publishedDate: '2026-09-20T14:19:48',
-            verifiedDate: '2026-09-20T14:19:48',
-            verifiedBy: 'GovOS exam builder — read from the source',
-            taxonomyType: 'FACT',
-            verificationLevel: 'OFFICIALLY_VERIFIED',
-            excerptText: '4 Data Analysis & Interpretation 40 60 English & Hindi 45 minutes'
-          }
-        },
-        {
-          id: 'stage-main-examination-objective-and-descriptive-descriptive-paper',
-          level: 'SUBJECT',
-          levelLabel: 'Name of Tests',
-          name: 'Descriptive Paper*',
-          code: '',
-          order: 6,
-          status: 'VERIFIED',
-          questions: 2,
-          marks: 25.0,
-          durationMinutes: 30,
-          marksPerQuestion: 12.5,
-          derived: [
-            'marksPerQuestion'
-          ],
-          questionType: 'Descriptive',
-          provenance: {
-            id: 'prov-stage-main-examination-objective-and-descriptive-descriptive-paper',
-            documentTitle: 'Institute of Banking Personnel Selection — Detailed-Notification_CRP-PO-XVI_Final_V1_30.06.2026.pdf',
-            officialUrl: 'https://www.ibps.in/wp-content/uploads/Detailed-Notification_CRP-PO-XVI_Final_V1_30.06.2026.pdf',
-            pageNumber: 1,
-            clauseNumber: 'pattern',
-            publishedDate: '2026-09-20T14:19:48',
-            verifiedDate: '2026-09-20T14:19:48',
-            verifiedBy: 'GovOS exam builder — read from the source',
-            taxonomyType: 'FACT',
-            verificationLevel: 'OFFICIALLY_VERIFIED',
-            excerptText: '5 Descriptive Paper* (Essay and Comprehension) 02 25 English 30 minutes * May be broadly based on Economic and Social issues, emerging trends in Banking and Technology, Current events, Ethics etc.'
-          }
-        }
+        ibpsMainTest('ibps-main-reasoning', 'Reasoning', 1, 40, 60, 45, ['English', 'Hindi'], ibpsP_mainReasoning),
+        ibpsMainTest('ibps-main-awareness', 'General/ Economy/ Banking Awareness / Digital/ Financial Awareness including RBI circulars', 2, 50, 60, 35, ['English', 'Hindi'], ibpsP_mainAwareness),
+        ibpsMainTest('ibps-main-english', 'English Language', 3, 40, 20, 35, ['English'], ibpsP_mainEnglish),
+        ibpsMainTest('ibps-main-di', 'Data Analysis & Interpretation', 4, 40, 60, 45, ['English', 'Hindi'], ibpsP_mainDI),
+        { id: 'ibps-main-descriptive', level: 'SUBJECT', levelLabel: 'Test', name: 'Descriptive Paper (Essay and Comprehension)', order: 5, status: 'VERIFIED', questions: 2, marks: 25, durationMinutes: 30,
+          languages: ['English'], questionType: 'Descriptive',
+          note: 'May be broadly based on Economic and Social issues, emerging trends in Banking and Technology, Current events, Ethics etc. It may be evaluated by an automated scoring mechanism for features of writing proficiency (p.16).',
+          provenance: ibpsP_descriptive }
       ]
+    },
+    {
+      id: 'ibps-personality', level: 'STAGE', levelLabel: 'Stage', code: 'Personality Test', name: 'Personality Test (self-report)', order: 3, status: 'VERIFIED',
+      qualifying: { asPrinted: 'Non-qualifying in nature, but appearing in it is mandatory for being eligible for the interview; the personality profile is placed before the interview panel.', qualifyingOnly: false, countsTowardsMerit: false },
+      note: 'May be conducted in proctored mode or at identified centres, as IBPS decides (p.16).',
+      provenance: ibpsP_personality
+    },
+    {
+      id: 'ibps-interview', level: 'STAGE', levelLabel: 'Stage', code: 'Interview', name: 'Common Interview', order: 4, status: 'VERIFIED', marks: 100,
+      qualifying: { asPrinted: 'The minimum qualifying marks in interview will not be less than 40% (35% for SC/ST/OBC/PwBD candidates).', minimumPercent: 40, countsTowardsMerit: true,
+        byCategory: [{ label: 'SC / ST / OBC / PwBD', minimumMarks: 35 }, { label: 'Others', minimumMarks: 40 }] },
+      note: 'Conducted by the Participating Banks and coordinated by the Nodal Bank in each State / UT / Region. The final score is the Main examination and the interview at 80:20 (p.18).',
+      provenance: ibpsP_interview
     }
   ],
   stages: [
     {
       id: 'stage-ibps-pre',
       stageNumber: 1,
-      stageName: 'Preliminary Examination (Online CBT - 60 Minutes)',
+      stageName: 'Online Preliminary Examination (Objective Test)',
       tier: 'TIER_1',
       durationMinutes: 60,
       totalQuestions: 100,
       totalMarks: 100,
-      negativeMarking: '-0.25 marks per wrong answer',
-      mode: 'Online Computer Based Examination',
-      qualifyingNature: 'Sectional and overall cutoffs mandatory. Qualifying for Mains.',
+      negativeMarking: 'One fourth (0.25) of the marks assigned to the question is deducted for each wrong answer; none for a question left blank (Clause E)',
+      mode: 'Online; each test separately timed; English Language in English, the other two in English and Hindi',
+      qualifyingNature: 'Shortlisting only: a candidate must clear IBPS’s minimum cut-off in each of the three tests, and adequate numbers in each category are called to the Main examination. Its marks do not count for the shortlist to interview or the final merit (Clauses D and F).',
       sections: [
-        {
-          sectionName: 'English Language',
-          modules: ['Reading Comprehension', 'Cloze Test', 'Error Spotting', 'Sentence Rearrangement'],
-          questions: 30,
-          marks: 30,
-          durationMinutes: 20,
-          negativeMarking: '-0.25'
-        },
-        {
-          sectionName: 'Quantitative Aptitude',
-          modules: ['Data Interpretation', 'Quadratic Equations', 'Number Series', 'Arithmetic Word Problems'],
-          questions: 35,
-          marks: 35,
-          durationMinutes: 20,
-          negativeMarking: '-0.25'
-        },
-        {
-          sectionName: 'Reasoning Ability',
-          modules: ['Puzzles & Seating Arrangement', 'Syllogism', 'Inequalities', 'Blood Relations', 'Direction Sense'],
-          questions: 35,
-          marks: 35,
-          durationMinutes: 20,
-          negativeMarking: '-0.25'
-        }
+        { sectionName: 'English Language', modules: [], questions: 30, marks: 30, durationMinutes: 20, negativeMarking: '0.25 of the marks for the question' },
+        { sectionName: 'Quantitative Aptitude', modules: [], questions: 35, marks: 30, durationMinutes: 20, negativeMarking: '0.25 of the marks for the question' },
+        { sectionName: 'Reasoning Ability', modules: [], questions: 35, marks: 40, durationMinutes: 20, negativeMarking: '0.25 of the marks for the question' }
       ],
-      provenance: ibpsProvenance
+      provenance: ibpsP_prelims
     },
     {
       id: 'stage-ibps-mains',
       stageNumber: 2,
-      stageName: 'Main Examination & English Descriptive',
+      stageName: 'Online Main Examination (Objective and Descriptive)',
       tier: 'TIER_2',
-      durationMinutes: 210,
-      totalQuestions: 157,
+      durationMinutes: 190,
+      totalQuestions: 172,
       totalMarks: 225,
-      negativeMarking: '-0.25 marks per wrong answer in objective',
-      mode: 'Online CBT + Typing Test',
-      qualifyingNature: 'Marks considered for shortlisting to Interview and Final Merit.',
+      negativeMarking: 'One fourth (0.25) of the marks assigned to the question is deducted for each wrong answer in the objective tests; none for a question left blank (Clause E)',
+      mode: 'Online; each test separately timed; the descriptive paper in English, the other tests in English and Hindi except English Language',
+      qualifyingNature: 'A minimum score in each test and a minimum total (out of 225) to be shortlisted for the Personality Test and Interview. Only these marks count for that shortlist and for the final merit, where the Main examination and the interview weigh 80:20 (Clauses F and J).',
       sections: [
-        {
-          sectionName: 'Reasoning & Computer Aptitude',
-          modules: ['High-level Puzzles', 'Machine Input-Output', 'Logical Reasoning', 'Computer Architecture'],
-          questions: 45,
-          marks: 60,
-          durationMinutes: 60,
-          negativeMarking: '-0.25'
-        },
-        {
-          sectionName: 'General/ Economy/ Banking Awareness',
-          modules: ['Banking Awareness', 'RBI Circulars', 'Current Financial News', 'Monetary Policy'],
-          questions: 40,
-          marks: 40,
-          durationMinutes: 35,
-          negativeMarking: '-0.25'
-        }
+        { sectionName: 'Reasoning', modules: [], questions: 40, marks: 60, durationMinutes: 45, negativeMarking: '0.25 of the marks for the question' },
+        { sectionName: 'General/ Economy/ Banking Awareness / Digital/ Financial Awareness including RBI circulars', modules: [], questions: 50, marks: 60, durationMinutes: 35, negativeMarking: '0.25 of the marks for the question' },
+        { sectionName: 'English Language', modules: [], questions: 40, marks: 20, durationMinutes: 35, negativeMarking: '0.25 of the marks for the question' },
+        { sectionName: 'Data Analysis & Interpretation', modules: [], questions: 40, marks: 60, durationMinutes: 45, negativeMarking: '0.25 of the marks for the question' },
+        { sectionName: 'Descriptive Paper (Essay and Comprehension)', modules: ['Essay', 'Comprehension'], questions: 2, marks: 25, durationMinutes: 30, negativeMarking: 'Not applicable (descriptive)' }
       ],
-      provenance: ibpsProvenance
+      provenance: ibpsP_mains
+    },
+    {
+      id: 'stage-ibps-interview',
+      stageNumber: 3,
+      stageName: 'Personality Test and Common Interview',
+      tier: 'INTERVIEW',
+      durationMinutes: 0,
+      totalQuestions: 0,
+      totalMarks: 100,
+      negativeMarking: 'Not applicable',
+      mode: 'Personality Test (self-report, online), then an interview by the Participating Banks coordinated by the Nodal Bank',
+      qualifyingNature: 'The Personality Test is non-qualifying but compulsory: only those who sit it may be interviewed. The interview is of 100 marks with a minimum of 40% (35% for SC / ST / OBC / PwBD); the final merit is the Main examination and the interview at 80:20 (Clauses D (c) and J).',
+      sections: [{ sectionName: 'Interview', modules: [], questions: 0, marks: 100, durationMinutes: 0, negativeMarking: 'Not applicable' }],
+      unstatedFields: ['durationMinutes', 'totalQuestions'],
+      provenance: ibpsP_interview
     }
   ],
   admitCardEvents: [
     {
-      id: 'exam-ibps-po-2026-admit-card-preliminary-2026-08-01',
+      id: 'exam-ibps-po-2026-admit-card-preliminary-2026-08',
       examId: 'exam-ibps-po-2026',
       kind: 'ADMIT_CARD',
       officialLabel: 'call letters',
@@ -18757,25 +18665,18 @@ export const IBPS_PO_EXAM: Exam = {
       stageRef: 'preliminary',
       releasedAt: '2026-08-01',
       releasePrecision: 'MONTH',
-      releaseNote: 'the authority published a month, not a day; shown as the month it printed rather than a date it did not',
+      releaseNote: 'the month the notification planned; IBPS no longer lists the Preliminary call letters, so GovOS holds no release day',
       portalUrl: 'https://www.ibps.in/',
-      portalNote: 'the portal is the authority’s own sign-in page, named in this record rather than in the row; it is not a direct link to the document',
-      provenance: {
-        id: 'prov-exam-ibps-po-2026-admit-card-preliminary-2026-08-01',
-        documentTitle: 'CRP PO/MT-XVI detailed notification',
-        officialUrl: 'https://www.ibps.in/wp-content/uploads/Detailed-Notification_CRP-PO-XVI_Final_V1_30.06.2026.pdf',
-        pageNumber: 1,
-        clauseNumber: 'pattern',
-        publishedDate: '2026-06-30',
-        verifiedDate: '2026-09-22',
-        verifiedBy: 'GovOS exam builder — read from the source',
-        taxonomyType: 'FACT',
-        verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'Download of call letters for Online examination – Preliminary August, 2026'
-      }
+      portalNote: 'Downloaded from the IBPS website with the Registration Number and Password / Date of Birth (Clause Q); this is not a direct link to the document.',
+      credentials: ['Registration Number', 'Password / Date of Birth'],
+      instructions: [
+        'The Preliminary call letter is not collected at the venue: it is stamped there and handed back, and must be brought, with the stamped copy of the photo ID, to the Main examination (p.35).',
+        'Bring one additional photograph, the same as the one pasted on the call letter; without it you will not be allowed to appear (p.24).'
+      ],
+      provenance: ibpsP_callPrePlan
     },
     {
-      id: 'exam-ibps-po-2026-admit-card-main-2026-09-01',
+      id: 'exam-ibps-po-2026-admit-card-main-2026-09',
       examId: 'exam-ibps-po-2026',
       kind: 'ADMIT_CARD',
       officialLabel: 'Call letter',
@@ -18786,27 +18687,42 @@ export const IBPS_PO_EXAM: Exam = {
       stageRef: 'main',
       releasedAt: '2026-09-01',
       releasePrecision: 'MONTH',
-      releaseNote: 'the authority published a month, not a day; shown as the month it printed rather than a date it did not',
+      releaseNote: 'the month the notification planned; IBPS no longer lists the Main call letter, so GovOS holds no release day',
+      examDateNote: 'The Main examination was held on 04.10.2026 (the Main result of 27.11.2026).',
       portalUrl: 'https://www.ibps.in/',
-      portalNote: 'the portal is the authority’s own sign-in page, named in this record rather than in the row; it is not a direct link to the document',
-      provenance: {
-        id: 'prov-exam-ibps-po-2026-admit-card-main-2026-09-01',
-        documentTitle: 'CRP PO/MT-XVI detailed notification',
-        officialUrl: 'https://www.ibps.in/wp-content/uploads/Detailed-Notification_CRP-PO-XVI_Final_V1_30.06.2026.pdf',
-        pageNumber: 1,
-        clauseNumber: 'pattern',
-        publishedDate: '2026-06-30',
-        verifiedDate: '2026-09-22',
-        verifiedBy: 'GovOS exam builder — read from the source',
-        taxonomyType: 'FACT',
-        verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'Download of Call letter for Online examination – Main September, 2026'
-      }
+      portalNote: 'Downloaded from the IBPS website with the Registration Number and Password / Date of Birth (Clause Q); this is not a direct link to the document.',
+      credentials: ['Registration Number', 'Password / Date of Birth'],
+      instructions: [
+        'Bring the stamped Preliminary call letter and the stamped photocopy of your ID as well as the Main call letter; without them you will not be allowed to appear (p.24).'
+      ],
+      provenance: ibpsP_callMainPlan
+    },
+    {
+      id: 'exam-ibps-po-2026-interview-call-letter-2026-12-02',
+      examId: 'exam-ibps-po-2026',
+      kind: 'ADMIT_CARD',
+      officialLabel: 'Interview Call Letter',
+      sourceLabel: 'Interview Call Letter for CRP-PO/MTs-XVI',
+      status: 'VERIFIED',
+      cycle: '2026',
+      stageLabel: 'Interview',
+      stageRef: 'interview',
+      releasedAt: '2026-12-02',
+      releasePrecision: 'DAY',
+      releaseNote: 'the day the Institute’s page lists the link',
+      examDateNote: 'Interviews are planned from 08.12.2026 onwards (the Main result of 27.11.2026); the date, centre and venue are in each candidate’s call letter (Clause J).',
+      portalUrl: IBPS_INTERVIEW_CALL_LETTER_URL,
+      portalNote: 'The Institute’s own sign-in page for the interview call letter, as its page links it. GovOS cannot see your login.',
+      instructions: [
+        'Bring the printout of the interview call letter and the system-generated application form, with the documents of Clause J in original and self-attested photocopies, in that order (p.19).',
+        'Photo, biometric thumb impression and Aadhaar captured at the Main examination are verified at the interview (the Main result, para 7).'
+      ],
+      provenance: ibpsP_interviewCallLetter
     }
   ],
   resultDeclarations: [
     {
-      id: 'exam-ibps-po-2026-result-scheduled-preliminary-2026-09-01',
+      id: 'exam-ibps-po-2026-result-scheduled-preliminary-2026-09',
       examId: 'exam-ibps-po-2026',
       kind: 'SCHEDULED',
       label: 'Result',
@@ -18819,111 +18735,114 @@ export const IBPS_PO_EXAM: Exam = {
       stageRef: 'preliminary',
       expectedAt: '2026-09-01',
       expectedPrecision: 'MONTH',
-      expectedNote: 'the authority published a month, not a day; shown as the month it printed rather than a date it did not',
+      expectedNote: 'the month the notification planned. IBPS no longer lists the Preliminary result on its page, so GovOS holds no declaration date; the Main examination was held on 04.10.2026.',
       portalUrl: 'https://www.ibps.in/',
-      provenance: {
-        id: 'prov-exam-ibps-po-2026-result-scheduled-preliminary-2026-09-01',
-        documentTitle: 'CRP PO/MT-XVI detailed notification',
-        officialUrl: 'https://www.ibps.in/wp-content/uploads/Detailed-Notification_CRP-PO-XVI_Final_V1_30.06.2026.pdf',
-        pageNumber: 1,
-        clauseNumber: 'pattern',
-        publishedDate: '2026-06-30',
-        verifiedDate: '2026-09-23',
-        verifiedBy: 'GovOS exam builder — read from the source',
-        taxonomyType: 'FACT',
-        verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'Result of Online examination – Preliminary September, 2026'
-      }
+      provenance: ibpsP_resPrePlan
     },
     {
-      id: 'exam-ibps-po-2026-result-scheduled-main-2026-11-01',
+      id: 'exam-ibps-po-2026-result-main-2026-11-27',
       examId: 'exam-ibps-po-2026',
-      kind: 'SCHEDULED',
-      label: 'Declaration of Result',
-      isDeclaration: false,
+      kind: 'INTERVIEW_SHORTLIST',
+      label: 'Result of CRP-PO/MT-XVI – Online Main Exam held on 04.10.2026',
+      sourceLabel: 'Registration Numbers of Candidates Provisionally Shortlisted for Personality Test/Interviews',
+      isDeclaration: true,
       status: 'VERIFIED',
       lifecycle: 'ORIGINAL',
-      sourceLabel: 'Declaration of Result- Main Examination',
       cycle: '2026',
       stageLabel: 'Main',
       stageRef: 'main',
-      expectedAt: '2026-11-01',
-      expectedPrecision: 'MONTH',
-      expectedNote: 'the authority published a month, not a day; shown as the month it printed rather than a date it did not',
-      portalUrl: 'https://www.ibps.in/',
-      provenance: {
-        id: 'prov-exam-ibps-po-2026-result-scheduled-main-2026-11-01',
-        documentTitle: 'CRP PO/MT-XVI detailed notification',
-        officialUrl: 'https://www.ibps.in/wp-content/uploads/Detailed-Notification_CRP-PO-XVI_Final_V1_30.06.2026.pdf',
-        pageNumber: 1,
-        clauseNumber: 'pattern',
-        publishedDate: '2026-06-30',
-        verifiedDate: '2026-09-23',
-        verifiedBy: 'GovOS exam builder — read from the source',
-        taxonomyType: 'FACT',
-        verificationLevel: 'OFFICIALLY_VERIFIED',
-        excerptText: 'Declaration of Result- Main Examination November, 2026'
-      }
-    }
-  ],
-  syllabus: [
-    {
-      id: 'syl-ibps-quant',
-      subject: 'Quantitative Aptitude',
-      tier: 'TIER_1',
-      topicName: 'Data Interpretation & Caselets',
-      weightagePercentage: 40,
-      avgQuestions: 15,
-      isHighYield: true,
-      officialProvenance: ibpsProvenance
+      declaredAt: '2026-11-27',
+      declaredPrecision: 'DAY',
+      declaredNote: 'Dated 27.11.2026 by the Director (p.155). The notification had planned November, 2026.',
+      qualification: 'SHORTLISTED',
+      nextStep: 'Online Personality Test expected on 30.11.2026; interviews planned from 08.12.2026 onwards. Only those who appear in the Personality Test may be interviewed, and all original documents must be produced at the interview.',
+      nextStageRef: 'interview',
+      documentUrl: IBPS_SOURCES.mainResult.url,
+      note: 'The list gives registration numbers only, provisionally shortlisted; IBPS prints no count. GovOS transcribes no registration number — open the Institute’s PDF to look for yours. (The list runs to 25,387 numbers over 155 pages: GovOS’s own count, not an IBPS figure.)',
+      provenance: ibpsP_mainResult
     },
     {
-      id: 'syl-ibps-reas',
-      subject: 'Reasoning & General Intelligence',
-      tier: 'TIER_1',
-      topicName: 'Puzzles & Circular / Linear Seating Arrangements',
-      weightagePercentage: 55,
-      avgQuestions: 20,
-      isHighYield: true,
-      officialProvenance: ibpsProvenance
+      id: 'exam-ibps-po-2026-scores-main-2026-11-27',
+      examId: 'exam-ibps-po-2026',
+      kind: 'SCORECARD',
+      label: 'Scores of Online Main Examination for CRP-PO/MT-XVI',
+      isDeclaration: true,
+      status: 'VERIFIED',
+      lifecycle: 'ORIGINAL',
+      cycle: '2026',
+      stageLabel: 'Main',
+      stageRef: 'main',
+      declaredAt: '2026-11-27',
+      declaredPrecision: 'DAY',
+      declaredNote: 'The day the Institute’s page lists the link.',
+      portalUrl: IBPS_SCORES_URL,
+      note: 'Each candidate’s scores are behind the Institute’s own sign-in. The notification says Main scores are not shared with candidates shortlisted for the Personality Test and Interview before the interview process is complete (Clause F). How the scores were arrived at, and the cut-offs, are in the Institute’s “Process for Arriving at Scores” (see Cutoff History).',
+      provenance: ibpsP_scoresLink
     }
   ],
-  practiceQuestions: [
+  syllabus: [],
+  practiceQuestions: [],
+  corrigendums: [
     {
-      id: 'q-ibps-01',
-      topicId: 'syl-ibps-quant',
-      subject: 'Quantitative Aptitude',
-      topicName: 'Number Series',
-      tier: 'TIER_1',
-      shiftInfo: 'IBPS PO Prelims 2024 Memory Based',
-      questionType: 'OFFICIAL_PYQ',
-      questionText: 'Find the missing number in the series: 6, 14, 36, 98, ?',
-      options: [
-        { id: 0, text: '256' },
-        { id: 1, text: '276' },
-        { id: 2, text: '264' },
-        { id: 3, text: '298' }
-      ],
-      correctOptionIndex: 1,
-      explanation: 'Pattern is: 6×2 + 2 = 14; 14×2 + 8 = 36; 36×2 + 26 = 98... Differences between multipliers reveal ×2.5 or (n³-n) addition pattern giving 276.',
-      difficulty: 'HARD',
-      provenance: ibpsProvenance
+      id: 'corr-ibps-01',
+      title: 'Indicative vacancies updated as on 20.07.2026: 6,715 → 7,365 (Indian Bank reports 650)',
+      noticeNumber: 'IBPS Corrigendum dated 20-07-2026, with Annexure I updated as on 20-07-2026',
+      publishedDate: '2026-07-20',
+      effectiveDate: '2026-07-20',
+      summary: 'The notification of 01.07.2026 printed 6,715 indicative vacancies, with Indian Bank, UCO Bank and Union Bank of India “Not Reported”. The corrigendum of 20.07.2026 updated Annexure I: Indian Bank now reports 650 (SC 122, ST 60, OBC 199, EWS 52, UR 217), for a total of 7,365. All other terms of the notification were unchanged. Superseded by the update of 27.08.2026.',
+      pdfUrl: IBPS_SOURCES.corr1.url,
+      status: 'SUPERSEDED',
+      diffSummary: 'Total 6,715 → 7,365. Indian Bank: NR → 650. SC 1,009 → 1,131; ST 502 → 562; OBC 1,816 → 2,015; EWS 669 → 721; UR 2,719 → 2,936.',
+      provenance: ibpsReplaced(ibpsP_annex1, ibpsP_annex0)
+    },
+    {
+      id: 'corr-ibps-02',
+      title: 'Indicative vacancies updated as on 27.08.2026: 7,365 → 7,565 (UCO Bank reports 200)',
+      noticeNumber: 'IBPS Corrigendum dated 27.08.2026, with Annexure I updated as on 27.08.2026',
+      publishedDate: '2026-08-27',
+      effectiveDate: '2026-08-27',
+      summary: 'The corrigendum of 27.08.2026 updated Annexure I again: UCO Bank now reports 200 (SC 30, ST 15, OBC 54, EWS 20, UR 81), for a total of 7,565; Union Bank of India is still “Not Reported”. The vacancies are indicative and may include backlog vacancies for some banks; provisional allotment is made on the actual vacancies the banks report. All other terms of the notification are unchanged.',
+      pdfUrl: IBPS_SOURCES.corr2.url,
+      status: 'ACTIVE',
+      diffSummary: 'Total 7,365 → 7,565. UCO Bank: NR → 200. SC 1,131 → 1,161; ST 562 → 577; OBC 2,015 → 2,069; EWS 721 → 741; UR 2,936 → 3,017. Of which PwBD: HI 86, OC 80, VI 77, ID 91.',
+      provenance: ibpsReplaced(ibpsP_annex2, ibpsP_annex1)
+    },
+    {
+      id: 'corr-ibps-03',
+      title: 'Important Notice for PwBD candidates: the disabilities and functional requirements identified for the post',
+      noticeNumber: 'IBPS Important Notice dated 07-08-2026 (clarification of Clause B (III))',
+      publishedDate: '2026-08-07',
+      effectiveDate: '2026-08-07',
+      summary: 'A clarification of Clause B (III), under the Ministry of Social Justice and Empowerment’s Gazette Notification of 04.01.2021 and Office Memorandum of 08.11.2024. The post of PO/MT is identified for: OC / locomotor disability (one or both arms, one or both legs, one arm and one leg, cerebral palsy, leprosy cured, dwarfism, acid attack victims, spine deformity and spine injury without neurological or limb dysfunction); VI (blind, low vision); HI (hard of hearing); and ID & others (autism spectrum disorder — mild, mental illness, and multiple disabilities involving these). Functional requirements: sitting, walking, manipulation by fingers, reading and writing, seeing, communication.',
+      pdfUrl: IBPS_SOURCES.pwbd.url,
+      status: 'ACTIVE',
+      diffSummary: 'Clause B (III) described the disability categories generally; the notice names the ones identified for this post. Under HI it lists only Hard of Hearing, and under ID & others it does not list Specific Learning Disability.',
+      provenance: ibpsP_pwbdNotice
     }
   ],
-  corrigendums: [],
   cutoffsHistory: [
-    {
-      year: 2024,
-      category: 'General (UR)',
-      tier1Cutoff: 54.25,
-      provenance: ibpsProvenance
-    },
-    {
-      year: 2023,
-      category: 'General (UR)',
-      tier1Cutoff: 54.00,
-      provenance: ibpsProvenance
-    }
+    // The Main examination's cut-offs, as the Institute's "Process for Arriving at Scores" prints them: on the
+    // Total Weighted Score out of 225 (the shortlist for the Personality Test and Interview), and on each test.
+    // No Preliminary cut-off is on record: IBPS no longer lists the Preliminary result.
+    { year: 2026, category: 'General (Gen)', stage: 'Online Main Examination (total of 225)', tier2Cutoff: 75.16, value: 75.16, cutoffType: 'cut-off on the Total Weighted Score of the Main examination, out of 225 — the shortlist for the Personality Test and Interview', provenance: ibpsCut('total-gen', 'III. Cut-offs on Total Weighted Scores', 'General (Gen) 75.16') },
+    { year: 2026, category: 'Economically Weaker Section (EWS)', stage: 'Online Main Examination (total of 225)', tier2Cutoff: 75.16, value: 75.16, cutoffType: 'cut-off on the Total Weighted Score of the Main examination, out of 225 — the shortlist for the Personality Test and Interview', provenance: ibpsCut('total-ews', 'III. Cut-offs on Total Weighted Scores', 'Economically Weaker Section (EWS) 75.16') },
+    { year: 2026, category: 'Other Backward Classes (OBC NCL)', stage: 'Online Main Examination (total of 225)', tier2Cutoff: 75.16, value: 75.16, cutoffType: 'cut-off on the Total Weighted Score of the Main examination, out of 225 — the shortlist for the Personality Test and Interview', provenance: ibpsCut('total-obc', 'III. Cut-offs on Total Weighted Scores', 'Other Backward Classes (OBC NCL) 75.16') },
+    { year: 2026, category: 'Scheduled Caste (SC)', stage: 'Online Main Examination (total of 225)', tier2Cutoff: 62.98, value: 62.98, cutoffType: 'cut-off on the Total Weighted Score of the Main examination, out of 225 — the shortlist for the Personality Test and Interview', provenance: ibpsCut('total-sc', 'III. Cut-offs on Total Weighted Scores', 'Scheduled Caste (SC) 62.98') },
+    { year: 2026, category: 'Scheduled Tribe (ST)', stage: 'Online Main Examination (total of 225)', tier2Cutoff: 44.36, value: 44.36, cutoffType: 'cut-off on the Total Weighted Score of the Main examination, out of 225 — the shortlist for the Personality Test and Interview', provenance: ibpsCut('total-st', 'III. Cut-offs on Total Weighted Scores', 'Scheduled Tribe (ST) 44.36') },
+    { year: 2026, category: 'Hearing Impaired (HI)', stage: 'Online Main Examination (total of 225)', tier2Cutoff: 46.56, value: 46.56, cutoffType: 'cut-off on the Total Weighted Score of the Main examination, out of 225 — the shortlist for the Personality Test and Interview', provenance: ibpsCut('total-hi', 'III. Cut-offs on Total Weighted Scores', 'Hearing Impaired (HI) 46.56') },
+    { year: 2026, category: 'Orthopaedically Challenged (OC)', stage: 'Online Main Examination (total of 225)', tier2Cutoff: 44.71, value: 44.71, cutoffType: 'cut-off on the Total Weighted Score of the Main examination, out of 225 — the shortlist for the Personality Test and Interview', provenance: ibpsCut('total-oc', 'III. Cut-offs on Total Weighted Scores', 'Orthopaedically Challenged (OC) 44.71') },
+    { year: 2026, category: 'Visually Impaired (VI)', stage: 'Online Main Examination (total of 225)', tier2Cutoff: 48.84, value: 48.84, cutoffType: 'cut-off on the Total Weighted Score of the Main examination, out of 225 — the shortlist for the Personality Test and Interview', provenance: ibpsCut('total-vi', 'III. Cut-offs on Total Weighted Scores', 'Visually Impaired (VI) 48.84') },
+    { year: 2026, category: 'Intellectual Disability (ID)', stage: 'Online Main Examination (total of 225)', tier2Cutoff: 53.56, value: 53.56, cutoffType: 'cut-off on the Total Weighted Score of the Main examination, out of 225 — the shortlist for the Personality Test and Interview', provenance: ibpsCut('total-id', 'III. Cut-offs on Total Weighted Scores', 'Intellectual Disability(ID) 53.56') },
+    { year: 2026, category: 'EWS/ General', stage: 'Main — Reasoning (of 60)', value: 14.75, cutoffType: 'minimum score in the test', provenance: ibpsCut('reasoning', 'II. Maximum Scores and Cutoffs in Each Test, Sr. No. 1', 'Reasoning 60 11.25 14.75') },
+    { year: 2026, category: 'SC/ ST/ OBC(NCL)/ PWBD', stage: 'Main — Reasoning (of 60)', value: 11.25, cutoffType: 'minimum score in the test', provenance: ibpsCut('reasoning', 'II. Maximum Scores and Cutoffs in Each Test, Sr. No. 1', 'Reasoning 60 11.25 14.75') },
+    { year: 2026, category: 'EWS/ General', stage: 'Main — General/Economy/Banking/Digital/Financial Awareness including RBI circulars (of 60)', value: 7.25, cutoffType: 'minimum score in the test', provenance: ibpsCut('awareness', 'II. Maximum Scores and Cutoffs in Each Test, Sr. No. 2', 'RBI circulars 60 04.00 07.25') },
+    { year: 2026, category: 'SC/ ST/ OBC(NCL)/ PWBD', stage: 'Main — General/Economy/Banking/Digital/Financial Awareness including RBI circulars (of 60)', value: 4.0, cutoffType: 'minimum score in the test', provenance: ibpsCut('awareness', 'II. Maximum Scores and Cutoffs in Each Test, Sr. No. 2', 'RBI circulars 60 04.00 07.25') },
+    { year: 2026, category: 'EWS/ General', stage: 'Main — English Language (of 20)', value: 8.0, cutoffType: 'minimum score in the test', provenance: ibpsCut('english', 'II. Maximum Scores and Cutoffs in Each Test, Sr. No. 3', 'English Language 20 06.50 08.00') },
+    { year: 2026, category: 'SC/ ST/ OBC(NCL)/ PWBD', stage: 'Main — English Language (of 20)', value: 6.5, cutoffType: 'minimum score in the test', provenance: ibpsCut('english', 'II. Maximum Scores and Cutoffs in Each Test, Sr. No. 3', 'English Language 20 06.50 08.00') },
+    { year: 2026, category: 'EWS/ General', stage: 'Main — Data Analysis and Interpretation (of 60)', value: 13.25, cutoffType: 'minimum score in the test', provenance: ibpsCut('di', 'II. Maximum Scores and Cutoffs in Each Test, Sr. No. 4', 'Data Analysis and Interpretation 60 09.50 13.25') },
+    { year: 2026, category: 'SC/ ST/ OBC(NCL)/ PWBD', stage: 'Main — Data Analysis and Interpretation (of 60)', value: 9.5, cutoffType: 'minimum score in the test', provenance: ibpsCut('di', 'II. Maximum Scores and Cutoffs in Each Test, Sr. No. 4', 'Data Analysis and Interpretation 60 09.50 13.25') },
+    { year: 2026, category: 'EWS/ General', stage: 'Main — Descriptive Paper (Essay and Comprehension) (of 25)', value: 10.0, cutoffType: 'minimum score in the test', provenance: ibpsCut('descriptive', 'II. Maximum Scores and Cutoffs in Each Test, Sr. No. 5', 'Comprehension) 25 08.75 10.00') },
+    { year: 2026, category: 'SC/ ST/ OBC(NCL)/ PWBD', stage: 'Main — Descriptive Paper (Essay and Comprehension) (of 25)', value: 8.75, cutoffType: 'minimum score in the test', provenance: ibpsCut('descriptive', 'II. Maximum Scores and Cutoffs in Each Test, Sr. No. 5', 'Comprehension) 25 08.75 10.00') }
   ],
   resources: [
     {
@@ -19331,86 +19250,122 @@ export const IBPS_PO_EXAM: Exam = {
     }
   ],
   faqs: [
-    {
-      id: 'faq-ibps-01',
-      question: 'Is there sectional cutoff in IBPS PO Preliminary Examination?',
-      answer: 'Yes. Candidates must qualify in each of the three tests (English, Quantitative Aptitude, and Reasoning) by securing minimum cutoff marks decided by IBPS, in addition to meeting the aggregate cutoff.',
-      officialClause: 'Section 4, Examination Structure',
-      provenance: ibpsProvenance
-    }
+    { id: 'faq-ibps-01', question: 'How many vacancies are there, and in which banks?',
+      answer: '7,565 indicative vacancies as on 27.08.2026: Bank of Baroda 1,900, Canara Bank 1,500, Bank of Maharashtra 1,100, Indian Bank 650, Indian Overseas Bank 550, Punjab National Bank 504, Bank of India 500, Central Bank of India 500, UCO Bank 200 and Punjab & Sind Bank 161; Union Bank of India has reported none. By category: SC 1,161, ST 577, OBC (NCL) 2,069, EWS 741, UR 3,017. The notification printed 6,715; Indian Bank (20.07.2026) and UCO Bank (27.08.2026) reported theirs later. The figures are indicative — provisional allotment is made on the actual vacancies the banks report.',
+      officialClause: 'Annexure I, updated as on 27.08.2026; Clause K, p.21', provenance: ibpsP_vacancies },
+    { id: 'faq-ibps-02', question: 'What is the age limit for IBPS PO (CRP PO/MT-XVI)?',
+      answer: '20 to 30 years as on 01.07.2026 — born not earlier than 02.07.1996 and not later than 01.07.2006. The upper limit is relaxed by 5 years for SC/ST, 3 for OBC (Non-Creamy Layer), 10 for Persons with Benchmark Disabilities and 5 for ex-servicemen and commissioned officers with at least 5 years of service. The SC/ST/OBC relaxation can be combined with only one of the other two. The 30-year limit applies to General and EWS candidates.',
+      officialClause: 'Clause B.II, pp.6–7', provenance: ibpsP_age },
+    { id: 'faq-ibps-03', question: 'What qualification do I need, and can I apply in my final year?',
+      answer: 'A degree (graduation) in any discipline from a university recognised by the Government of India, or an equivalent qualification, with the result declared on or before 21.07.2026. You must hold a valid mark sheet or degree certificate showing you are a graduate on the day you register, and enter your graduation percentage (to two decimals; convert a CGPA as your university does).',
+      officialClause: 'Clause B.V, pp.13–14', provenance: ibpsP_qualDay },
+    { id: 'faq-ibps-04', question: 'What is the application fee?',
+      answer: '₹175 (inclusive of GST) for SC, ST and PwBD candidates and ₹850 for all others, paid online only between 01.07.2026 and 21.07.2026; the bank’s transaction charges are borne by the candidate. A fee once paid is not refunded. The edit window costs ₹200 for everyone.',
+      officialClause: 'Clause C, p.15; N (14), p.30; Edit Window point 6, p.28', provenance: ibpsP_fee },
+    { id: 'faq-ibps-05', question: 'What is the Preliminary examination pattern, and is there a sectional cut-off?',
+      answer: 'Three separately timed online tests in one hour: English Language (30 questions, 30 marks, 20 minutes), Quantitative Aptitude (35 questions, 30 marks, 20 minutes) and Reasoning Ability (35 questions, 40 marks, 20 minutes). Yes — you must clear IBPS’s minimum cut-off in each of the three tests to be shortlisted for the Main examination.',
+      officialClause: 'Clause D (a), p.15', provenance: ibpsP_preQualify },
+    { id: 'faq-ibps-06', question: 'Do my Preliminary marks count for the final selection?',
+      answer: 'No. Only the marks obtained in the Online Main examination are considered for shortlisting to the Personality Test and Interview and for the final merit list.',
+      officialClause: 'Clause F, p.17', provenance: ibpsP_mainsOnly },
+    { id: 'faq-ibps-07', question: 'What is the Main examination pattern?',
+      answer: 'Four separately timed objective tests — Reasoning (40 questions, 60 marks, 45 minutes), General / Economy / Banking / Digital / Financial Awareness including RBI circulars (50, 60, 35 minutes), English Language (40, 20, 35 minutes) and Data Analysis & Interpretation (40, 60, 45 minutes) — and a Descriptive Paper of Essay and Comprehension (2 questions, 25 marks, 30 minutes, in English): 225 marks in 3 hours 10 minutes. The descriptive paper may be broadly based on economic and social issues, emerging trends in banking and technology, current events and ethics.',
+      officialClause: 'Clause D (b), pp.15–16', provenance: ibpsP_mains },
+    { id: 'faq-ibps-08', question: 'Is there negative marking?',
+      answer: 'Yes, in the objective tests of both examinations: one fourth (0.25) of the marks assigned to the question is deducted for each wrong answer. A question left blank carries no penalty.',
+      officialClause: 'Clause E, p.17', provenance: ibpsP_penalty },
+    { id: 'faq-ibps-09', question: 'How is the final selection made?',
+      answer: 'Candidates shortlisted on the Main examination sit a Personality Test (non-qualifying, but compulsory for the interview) and then a Common Interview of 100 marks, conducted by the Participating Banks. The interview’s minimum is 40% (35% for SC/ST/OBC/PwBD). The final score is the Main examination and the interview in the ratio 80:20; on equal scores the older candidate is placed higher. Provisional allotment to one bank is on merit-cum-preference, and a reserve list of about 20% of the vacancies may be kept.',
+      officialClause: 'Clauses D (c), J and K, pp.16–22', provenance: ibpsP_ratio },
+    { id: 'faq-ibps-10', question: 'What were the Main examination cut-offs?',
+      answer: 'On the total out of 225: 75.16 for General, EWS and OBC (NCL); 62.98 for SC; 44.36 for ST; and for PwBD 46.56 (HI), 44.71 (OC), 48.84 (VI) and 53.56 (ID). Each test also had a minimum, for example Reasoning 14.75 (EWS/General) and 11.25 (SC/ST/OBC(NCL)/PwBD) out of 60.',
+      officialClause: 'Process for Arriving at Scores, II and III', provenance: ibpsP_totalOf225 },
+    { id: 'faq-ibps-11', question: 'I was shortlisted after the Main examination. What happens next?',
+      answer: 'The Online Personality Test was expected on 30.11.2026 and interviews are planned from 08.12.2026. The interview call letter link opened on 02.12.2026 and the document-upload link on 03.12.2026 on the IBPS website. Only those who sat the Personality Test may be interviewed. Produce every original document the notification and call letter prescribe — without them the candidature is rejected. Your photo, biometric thumb impression and Aadhaar captured at the Main examination are verified at the interview.',
+      officialClause: 'Result of 27.11.2026, paras 2–7', provenance: ibpsP_personalityExpected },
+    { id: 'faq-ibps-12', question: 'Can I correct my application after submitting it?',
+      answer: 'Only once, in the 2-day edit window after registration closes, for ₹200 (inclusive of GST, not refunded). Name, e-mail ID, mobile number, State/UT in the addresses, post and nationality can never be edited. A category can be changed from GEN / EWS / OBC (NCL) to any category, but SC / ST / PwBD only among SC / ST / PwBD, and a fee already paid is not refunded on such a change.',
+      officialClause: '‘Edit Window’, p.28; M. How to Apply, p.27', provenance: ibpsP_editWindow }
   ],
   applicationGuide: {
-    officialPortal: 'https://ibps.in',
+    officialPortal: 'https://www.ibps.in',
     simulator: IBPS_APPLICATION_SIMULATOR,
     otrSteps: [
       {
         stepNumber: 1,
         title: 'Open the CRP PO/MT link and start a new registration',
-        portalUrl: 'https://ibps.in',
+        portalUrl: 'https://www.ibps.in',
         instructions: [
-          'Go to www.ibps.in and open the link \u201cCRP PO/MT\u201d on the home page.',
-          'Click \u201cCLICK HERE TO APPLY ONLINE FOR CRP- PROBATIONARY OFFICERS/ MANAGEMENT TRAINEES (CRP-PO/MT-XVI)\u201d.',
-          'Click \u201cCLICK HERE FOR NEW REGISTRATION\u201d and enter your basic information.',
+          'Go to www.ibps.in and open the link “CRP PO/MT” on the home page.',
+          'Click “CLICK HERE TO APPLY ONLINE FOR CRP- PROBATIONARY OFFICERS/ MANAGEMENT TRAINEES (CRP-PO/MT-XVI)”.',
+          'Click “CLICK HERE FOR NEW REGISTRATION” and enter your basic information.',
           'Note down the provisional registration number and password the system generates; they also arrive by e-mail and SMS, and they are what reopens a half-filled form.'
         ],
-        mandatoryFields: ['Name as on your certificates', 'Father\u2019s / husband\u2019s name', 'Date of birth', 'E-mail ID', 'Mobile number'],
+        mandatoryFields: ['Name as on your certificates', 'Father’s / husband’s name', 'Date of birth', 'E-mail ID', 'Mobile number'],
         commonMistakesToAvoid: [
-          'Registering on a cyber caf\u00e9\u2019s e-mail or someone else\u2019s mobile \u2014 neither can be corrected later.',
+          'Registering on a cyber café’s e-mail or someone else’s mobile — neither can be corrected later.',
           'Spelling your name differently from your certificates; the notice says any alteration found may disqualify the candidature.',
           'Not writing down the provisional registration number before closing the page.'
-        ]
+        ],
+        provenance: ibpsP_procedure
       },
       {
         stepNumber: 2,
         title: 'Fill the application, using SAVE AND NEXT to verify it',
-        portalUrl: 'https://ibps.in',
+        portalUrl: 'https://www.ibps.in',
         instructions: [
           'Fill in the form yourself; the notice says no change in any data will be possible or entertained afterwards.',
           'Enter the percentage obtained in graduation to two decimals, converting CGPA or OGPA where your university awards one.',
-          'Use \u201cSAVE AND NEXT\u201d to verify every field and modify it before submitting.',
+          'Give your order of preference for the Participating Banks — it is built into the form, and no request to change it is entertained later.',
+          'If you have a twin, triplet or quadruplet brother or sister, say so under Twin Status; not disclosing it is treated as suppressing material information.',
+          'Use “SAVE AND NEXT” to verify every field and modify it before submitting.',
           'Digi Locker is integrated with the form; giving it access to your Aadhaar and educational documents is voluntary.'
         ],
-        mandatoryFields: ['Category', 'Nationality', 'Graduation percentage', 'State/UT in the correspondence address', 'Post applied for'],
+        mandatoryFields: ['Category', 'Nationality', 'Graduation percentage', 'State/UT in the correspondence address', 'Post applied for', 'Order of preference of banks', 'Twin status'],
         commonMistakesToAvoid: [
-          'Applying with a result awaited \u2014 you must be a graduate, with the mark sheet, on the day you register.',
+          'Applying before you hold the mark sheet — you must be a graduate, with the mark sheet or degree certificate, on the day you register.',
           'Claiming a category whose certificate you do not yet hold in the prescribed format.',
-          'Leaving verification until after COMPLETE REGISTRATION, when nothing can be changed.'
-        ]
+          'Leaving verification until after COMPLETE REGISTRATION, when nothing can be changed.',
+          'Submitting more than one application: only the latest complete one is kept, and the fee paid for the others is forfeited.'
+        ],
+        provenance: ibpsP_bankPreference
       },
       {
         stepNumber: 3,
-        title: 'Upload the six documents, and capture the live photograph',
-        portalUrl: 'https://ibps.in',
+        title: 'Upload the documents, and capture the live photograph',
+        portalUrl: 'https://www.ibps.in',
         instructions: [
           'Upload the photograph, signature, left thumb impression, hand-written declaration, the SSC/SSLC/10th certificate, and the clause J (ix) certificate if it applies to you.',
-          'Separately, capture a live photograph through your webcam, or by scanning the QR code with your phone \u2014 this is in addition to the uploaded photograph, not instead of it.',
-          'Write the declaration yourself, in English, in ordinary case: \u201cI, ____ (Name of the candidate), hereby declare that all the information submitted by me in the application form is correct, true and valid. I will present the supporting documents as and when required.\u201d',
+          'Separately, capture a live photograph through your webcam, or by scanning the QR code with your phone — this is in addition to the uploaded photograph, not instead of it.',
+          'Write the declaration yourself, in English, in ordinary case: “I, ____ (Name of the candidate), hereby declare that all the information submitted by me in the application form is correct, true and valid. I will present the supporting documents as and when required.”',
           'Until the photograph and signature meet the specifications, the portal will not let you move to the next stage.'
         ],
         mandatoryFields: ['Photograph (200 x 230 px, 20-50 KB)', 'Signature (140 x 60 px, 10-20 KB)', 'Left thumb impression (240 x 240 px, 20-50 KB)', 'Hand-written declaration (800 x 400 px, 50-100 KB)', '10th certificate (PDF, A4, under 500 KB)'],
         commonMistakesToAvoid: [
-          'Signing in capital letters, or in blue ink.',
-          'Having someone else write the declaration, or writing it in another language \u2014 the notice says the application is then invalid.',
-          'Uploading a different finger\u2019s impression without saying on the image which finger and which hand it is.',
+          'Signing in capital letters, or in any ink but black.',
+          'Having someone else write the declaration, or writing it in another language — the notice says the application is then invalid.',
+          'Uploading a different finger’s impression without saying on the image which finger and which hand it is.',
           'Skipping the live capture because a photograph was already uploaded.'
-        ]
+        ],
+        provenance: ibpsP_uploads
       },
       {
         stepNumber: 4,
         title: 'Pay online, complete the registration, and print both',
-        portalUrl: 'https://ibps.in',
+        portalUrl: 'https://www.ibps.in',
         instructions: [
-          'Pay Rs 850, or Rs 175 if you are SC, ST or PwBD, through the payment gateway built into the form \u2014 debit card, credit card, internet banking, IMPS, cash card, wallet or UPI.',
+          'Pay ₹850, or ₹175 if you are SC, ST or PwBD, through the payment gateway built into the form — debit card, credit card, internet banking, IMPS, cash card, mobile wallet or UPI.',
           'Do not press Back or Refresh while waiting for the server, or you may be charged twice.',
           'On success an e-receipt is generated; print it together with the system-generated application form and keep both with your registration number and password.',
           'Do not send the printout to IBPS or to any participating bank.'
         ],
         mandatoryFields: ['Fee payment', 'COMPLETE REGISTRATION'],
         commonMistakesToAvoid: [
-          'Waiting for the last day \u2014 the notice warns about load on the website and accepts no responsibility for it.',
+          'Waiting for the last day — the notice warns about load on the website and accepts no responsibility for it.',
           'Assuming the application is registered without the e-mail and SMS acknowledgement.',
-          'Treating the edit window as a general correction: it opens after the closing date for two days, may be used once, costs Rs 200, and cannot change Name, E-mail, Mobile, State/UT, Post or Nationality.'
-        ]
+          'Treating the edit window as a general correction: it opens after the closing date for two days, may be used once, costs ₹200, and cannot change Name, E-mail, Mobile, State/UT, Post or Nationality.'
+        ],
+        provenance: ibpsP_payModes
       }
     ],
     photoRules: {
@@ -19424,40 +19379,42 @@ export const IBPS_PO_EXAM: Exam = {
         'If you wear glasses, no reflections, and your eyes must be clearly visible.',
         'Caps, hats and dark glasses are not acceptable. Religious headwear is allowed but must not cover your face.',
         'In addition to this upload, capture a live photograph through your webcam or by scanning the QR code with your phone.',
-        'Until the photograph is as specified, the portal will not let the application move to the next stage.'
+        'Until the photograph is as specified, the portal will not let the application move to the next stage. Keep about 8 copies of the same photograph for later stages.'
       ],
-      sampleDescription: 'Recent passport-style colour photograph on a white background, 200 x 230 pixels, 20-50 KB \u2014 uploaded, and then captured live as well.'
+      sampleDescription: 'Recent passport-style colour photograph on a white background, 200 x 230 pixels, 20-50 KB — uploaded, and then captured live as well.',
+      provenance: ibpsP_photo
     },
     signatureRules: {
       documentType: 'Signature, left thumb impression and hand-written declaration',
-      dimensions: 'Signature 140 x 60 px \u00b7 thumb 240 x 240 px \u00b7 declaration 800 x 400 px',
+      dimensions: 'Signature 140 x 60 px · thumb 240 x 240 px · declaration 800 x 400 px',
       fileFormat: 'JPG / JPEG',
-      fileSize: 'Signature 10-20 KB \u00b7 thumb 20-50 KB \u00b7 declaration 50-100 KB',
+      fileSize: 'Signature 10-20 KB · thumb 20-50 KB · declaration 50-100 KB',
       rules: [
         'Sign on white paper with a black ink pen. The signature must NOT be in capital letters.',
-        'Put your left thumb impression on white paper in black or blue ink. If you have no left thumb, use the right; then a finger of the left hand from the forefinger, then the right; then a left toe \u2014 and write on the image which one it is.',
+        'Put your left thumb impression on white paper in black or blue ink. If you have no left thumb, use the right; then a finger of the left hand from the forefinger, then the right; then a left toe — and write on the image which one it is.',
         'Write the declaration in your own hand, in English, in ordinary case. Written by anyone else, or in any other language, and the application is considered invalid.',
         'A candidate who cannot write may have the declaration typed and put a left thumb impression below it.',
-        'The signature, thumb impression and declaration must all be the applicant\u2019s own and not another person\u2019s.'
+        'The signature, thumb impression and declaration must all be the applicant’s own; a signature on the attendance sheet or call letter that does not match the uploaded one disqualifies the applicant.'
       ],
-      sampleDescription: 'Ordinary running-hand signature in black ink on white paper \u2014 never block capitals \u2014 with the thumb impression and the hand-written declaration beside it.'
+      sampleDescription: 'Ordinary running-hand signature in black ink on white paper — never block capitals — with the thumb impression and the hand-written declaration beside it.',
+      provenance: ibpsP_signature
     },
     certificateRules: [
       {
         category: 'SC_ST',
         title: 'Caste certificate for Scheduled Caste / Scheduled Tribe candidates',
         issuingAuthority: [
-          'District Magistrate / Additional District Magistrate / Collector / Deputy Commissioner / Deputy Collector / First Class Stipendiary Magistrate / City Magistrate / Sub-Divisional Magistrate / Taluk Magistrate / Executive Magistrate / Extra Assistant Commissioner',
+          'District Magistrate / Additional District Magistrate / Collector / Deputy Commissioner / Additional Deputy Commissioner / Deputy Collector / First Class Stipendiary Magistrate / City Magistrate / Sub-Divisional Magistrate / Taluk Magistrate / Executive Magistrate / Extra Assistant Commissioner',
           'Chief Presidency Magistrate / Additional Chief Presidency Magistrate / Presidency Magistrate',
           'Revenue Officer not below the rank of Tehsildar',
           'Sub-Divisional Officer of the area where the candidate or the family normally resides'
         ],
-        financialYearValidity: 'No annual validity; the certificate must be in the prescribed format',
+        financialYearValidity: 'No annual validity is printed; the certificate must be in the format prescribed by the Government of India',
         crucialDate: 'Produced at the interview, and verified with the issuing authority',
-        officialAnnexure: 'Detailed Notification, clause IV \u2014 Reservation and certificates',
+        officialAnnexure: 'Clause J — documents (vi) and the competent authorities, pp.19–20; Form SC/ST',
         keyConditions: [
           'Carries 5 years of relaxation in the upper age limit.',
-          'The concessional fee of Rs 175 applies.',
+          'The concessional fee of ₹175 applies.',
           'Every certificate is verified with the issuing authority; a wrongful submission attracts debarment and further legal action.'
         ]
       },
@@ -19465,33 +19422,33 @@ export const IBPS_PO_EXAM: Exam = {
         category: 'OBC_NCL',
         title: 'OBC (Non-Creamy Layer) certificate',
         issuingAuthority: [
-          'The same authorities as for SC/ST certificates, in the prescribed format for OBC (NCL)'
+          'The same authorities as for SC/ST certificates, in the Government of India format containing the ‘non-creamy layer’ clause'
         ],
-        financialYearValidity: 'In the prescribed format, in the candidate\u2019s possession on or before the date of interview',
-        crucialDate: 'On or before the date of the interview',
-        officialAnnexure: 'Detailed Notification, clause IV (v)',
+        financialYearValidity: 'Issued on or after 01.04.2026, in the prescribed format',
+        crucialDate: 'Issued on or after 01.04.2026 and held on or before the date of the interview',
+        officialAnnexure: 'Clause B.II, Note (v), p.7; Form OBC',
         keyConditions: [
           'Carries 3 years of relaxation in the upper age limit.',
-          'The fee is Rs 850 \u2014 the concession is for SC, ST and PwBD only.',
-          'A candidate in the creamy layer is not eligible for the reservation.'
+          'The fee is ₹850 — the concession is for SC, ST and PwBD only.',
+          'A candidate in the creamy layer, or whose caste is not in the Central List, is not entitled to OBC reservation and should apply as General.'
         ]
       },
       {
         category: 'EWS',
-        title: 'Economically Weaker Section certificate',
+        title: 'Income and Asset Certificate (Economically Weaker Section)',
         issuingAuthority: [
-          'District Magistrate / Additional District Magistrate / Collector / Deputy Commissioner / 1st Class Stipendiary Magistrate / Sub-Divisional Magistrate / Taluka Magistrate / Executive Magistrate / Extra Assistant Commissioner',
+          'District Magistrate / Additional District Magistrate / Collector / Deputy Commissioner / Additional Deputy Commissioner / 1st Class Stipendiary Magistrate / Sub-Divisional Magistrate / Taluka Magistrate / Executive Magistrate / Extra Assistant Commissioner',
           'Chief Presidency Magistrate / Additional Chief Presidency Magistrate / Presidency Magistrate',
           'Revenue Officer not below the rank of Tehsildar',
           'Sub-Divisional Officer of the area where the candidate or the family normally resides'
         ],
-        financialYearValidity: 'Valid for the year 2026-2027, issued on the financial year 2025-26',
-        crucialDate: 'The certificate year is fixed by the notice; it is not interchangeable with an older one',
-        officialAnnexure: 'Detailed Notification, clause IV (v)',
+        financialYearValidity: 'Valid for the year 2026-2027, for the financial year 2025-26; gross annual family income below ₹8.00 lakh',
+        crucialDate: 'The certificate year is fixed by the notice; an older certificate does not satisfy it',
+        officialAnnexure: 'Clause B.IV, p.13; Form EWS',
         keyConditions: [
-          'EWS candidates get no age relaxation \u2014 the maximum of 30 years applies to them as to General candidates.',
-          'The fee is Rs 850.',
-          'An older EWS certificate does not satisfy the requirement.'
+          'No age relaxation — the 30-year maximum applies to EWS as to General candidates.',
+          'The fee is ₹850.',
+          'Families owning or possessing 5 acres of agricultural land and above, a residential flat of 1,000 sq. ft. and above, or a residential plot of 100 sq. yards and above in notified municipalities (200 sq. yards elsewhere) are excluded whatever the income.'
         ]
       },
       {
@@ -19500,32 +19457,32 @@ export const IBPS_PO_EXAM: Exam = {
         issuingAuthority: [
           'The Medical Board at the District level, consisting of the Chief Medical Officer, a Sub-Divisional Medical Officer in the district, and an Orthopaedic / Ophthalmic / ENT surgeon'
         ],
-        financialYearValidity: 'As issued under the Rights of Persons with Disabilities Act, 2016',
-        crucialDate: 'Produced when called for; a UDID card is verified',
-        officialAnnexure: 'Detailed Notification, clause IV \u2014 Persons with Benchmark Disabilities',
+        financialYearValidity: 'As prescribed under the Rights of Persons with Disabilities Act, 2016; a certificate marked “likely to improve” (temporary) does not carry the reservation',
+        crucialDate: 'Produced at the interview; UDID cards and certificates may be authenticated through the UDID portal, and the bank may hold a fresh medical assessment',
+        officialAnnexure: 'Clause B.III, pp.8–12; Forms I–III; Important Notice of 07.08.2026',
         keyConditions: [
           'Carries 10 years of relaxation in the upper age limit.',
-          'The concessional fee of Rs 175 applies.',
-          'A scribe is allowed under the Government of India guidelines of 26 February 2013; the notice warns that fraudulent certificates or UDID cards attract action under sections 89 and 91 of the RPwD Act.'
+          'The concessional fee of ₹175 applies.',
+          'A scribe, and 20 minutes of compensatory time per hour, are allowed under the Government of India guidelines the notice cites; a scribe must be asked for in the online application. Fraudulent certificates or UDID cards attract action under sections 89 and 91 of the RPwD Act.'
         ]
       },
       {
         category: 'ESM',
         title: 'Ex-Servicemen, including ECOs and SSCOs',
-        issuingAuthority: ['The competent military authority, as notified by the Government of India'],
+        issuingAuthority: ['A competent authority — for those still in defence service, a certificate that they will be relieved on or before 20.07.2027'],
         financialYearValidity: 'Not applicable',
-        crucialDate: 'At least 5 years of military service rendered, with the assignment completed \u2014 or due to be completed within one year of 20.07.2027',
-        officialAnnexure: 'Detailed Notification, clause II \u2014 Relaxation of upper age limit',
+        crucialDate: 'At least 5 years of military service rendered, with the assignment completed — or due to be completed within one year from the last date of receipt of application (the notice prints 20.07.2027)',
+        officialAnnexure: 'Clause B.II, Sr. No. 4, p.6; Clause J (x), p.19',
         keyConditions: [
           'Carries 5 years of relaxation in the upper age limit, subject to the ceiling in the Government guidelines.',
-          'Relaxation for SC/ST/OBC is cumulative with only one of the remaining categories.',
-          'The release must not have been by dismissal or discharge for misconduct or inefficiency.'
+          'There is no reservation for Ex-servicemen in the Officers’ Cadre — the relaxation is of age only.',
+          'Failure to produce the release certificate at the interview results in immediate disqualification.'
         ]
       }
     ],
     rejectionPitfalls: [
       {
-        pitfall: 'The hand-written declaration is in capitals, in another language, or in someone else\u2019s hand',
+        pitfall: 'The hand-written declaration is in capitals, in another language, or in someone else’s hand',
         consequence: 'The notice says in terms that the application will be considered invalid.',
         prevention: 'Write it yourself, in English, in ordinary case, in black ink on white paper, and upload it at 50-100 KB.'
       },
@@ -19546,8 +19503,8 @@ export const IBPS_PO_EXAM: Exam = {
       },
       {
         pitfall: 'The name is spelt differently from the certificates and mark sheets',
-        consequence: 'The notice says any change or alteration found may disqualify the candidature \u2014 and the name is uneditable.',
-        prevention: 'Copy the spelling from your 10th certificate, including initials, and check the father\u2019s or husband\u2019s name the same way.'
+        consequence: 'The notice says any change or alteration found may disqualify the candidature — and the name is uneditable.',
+        prevention: 'Copy the spelling from your certificates, and check the father’s or husband’s name the same way.'
       },
       {
         pitfall: 'The category was claimed wrongly and needs widening later',
@@ -19555,40 +19512,74 @@ export const IBPS_PO_EXAM: Exam = {
         prevention: 'Claim the category whose certificate you actually hold in the prescribed format.'
       },
       {
-        pitfall: 'Applying with the graduation result awaited',
-        consequence: 'The candidate is not eligible: a valid mark sheet or degree certificate is required on the day of registering.',
+        pitfall: 'Applying before holding the graduation mark sheet',
+        consequence: 'The notice requires a valid mark sheet or degree certificate showing you are a graduate on the day you register, with the result declared on or before 21.07.2026.',
         prevention: 'Register only once you are a graduate, and enter the percentage to two decimals.'
+      },
+      {
+        pitfall: 'Arriving at the Main examination without the stamped Preliminary call letter',
+        consequence: 'Candidates without the authenticated / stamped Preliminary call letter and the stamped photocopy of their ID are not allowed to sit the Main examination.',
+        prevention: 'Keep the Preliminary call letter the centre stamps and hands back, with the stamped ID copy, and bring both with the Main call letter.'
       }
-    ]
-  },
-  roadmapTracks: [
-    {
-      id: 'TRACK_90_DAYS',
-      name: '90-Day Banking Prelims & Speed Mastery',
-      subtitle: 'Fast-paced mock-driven preparation track',
-      targetDailyHours: 6,
-      suitableFor: 'Graduates aiming for IBPS PO & SBI PO 2026',
-      phases: [],
-      dailyTimetable: []
+    ],
+    requiredDocuments: [
+      { id: 'doc-ibps-call-letter', name: 'Printout of the valid Interview Call Letter', required: true, specifications: ['Original, at the interview'], provenance: ibpsP_interviewDocs },
+      { id: 'doc-ibps-application', name: 'Valid system-generated printout of the online application form for CRP-PO/MT-XVI', required: true, specifications: ['At the interview'], provenance: ibpsP_interviewDocs },
+      { id: 'doc-ibps-dob', name: 'Proof of date of birth', required: true, specifications: ['Birth certificate from the competent authority, or SSLC / Std. X certificate with the date of birth'], provenance: ibpsP_interviewDocs },
+      { id: 'doc-ibps-photo-id', name: 'Photo identity proof (as in Clause L (i)) with a photocopy', required: true, specifications: ['Same name as on the call letter', 'Ration card and learner’s driving licence are not accepted'], provenance: ibpsP_idProof },
+      { id: 'doc-ibps-graduation', name: 'Graduation mark sheets or certificates', required: true, specifications: ['A document from the board / university showing the result was declared on or before 21.07.2026', 'Where a CGPA was converted, the university’s conversion norms'], provenance: ibpsP_qualResult },
+      { id: 'doc-ibps-caste', name: 'Caste certificate (SC / ST / OBC)', required: false, specifications: ['Prescribed Government of India format', 'OBC: with the non-creamy layer clause, issued on or after 01.04.2026'], provenance: ibpsP_obcCert },
+      { id: 'doc-ibps-ews', name: 'Income and Asset Certificate (EWS)', required: false, specifications: ['Valid for 2026-2027, for the financial year 2025-26'], provenance: ibpsP_ews },
+      { id: 'doc-ibps-disability', name: 'Disability certificate (PwBD), and the scribe’s details where a scribe was used', required: false, specifications: ['Prescribed format, from the District Medical Board'], provenance: ibpsP_medicalBoard },
+      { id: 'doc-ibps-esm', name: 'Ex-serviceman: service or discharge book, pension payment order and proof of rank — or a certificate of release by 20.07.2027', required: false, specifications: ['Without it: immediate disqualification'], provenance: ibpsP_esmCert },
+      { id: 'doc-ibps-noc', name: 'No Objection Certificate from your employer (Government / quasi-Government / PSU / bank employees)', required: false, specifications: ['In original', 'Not issued for any one Participating Bank — the process is for all of them'], provenance: ibpsP_noc }
+    ],
+    fee: {
+      amounts: ['175', '850', '200'],
+      rules: [
+        { scope: 'SC / ST / PwBD candidates', amount: '₹175 (inclusive of GST)', isExempt: false, feeType: 'Application fees / intimation charges', statedAs: ibpsP_fee.excerptText },
+        { scope: 'All others', amount: '₹850 (inclusive of GST)', isExempt: false, feeType: 'Application fees / intimation charges', statedAs: ibpsP_fee.excerptText },
+        { scope: 'Every candidate who uses the edit window', amount: '₹200 (inclusive of GST)', isExempt: false, feeType: 'Correction fee', statedAs: ibpsP_editFee.excerptText }
+      ],
+      acceptedModes: ['Debit Cards (RuPay / Visa / MasterCard / Maestro)', 'Credit Cards', 'Internet Banking', 'IMPS', 'Cash Cards / Mobile Wallets', 'UPI'],
+      exemptions: [],
+      statedAs: ibpsP_fee.excerptText,
+      provenance: ibpsP_fee
     }
-  ]
+  },
+  roadmapTracks: [],
+  examDayChecklist: [
+    { id: 'ed-ibps-call-letter', category: 'DOCUMENTS', title: 'Call letter, original photo ID and a photocopy of it', description: 'The photo ID must bear exactly the name on the call letter (PAN card, passport, permanent driving licence, voter’s card, bank passbook with photograph, Aadhaar / e-Aadhaar with photograph and the others the notice lists); a ration card or a learner’s licence is not accepted.', isMandatory: true, provenance: ibpsP_idProof },
+    { id: 'ed-ibps-extra-photo', category: 'DOCUMENTS', title: 'A photograph pasted on the call letter, and one more like it', description: 'Without the pasted photograph or the additional one, you will not be allowed to appear.', isMandatory: true, provenance: ibpsP_extraPhoto },
+    { id: 'ed-ibps-stamped-prelims', category: 'DOCUMENTS', title: 'Main examination: the stamped Preliminary call letter and stamped ID copy', description: 'The Preliminary call letter is stamped at the centre and handed back; bring it, with the stamped photocopy of your ID, to the Main examination as well as the Main call letter.', isMandatory: true, provenance: ibpsP_mainsCallLetter },
+    { id: 'ed-ibps-reporting', category: 'TIMING', title: 'Report before the reporting time on the call letter', description: 'Candidates reporting after it are not permitted to take the examination. Plan on about 2 hours or more at the venue for the Preliminary and about 4 hours or more for the Main.', isMandatory: true, provenance: ibpsP_lateReporting },
+    { id: 'ed-ibps-biometric', category: 'CENTRE_INSTRUCTIONS', title: 'Biometric capture and photo matching', description: 'Your photo is matched with the one in your application, so do not change your appearance; wash off ink or mehndi from your fingers. Refusing biometric capture can cancel the candidature.', isMandatory: true, provenance: ibpsP_biometric },
+    { id: 'ed-ibps-devices', category: 'ITEMS_PROHIBITED', title: 'No mobile phone, Bluetooth device, earphones, health band, watch or camera', description: 'Communication devices, watches and devices with storage are banned; there is no safe-keeping at the venue, and any infringement cancels the candidature.', isMandatory: true, provenance: ibpsP_banned },
+    { id: 'ed-ibps-stationery', category: 'ITEMS_PROHIBITED', title: 'No stationery, calculator, papers, food, water bottle or metal items', description: 'Pencil boxes, calculators, scales, writing pads, pen drives and log tables are not allowed, nor goggles, handbags, hair-pins, belts or caps, and ornaments are thoroughly checked; rough sheets are provided at the desk and handed back at the end.', isMandatory: true, provenance: ibpsP_stationery },
+    { id: 'ed-ibps-scribe', category: 'CENTRE_INSTRUCTIONS', title: 'Scribe and compensatory time (20 minutes an hour) where eligible', description: 'Only if you asked for it in the online application: compensatory time is system-based and cannot be given otherwise. Bring the scribe declaration form downloaded with the call letter.', isMandatory: false, provenance: ibpsP_compTime }
+  ],
+  eligibilityHighlights: [
+    { title: 'Age as on 01.07.2026', body: '20 to 30 years — born not earlier than 02.07.1996 and not later than 01.07.2006. Upper-age relaxation: SC/ST 5 years, OBC (NCL) 3, PwBD 10, ex-servicemen and commissioned officers with at least 5 years of service 5; the SC/ST/OBC relaxation combines with only one of the other two (Clause B.II, pp.6–7).', provenance: ibpsP_age },
+    { title: 'Educational qualification (as on 21.07.2026)', body: 'A degree in any discipline from a university recognised by the Government of India, or an equivalent qualification, with the result declared on or before 21.07.2026 — and the mark sheet or degree certificate in hand on the day you register (Clause B.V, pp.13–14).', provenance: ibpsP_qualDay },
+    { title: 'Nationality', body: 'A citizen of India; or a subject of Nepal or Bhutan, a Tibetan refugee who came over before 1 January 1962, or a person of Indian origin who migrated from the countries the notice names to settle permanently — those four with a certificate of eligibility from the Government of India (Clause B.I, p.6).', provenance: ibpsP_nationality },
+    { title: 'Fee', body: '₹175 for SC / ST / PwBD and ₹850 for all others, inclusive of GST, online only, 01.07.2026 to 21.07.2026; not refunded (Clause C, p.15).', provenance: ibpsP_fee },
+    { title: 'Persons with Benchmark Disabilities', body: 'The post is identified for locomotor disability (several conditions), visual impairment (blind, low vision), hard of hearing, and autism spectrum disorder (mild), mental illness and multiple disabilities among these, as the notice of 07.08.2026 lists. A certificate marked “likely to improve” does not carry the reservation (Clause B.III; Important Notice of 07.08.2026).', provenance: ibpsP_pwbdNotice },
+    { title: 'After the examinations', body: 'Interview of 100 marks with a minimum of 40% (35% for SC / ST / OBC / PwBD); final merit on the Main examination and the interview at 80:20; an All India cadre posted anywhere in India or abroad at the bank’s discretion (Clauses J and K, pp.18–22).', provenance: ibpsP_interview }
+  ],
+  officialLinks: [
+    { title: 'CRP PO/MT-XVI — the Institute’s page for this recruitment', url: IBPS_PAGE_URL, note: 'Every notice, corrigendum, result and login link for this cycle, newest first. IBPS has removed the Preliminary examination’s dates and result from it.', provenance: ibpsP_announcements },
+    { title: 'Notification for CRP PO/MT-XVI (PDF, 54 pages, dated 01.07.2026)', url: IBPS_NOTICE_URL, note: 'Banks, pay, eligibility, fee, the scheme of both examinations, the interview, provisional allotment, how to apply, and the upload specifications (Annexure III).', provenance: ibpsP_notified },
+    { title: 'Updated vacancies as on 27.08.2026 (Annexure I, PDF)', url: IBPS_SOURCES.annex2.url, note: 'The bank-wise and category-wise indicative vacancies now in force: 7,565.', provenance: ibpsP_annex2 },
+    { title: 'Result of the Online Main Examination (PDF, 27.11.2026)', url: IBPS_SOURCES.mainResult.url, note: 'Registration numbers shortlisted for the Personality Test and Interviews, with the next steps.', provenance: ibpsP_mainResult },
+    { title: 'Process for Arriving at Scores — Main examination (PDF)', url: IBPS_SOURCES.scores.url, note: 'How the Main scores were computed, and the cut-offs on each test and on the total out of 225.', provenance: ibpsP_scoresProcess },
+    { title: 'IBPS Candidate Grievance Redressal System', url: 'https://cgrs.ibps.in', note: 'Where the notification sends queries and complaints.', provenance: ibpsP_complaints }
+  ],
+  syllabusSourceNote: 'IBPS’s notification prints no syllabus. It names the tests of each examination and their marks and time (Clause D, Structure of Examination, pp.15–16), and says only of the Descriptive Paper that it “may be broadly based on Economic and Social issues, emerging trends in Banking and Technology, Current events, Ethics etc.” The Exam Pattern section holds those tests from the same notice.'
 };
 
 // ============================================================================
 // APPSC GROUP-I & GROUP-II SERVICES (STATE CIVIL SERVICES) 2026
 // ============================================================================
-
-const appscProvenance: DataProvenance = {
-  id: 'prov-appsc-01',
-  documentTitle: 'No APPSC Group-II notification read yet (placeholder record)',
-  officialUrl: '',
-  publishedDate: '',
-  verifiedDate: '',
-  verifiedBy: 'Not verified — this placeholder record was written before GovOS read APPSC’s own notifications; nothing in it has been checked against an APPSC document',
-  taxonomyType: 'FACT',
-  verificationLevel: 'UNDER_VERIFICATION',
-  excerptText: ''
-};
 
 // ---------------------------------------------------------------------------------------------
 // APPSC Group-I Services — Notification No. 07/2026, dated 06/10/2026, read on 2026-10-07 from the
@@ -20858,263 +20849,998 @@ export const APPSC_GROUP1_EXAM: Exam = {
   syllabusSourceNote: 'Annexure-II of APPSC Notification No. 07/2026 — Scheme and Syllabus for Group-I Services: the Screening Test’s two papers and the Main examination’s two qualifying language papers and Papers I–V (pp. 26–39)'
 };
 
+// ---------------------------------------------------------------------------------------------
+// APPSC Group-II Services — Notification No. 37/2026. Read on 2026-12-04 from the Commission's own
+// documents: the Brief Notification of 13/10/2026 (16 pp.), the Detailed Notification of 10/11/2026
+// (98 pp., text layer; the vacancy table, the fee and the scheme were checked against the page images),
+// the web note of 10/11/2026 and the Corrigendum of 12.11.2026. Every value below is cited to the page
+// it is printed on with `apg2(...)` (the detailed notification; its printed page numbers equal the PDF's
+// for pp. 1–61) or `apg2Doc(...)` (the other three). The record used to carry a January 2026
+// notification, a May 2026 Prelims, 897 vacancies, a 2024 cut-off, a CBT Prelims, a 3.5 × 4.5 cm photo
+// and an "official" practice question, all cited to one homepage provenance with no APPSC document behind it.
+// Group-I is a different exam: nothing here is taken from APPSC_GROUP1_EXAM.
+// ---------------------------------------------------------------------------------------------
+const APG2_AUTHORITY = 'Andhra Pradesh Public Service Commission (APPSC)';
+const APG2_SITE = 'https://psc.ap.gov.in';
+const APG2_CHECK = '2026-12-04';
+const APG2_DOCS = {
+  detailed: {
+    title: 'APPSC Notification No. 37/2026, dated 10/11/2026 — Direct Recruitment to Various Categories of Posts under Group-II Services (General Recruitment/Limited Recruitment)',
+    url: 'https://psc.ap.gov.in/Documents/NotificationDocuments/Group_II_Detailed_Notification_37_2026.pdf',
+    published: '2026-11-10'
+  },
+  brief: {
+    title: 'APPSC Brief Notification No. 37/2026, dated 13/10/2026 — Direct Recruitment to Group-II Services for Various Categories of Posts',
+    url: 'https://psc.ap.gov.in/Documents/NotificationDocuments/Group_II_372026.pdf',
+    published: '2026-10-13'
+  },
+  webnote: {
+    title: 'APPSC Web Note of 10.11.2026 — Detailed Notification for Group-II Services (37/2026)',
+    url: 'https://psc.ap.gov.in/Documents/NotificationDocuments/Webnote_10112026.pdf',
+    published: '2026-11-10'
+  },
+  corrigendum: {
+    title: 'APPSC Corrigendum dated 12.11.2026 — Notifications 16/2026, 17/2026, 18/2026 and 37/2026 (Group-II Services)',
+    url: 'https://psc.ap.gov.in/Documents/NotificationDocuments/Corrigendum_FRO_FSO_FBO_Group_II.pdf',
+    published: '2026-11-12'
+  }
+} as const;
+const APG2_SCREENING = 'Screening Test';
+const APG2_MAINS = 'Main Examination';
+const APG2_CPT = 'Computer Proficiency Test';
+
+/** A clause of one of APPSC's Group-II documents, cited by its printed page. */
+const apg2Doc = (doc: keyof typeof APG2_DOCS, id: string, pageNumber: number, clauseNumber: string, excerptText: string,
+  how: string = 'from the text of the Commission’s PDF'): DataProvenance => ({
+  id, documentTitle: APG2_DOCS[doc].title, officialUrl: APG2_DOCS[doc].url, pageNumber, clauseNumber,
+  publishedDate: APG2_DOCS[doc].published, verifiedDate: APG2_CHECK,
+  verifiedBy: `GovOS verifier — read ${how} on ${APG2_CHECK}`,
+  taxonomyType: 'FACT', verificationLevel: 'OFFICIALLY_VERIFIED', excerptText, authorityName: APG2_AUTHORITY
+});
+/** A clause of the Detailed Notification No. 37/2026 (10/11/2026), the document that governs. */
+const apg2 = (id: string, pageNumber: number, clauseNumber: string, excerptText: string, how?: string): DataProvenance =>
+  apg2Doc('detailed', id, pageNumber, clauseNumber, excerptText, how);
+/** A later APPSC statement that replaced an earlier one; both stay visible in the Evidence panel. */
+const apg2Replaced = (newer: DataProvenance, older: DataProvenance): [DataProvenance, DataProvenance] => [
+  { ...newer, evidenceType: 'RECONCILED', supersedes: [{ ...older, verificationLevel: 'SUPERSEDED', evidenceType: 'RECONCILED' }] },
+  { ...older, verificationLevel: 'SUPERSEDED', evidenceType: 'RECONCILED', supersededBy: { ...newer, evidenceType: 'RECONCILED' } }
+];
+
+const apg2P_notice = apg2('prov-apg2-notice', 1, 'Title',
+  'NOTIFICATION.NO. 37/2026, DATED: 10/11/2026 DIRECT RECRUITMENT TO VARIOUS CATEGORIES OF POSTS UNDER GROUP-II SERVICES. (GENERAL RECRUITMENT/LIMITED RECUIRTMENT)');
+const apg2P_briefNotice = apg2Doc('brief', 'prov-apg2-brief-notice', 1, 'Title',
+  'BRIEF NOTIFICATION NO. 37/2026, Dated: 13/10/2026 DIRECT RECRUITMENT TO GROUP-II SERVICES FOR VARIOUS CATEGORIES OF POSTS (General/Limited Recruitment)');
+const apg2P_webnote = apg2Doc('webnote', 'prov-apg2-webnote', 1, 'Web Note',
+  'the Detailed Notification containing the Breakup of Vacancies, Scale of Pay, Age limit, Community-wise vacancies, Educational Qualifications, and other relevant information and instructions has been hosted on the Commission\'s website https://psc.ap.gov.in. The submission of Online Application will commence from 10.11.2026 to 11.12.2026 till 11:59 PM.');
+const apg2P_windowOpen = apg2('prov-apg2-window-open', 1, 'Para 1.1',
+  'The applicants shall apply online through Commission’s Website https://psc.ap.gov.in from 10/11/2026 to 11/12/2026 up to 11:59 P.M.');
+const [apg2P_window, apg2P_briefWindow] = apg2Replaced(
+  apg2('prov-apg2-window', 1, 'Para 1.1',
+    'The applicants shall apply online through Commission’s Website https://psc.ap.gov.in from 10/11/2026 to 11/12/2026 up to 11:59 P.M.'),
+  apg2Doc('brief', 'prov-apg2-brief-window', 1, 'Opening paragraph',
+    'Applications are invited online through Commission’s Website (https://psc.ap.gov.in) from eligible candidates from 10/11/2026 to 30/11/2026 up to 11:59 P.M for Recruitment to various categories of posts under Group-II Services.'));
+const [apg2P_total, apg2P_briefTotal] = apg2Replaced(
+  apg2('prov-apg2-total', 2, 'Para 1.2 — table of vacancies (pp. 1–2)',
+    'Executive Posts … Total 471 … Non-Executive Posts … Total 249 GRAND TOTAL 720'),
+  apg2Doc('brief', 'prov-apg2-brief-total', 2, 'Para 2 — table of provisional vacancies',
+    'The details of provisional vacancies are notified hereunder and the number of vacancies is subject to variation upon confirmation being received from the concerned Departments. … 12 Junior Accountant in various Departments in A.P. Treasuries and Accounts Sub-Service (HODs) 48 25,220-80,910 Total 686'));
+const apg2P_otpr = apg2('prov-apg2-otpr', 3, 'Para 1.4',
+  'In case, applying for the first time to the posts notified by APPSC, he/she shall register his/her bio-data particulars through One Time Profile Registration (OTPR) on the Commission’s Website viz., https://psc.ap.gov.in');
+const apg2P_dates = apg2('prov-apg2-dates', 3, 'Para 1.6',
+  'The Screening Test will be held on 21/02/2027. The Date of Online Main Examination (Objective) will be announced later.');
+const apg2P_hallTicket = apg2('prov-apg2-hall-ticket', 3, 'Para 1.8',
+  'HALL TICKETS for Screening and Main Examination will be hosted on the Commission’s website. Instructions would be given through the website regarding downloading of Hall Tickets.');
+const apg2P_citizen = apg2('prov-apg2-citizen', 3, 'Para 2 (iv)', 'He/ She is a citizen of India.');
+const apg2P_qualDate = apg2('prov-apg2-qual-date', 3, 'Para 3 — Educational Qualifications',
+  'Applicants must possess the prescribed academic qualification from the recognized University as on the date of this detailed notification.');
+const apg2P_qual08 = apg2('prov-apg2-qual-08', 4, 'Para 3 — Post Code No. 08',
+  'Must Possess a Bachelor’s Degree from any University in India established or incorporated by or under a Central Act, Provincial Act or a State Act or an Institution recognized by the University Grants Commission or an equivalent qualification.');
+const apg2P_qual05 = apg2('prov-apg2-qual-05', 4, 'Para 3 — Post Code No. 05, Note',
+  'Preference shall be given to persons, who in addition to the above qualification possess a Degree in Law of a University in India established or incorporated by or under a Central Act, State Act or a Provincial Act or an Institution recognized by the University Grants Commission or any other equivalent qualification.');
+const apg2P_qual09 = apg2('prov-apg2-qual-09', 4, 'Para 3 — Post Code No. 09',
+  'Must Possess a Bachelor’s Degree in Mathematics or Economics or Commerce from any University in India established or incorporated by or under a Central Act, Provincial Act or a State Act or an Institution recognized by the University Grants Commission or an equivalent qualification.');
+const apg2P_qual10 = apg2('prov-apg2-qual-10', 4, 'Para 3 — Post Code No. 10',
+  'Must Possess a Bachelor’s Degree in Law from any University in India established or incorporated by or under a Central Act, Provincial Act or a State Act or an Institution recognized by the University Grants Commission or an equivalent qualification.');
+const apg2P_qual11 = apg2('prov-apg2-qual-11', 4, 'Para 3 — Post Code No. 11',
+  'Must have passed a Degree in Commerce or Economics or Mathematics of any University recognized by the University Grants Commission. Provided that a person who possess any Degree of any University in India … shall also be eligible for appointment by direct recruitment on and from the 25th June, 1979 to the posts of Senior Accountant. AND Pass in any one of the following Certificate Course Examination conducted by the Board of Technical Education and Training, A.P. (a)Office Automation (b)PC Maintenance and Trouble Shooting (c) Web designing OR Must hold a Degree in Bachelor of Computer Application (B.C.A.) or B.Sc.(Comp.) or B.Com.(Comp.) or B.A. (Comp.) or B.Tech /B.E. with Computer Science or Information Technology');
+const apg2P_qual12 = apg2('prov-apg2-qual-12', 5, 'Para 3 — Post Code No. 12',
+  'Must have passed a Degree in Commerce or Economics or Mathematics of any University recognized by the University Grants Commission. Provided that a person who possesses any Degree of any University in India … shall also be eligible for appointment by direct recruitment on and from the 25th June, 1979 to the post of Senior Accountant. AND Pass in any one of the following Certificate Course Examination conducted by the State Board of Technical Education and Training, A.P. (a) Office Automation (b) PC Maintenance and Trouble Shooting (c) Web designing OR Must hold a Degree in Bachelor of Computer Application (B.C.A.) or B.Sc.(Comp.) or B.Com.(Comp.) or B.A. (Comp.) or B. Tech / B.E. with Computer Science or Information Technology');
+const apg2P_qual13 = apg2('prov-apg2-qual-13', 5, 'Para 3 — Post Code No. 13',
+  'Must hold a degree from any university in India … preferably Graduate in Commerce or Mathematics or Economics. Provided that a person who possess any Degree of any University in India … shall also be eligible for appointment by direct recruitment on and from the 25th June, 1979 to the posts of Junior Accountant. AND Pass in any one of the following Certificate Course Examination conducted by the State Board of Technical Education and Training, A.P. (a) Office Automation (b) PC Maintenance and Trouble Shooting (c) Web designing OR Must hold a Degree in Bachelor of Computer Application (BCA) or B.Sc.(Comp.) or B.Com. (Comp) or B.A.(Comp.) or B. Tech /B.E with Computer Science or Information Technology');
+const apg2P_qual14 = apg2('prov-apg2-qual-14', 5, 'Para 3 — Post Code Nos. 14 to 30',
+  'Must hold a Bachelor’s Degree of any University in India established or incorporated by or under a Central Act, State Act or Provincial Act or an Institution recognized by the University Grants Commission or any equivalent qualification.');
+const apg2P_equivalent = apg2('prov-apg2-equivalent', 5, 'Para 3, Note',
+  'If the applicant possesses an equivalent qualification, other than the prescribed Qualification, in the Commission’s notification, applicant should produce a copy of the Government Orders to the Commission in advance within 10 days of last date for submitting applications. Failing which their application will be rejected');
+const apg2P_physical = apg2('prov-apg2-physical', 6, 'Physical Requirements for Post Code No. 07',
+  'a) FOR MEN: i) Must not be less than 165 Cms in height. ii)Must not be less than 81 Cms round the Chest on full expiration with a minimum expansion of 5 Cms. … b) FOR WOMEN: i) Must not be less than 152.5 Cms in height. ii) Must not weigh less than 45.5 Kgs. c) VISION STANDARDS: i) Right Eye: Near Vision: 0.5 (Snellen) Distant: 6/6 ii) Left Eye: Near Vision: 0.5 (Snellen) Distant: 6/6 Each eye must have a full field of vision. Colour blindness, squint or any morbid condition of the eyes or lids of either eye, knock knees, Pigeon Chest, Flat Foot, Varicose Veins, Hammer-toes, Fractured limbs or Decayed teeth shall be deemed to be disqualification');
+const apg2P_bcNcl = apg2('prov-apg2-bc-ncl', 7, 'Para 4.11',
+  'The candidates belonging to Backward classes (BC’s) applying for this Notification must produce Non Creamy layer certificate … from the competent authority (Tahsildar) and issued on or after 01.04.2026 (after the completion of FY 2025-2026) and must produce the same at appropriate time of verification. In case of failure to produce the same on the day of verification, he/she would not be entitled for the benefit of Reservation.');
+const apg2P_ews = apg2('prov-apg2-ews', 8, 'Para 4.12',
+  'whose gross annual family income is below Rs.8.00 lakh. … The applicants/candidates who claim the EWS Reservation must possess the EWS certificate based on the income for FY 2025-2026 as issued by the competent Revenue Authority in the rank of Tahsildar in digital format only on / after 01.04.2026 (after the completion of FY 2025-2026) and must invariably produce the same at the time of certificate verification');
+const apg2P_otherStates = apg2('prov-apg2-other-states', 8, 'Para 4.14', 'BCs, SCs, STs & EWS belonging to other States are not entitled for reservation.');
+const [apg2P_age] = apg2Replaced(
+  apg2Doc('corrigendum', 'prov-apg2-age', 1, 'Notification No. 37/2026 — Para 5.1, “To be Read as”',
+    'Para 5.1. Minimum 18/21 years & Maximum 30/44 years as on 01/07/2026, as per Rule 12 of APS&SS, Rules,1996 and read with G.O.Ms.No.187 GA (Ser-A) Dept., Dt. 14/09/2026 & G.O.Ms.No.188 GA (Ser-A) Dept., Dt. 14/09/2026 and concerned Department Special Rules.'),
+  apg2('prov-apg2-age-notified', 8, 'Para 5.1',
+    'Minimum 18/20/21 years & Maximum 30/44 years as on 01/07/2026, as per Rule 12 of APS&SS, Rules,1996 and read with G.O.Ms.No.187 GA (Ser-A) Dept., Dt. 14/09/2026 & G.O.Ms.No.188 GA (Ser-A) Dept., Dt. 14/09/2026 and concerned Department Special Rules.'));
+const apg2P_relax = apg2('prov-apg2-relax', 9, 'Para 5.2 — Age Relaxation, S. No. 1–2',
+  '1(a) SC, ST, BCs and EWS 5 Years 1(b) For SC/ST CF vacancies (Limited) 10 Years 2 Persons with Benchmark Disabilities 10 Years');
+const apg2P_relaxCfNote = apg2('prov-apg2-relax-cf-note', 9, 'Para 5.2, Note', 'The SC/ST Candidates who availed 10 years of age relaxation are not eligible for SC/ST fresh vacancies.');
+const apg2P_relaxEsm = apg2('prov-apg2-relax-esm', 9, 'Para 5.2 — Age Relaxation, S. No. 3 and 4',
+  '3 Ex-Servicemen/Personnel Shall be allowed to deduct from his age a period of 3 years in addition to the length of service rendered by him in the armed forces / NCC. 4 N.C.C. (who have worked as Instructor in N.C.C.)');
+const apg2P_relaxState = apg2('prov-apg2-relax-state', 9, 'Para 5.2 — Age Relaxation, S. No. 5',
+  'Regular A.P. State Government Employees (Employees of Corporations, Municipalities etc. are not eligible). Allowed to deduct from his age the length of regular Service under State Government up to a maximum of five years for the purposes of the maximum age limit.');
+const apg2P_relaxCensus = apg2('prov-apg2-relax-census', 9, 'Para 5.2 — Age Relaxation, S. No. 6',
+  'Retrenched temporary employees in the State Census Department with a minimum service of 6 months. 3 Years');
+const apg2P_relaxWidowsSc = apg2('prov-apg2-relax-widows-sc', 9, 'Para 5.2 — Age Relaxation, S. No. 7',
+  'Widows, divorced women and women judicially separated from their husbands, who are not remarried and belonging to SC/ST category covered under Rule 12(b)(iii) of AP State and Subordinate Service Rules, 1996 with reference to posts of Junior Assistants Upper age limit is 50 years (General Recruitment) Upper age limit is 55 years (Limited Recruitment)');
+const apg2P_relaxWidows = apg2('prov-apg2-relax-widows', 9, 'Para 5.2 — Age Relaxation, S. No. 8',
+  'Widows, divorced women and women judicially separated from their husbands, who are not remarried and not belonging to SC/ST category covered under Rule 12(b)(iii) of AP State and Subordinate Service Rules, 1996 with reference to posts of Junior Assistants Upper age limit is 45 years');
+const apg2P_local = apg2('prov-apg2-local', 9, 'Para 6.1–6.3',
+  'The Rule of Reservation to the Local candidates is applicable for the Post Code Nos. 01 to 07 and 12. 6.2. The Rule of Reservation is not applicable for Post Code Nos.08 to 11 and 13 to 30 as the posts comes under State cadre. 6.3. The Post Codes No.01 to 07 are Organized into Zonal cadre. The benefit of 95 % of Local Reservation as provided in Presidential Order 2025 will go to local candidates of each Zone');
+const apg2P_localDef = apg2('prov-apg2-local-def', 10, 'Para 7 A.1 — Definition of Local Candidate',
+  '“LOCAL CANDIDATE” means a candidate for direct recruitment to any post shall be regarded as a local candidate in relation to a local areas where he/ she has studied in Educational Institution(s) for not less than four consecutive academic years prior to and including the year in which he/she appeared for 7th class or its equivalent Examination.');
+const apg2P_steps = apg2('prov-apg2-steps', 11, 'Para 8 — How to Apply, STEP-I and STEP-II',
+  'STEP-I: The applicant desires to apply for the post shall login to the Commission’s Website with his/her registered OTPR ID number. … STEP-II: … After Login, the Applicant has to click on the “Online Application Submission” present in the bottom right corner of the Commission’s website.');
+const apg2P_saveSubmit = apg2('prov-apg2-save-submit', 12, 'Para 8, NOTE 3',
+  'Saving the application alone will not be sufficient. The application will be considered complete only when the candidate clicks the Save & Submit button and successfully completes the submission process.');
+const apg2P_otprFrozen = apg2('prov-apg2-otpr-frozen', 12, 'Para 8, NOTE 4',
+  'Applicant shall note that the data displayed from OTPR at the time of submitting the application will be considered for the purpose of this notification only. Any changes made by the applicant in OTPR data at a later date shall not be considered for this Recruitment Notification.');
+const apg2P_correction = apg2('prov-apg2-correction', 12, 'Para 8, STEP-V',
+  'corrections in the application will be enabled after the last date of the submission of application and will be allowed up to 7 days only from the last date of applications. After this no changes in application form i.e., change of community/Reservation Category or any other will not be entertained under any circumstances at later stages. … By making a payment of Rs.100 for each correction in said stipulated time. Fields which affect the Name, Fee and age relaxations are not enabled for corrections.');
+const apg2P_fee = apg2('prov-apg2-fee', 13, 'Para 9.1',
+  'Applicant must pay Rs. 250/- (Rupees two hundred and fifty only) towards application processing fee and Rs 80/- (Rupees Eighty only) towards examination fee.',
+  'from the text of the Commission’s PDF, checked against the page image');
+const apg2P_feeExempt = apg2('prov-apg2-fee-exempt', 13, 'Para 9.2 (i)–(iii)',
+  'However, the following categories of candidates are exempted from payment of examination fee Rs. 80/-only. i) SC, ST, BC, PBDs & Ex-Servicemen/Personnel. ii) Families having Household Supply White Card issued by Civil Supplies Department, A.P. Government (Residents of Andhra Pradesh). iii) Un-employed youth as per G.O.Ms.No.439, G.A (Ser-A) Dept., dated: 18/10/1996 should submit declaration at an appropriate time to the Commission.',
+  'from the text of the Commission’s PDF, checked against the page image');
+const apg2P_feeOther = apg2('prov-apg2-fee-other', 13, 'Para 9.2 (iv)–(v)',
+  'Applicants belonging to the categories mentioned above (except Persons with Benchmark Disabilities (PBD) & Ex-Servicemen/Personnel) hailing from other States are not entitled for exemption from payment of fee and not entitled for claiming any kind of reservation. v) Applicants belonging to other States shall pay the prescribed fee of Rs 80/- (Rupees Eighty only), along with processing fee of Rs. 250/- (Rupees Two Hundred and Fifty only).',
+  'from the text of the Commission’s PDF, checked against the page image');
+const apg2P_feeMode = apg2('prov-apg2-fee-mode', 13, 'Para 9.3 — Mode of Payment of Fee',
+  'The Fee mentioned in the above paragraph is to be paid online using payment gateway using Net Banking/ Credit card / Debit Card. … The fee once remitted shall not be refunded or adjusted under any circumstances. … IPOs / Demand Drafts are not accepted.');
+const apg2P_cptRule = apg2('prov-apg2-cpt-rule', 14, 'Para 10.5',
+  'After completion of the Main Examination, the candidates who have provisionally shortlisted for further process of selection in the ratio prescribed by the Commission have to qualify the Computer Proficiency Test (CPT) and would be eligible for selection/appointment to the vacancies/posts notified as per Rule 14A of APS&SS, Rules, 1996');
+const apg2P_centres = apg2('prov-apg2-centres', 14, 'Para 11.1–11.3',
+  'Screening Test and Main Examination will be held in all District Centers. … the applicant may choose the Test center from the above with three preferences for Screening Test and Main Examination. However, the Commission reserves the right to allot the applicant to any center of examination depending on the availability of the resources. 11.3. Applicants must indicate the centers for both Screening Test and Main Examination in the On-Line Application Form.');
+const apg2P_key = apg2('prov-apg2-key', 15, 'Para 12.2–12.4',
+  'If the candidates have any objections with regard to the initial key / questions they shall have to file the objections within three days after publication of the initial key in the prescribed proforma available in the website. … The candidate shall pay Rs.100/- per objection raised by him/her against question/ initial answer key within the stipulated time & procedure as above. In case of genuine objections, which are sustained in the final analysis, the amount will be reimbursed to the candidate.');
+const apg2P_noWaitingList = apg2('prov-apg2-no-waiting-list', 15, 'Para 13.1', 'The recruitment will be made to the vacancies notified only. There shall be no waiting list');
+const apg2P_screening = apg2('prov-apg2-screening', 17, 'Para 15.1',
+  'There will be a Screening Test (Objective Type) comprising of one paper(GSMA). The test is meant for shortlisting the number of candidates to be admitted to the Main Examination. The number of candidates to be admitted to the Main Examination (Objective Type) would be 50 times to the vacancies available irrespective of communities.');
+const apg2P_minMarks = apg2('prov-apg2-min-marks', 17, 'Para 15.4',
+  'The candidates have to secure minimum qualifying marks to be short listed for selection against respective vacancies. The minimum qualifying marks on aggregate for the vacancies notified under different categories are as follows … 1. OC & EWS :40% 2. Backward Class : 35% 3. SCs, STs & PBDs : 30% N.B.: Mere securing of minimum qualifying marks does not confer any right to the candidate for being considered to the selection.');
+const apg2P_gadgets = apg2('prov-apg2-gadgets', 19, 'Para 16.5 — Electronic Gadgets Banned',
+  'The use of any mobile (even in switched off mode), calculator or any electronic equipment or programmable device or storage media like pen drive, smart watches etc., or camera or blue tooth devices … during the examination is strictly prohibited. Any infringement of these instructions shall entail disciplinary action including ban from future examinations.');
+const apg2P_schemeScreening = apg2('prov-apg2-scheme-screening', 42, 'Annexure-II — Scheme for Screening Test',
+  'Written Examination (Objective Type) - Degree Standard … General Studies & Mental Ability 150 150 150 Total 150 N.B: As per G.O.Ms. No.235 Finance (HR-1, Plg & Policy) Dept, Dt: 06/12/2016, for each wrong answer will be penalized with 1/3rd of the marks prescribed for the question.');
+const apg2P_schemeMains = apg2('prov-apg2-scheme-mains', 42, 'Annexure-II — Scheme for Main Examination',
+  'Written Examination (Objective Type) - Degree Standard … Paper - I 1. Social History of Andhra Pradesh i.e., the history of Social and Cultural Movements in Andhra Pradesh. 2. General over view of the Indian Constitution. 150 150 150 Paper - II 1. Indian and AP Economy. 2. Science and Technology 150 150 150 Total 300');
+const apg2P_syllabusScreening = apg2('prov-apg2-syllabus-screening', 42, 'Annexure-II — Syllabus for Screening Test',
+  'SYLLABUS FOR SCREENING TEST GENERAL STUDIES AND MENTAL ABILITY (150M) INDIAN HISTORY (30M)');
+const apg2P_screeningParts = apg2('prov-apg2-screening-parts', 43, 'Annexure-II — Syllabus for Screening Test (pp. 42–43)',
+  'INDIAN HISTORY (30M) … GEOGRAPHY (30M) … INDIAN SOCIETY (30M) … CURRENT AFFAIRS (30M) … MENTAL ABILITY (30M)');
+const apg2P_mainsP1 = apg2('prov-apg2-mains-p1', 43, 'Annexure-II — Syllabus for Main Examination, Paper-I (pp. 43–44)',
+  'PAPER –I (150M) SECTION- A SOCIAL AND CULTURAL HISTORY OF ANDHRA PRADESH (75M) … SECTION – B INDIAN CONSTITUTION (75M)');
+const apg2P_mainsP2 = apg2('prov-apg2-mains-p2', 44, 'Annexure-II — Syllabus for Main Examination, Paper-II (pp. 44–46)',
+  'PAPER –II (150M) SECTION – A INDIAN AND AP ECONOMY (75M) … SECTION- B SCIENCE AND TECHNOLOGY (75M)');
+const apg2P_schemeCpt = apg2('prov-apg2-scheme-cpt', 46, 'Annexure-II — Scheme for Computer Proficiency Test',
+  'Scheme of the examination (Practical Type) Test Duration (Minutes) Maximum Marks Minimum Qualifying Marks SC/ST/PBD B.C’s O.C’s Proficiency in Office Automation with usage of Computers and Associated Software. 60 100 30 35 40',
+  'from the text of the Commission’s PDF, checked against the page image');
+const apg2P_cptAssessment = apg2('prov-apg2-cpt-assessment', 48, 'Annexure-II — CPT Assessment Pattern (pp. 48–49)',
+  'Part-A: Test may be designed to assess the candidate by means of MCQs. (20%of Total Marks) Part-B: A computer based assessment test where they need to: 1. Prepare a model document and organize the same in a formatted manner. … 2. Evaluating typing speed (25% of Total Marks) (This may be made mandatory for qualifying based on the norms existing) 3. Organizing and inserting different objects (15% of Total Marks) 4. Prepare an Excel Sheet … (20% of Total Marks) 5. Prepare a Power Point presentation … (20%of Total Marks)');
+const apg2P_photo = apg2('prov-apg2-photo', 50, 'Annexure-III, A.4', 'Applicants must compulsorily upload his/her own scanned photo and signature through jpg format.');
+const apg2P_formats = apg2('prov-apg2-formats', 50, 'Annexure-III, A.8',
+  'The following certificate formats are available on the Commission’s Website (https://psc.ap.gov.in) for reference. A.8.1. Community, Nativity and Date of Birth Certificate A.8.2. Declaration by the Un-Employed A.8.3. School Study Certificate A.8.4. Certificate of Residence A.8.5. Medical Certificate for the Blind A.8.6. Certificate of Hearing Disability and Hearing Assessment A.8.7. Medical Certificate in respect of Orthopedically Handicapped Candidates A.8.8. Non-Creamy Layer Certificate A.8.9. Local status certificate (if applicable)');
+const apg2P_bookletSeries = apg2('prov-apg2-booklet-series', 50, 'Annexure-III, B.1',
+  'If Question Paper Series is not bubbled on the OMR Sheet, the OMR Sheet will not be evaluated. If more than one Series is bubbled, the OMR Answer Sheet will not be evaluated.');
+const apg2P_pen = apg2('prov-apg2-pen', 51, 'Annexure-III, B.2–B.3 (pp. 50–51)',
+  'Use a ball point pen (blue or black) for all entries and bubbling answers.  Submit the original OMR sheet to the invigilator.  Retain the duplicate sheet(Bottom sheet) for personal reference. … Carrying away the Original OMR Answer sheet will be a Criminal Offence. … Use of pencil, ink pen, or gel pen etc. will result in invalidation. Negative Marks will be given instead of zero marks for double bubbled/multi bubbled answers.');
+const apg2P_biometric = apg2('prov-apg2-biometric', 51, 'Annexure-III, C.1',
+  'Biometric identification would be conducted before entry into examination hall. The entry time would be mentioned in the hall ticket. Late entry after the given entry time would not be allowed.');
+const apg2P_fullTime = apg2('prov-apg2-full-time', 51, 'Annexure-III, C.3',
+  'Candidates will not be permitted to leave the examination hall till the expiry of full time. If any candidate leaves the examination hall in the middle, he would be disqualified.');
+const apg2P_cbrtLogin = apg2('prov-apg2-cbrt-login', 51, 'Annexure-III, C.5–C.7 and C.19 (pp. 51–52)',
+  '10 minutes prior to the exam, you’ll be prompted to login. Please type the Login ID (Roll No) and the Password (Password for Candidate will be given on exam day) to proceed further. C.6. Invigilator will announce the password 15 minutes before commencement of the Examination. C.7. Copying or noting down questions and/or options is not allowed. … C.19. The SUBMIT button will be activated after 150 Minutes.');
+const apg2P_carry = apg2('prov-apg2-carry', 52, 'Annexure-III, C.25',
+  'In case you are carrying articles other than the admit card, photo identity proof and pen, please leave them outside the exam room.');
+const apg2P_scribe = apg2('prov-apg2-scribe', 52, 'Annexure-III, D.8 (a) and (c) (pp. 52–53)',
+  'Wherever the candidates are totally blind, they will be provided a scribe to write the examination and 20 minutes extra time is permitted to them per hour. … An extra time of 20 minutes per hour is also permitted for the candidates with locomotor disability and CEREBRAL PALSY where dominant (writing) extremity is affected for the extent slowing the performance of function (Minimum of 40% impairment). No scribe is allowed to such candidates.');
+const apg2P_htPhoto = apg2('prov-apg2-ht-photo', 53, 'Annexure-III, D.9',
+  'In case the Hall-Ticket is without photo or too small, he/she should affix a passport size photo on Hall-ticket and appear by duly getting attested by Gazetted Officer. He/she shall handover similar photo for each paper to Chief Superintendent for affixing the same on the Nominal Rolls.');
+const [apg2P_pc05Age] = apg2Replaced(
+  apg2Doc('corrigendum', 'prov-apg2-pc05-age', 1, 'Notification No. 37/2026 — Para 1.2, Post Code No. 05, “To be Read as”',
+    'In the Table, Under Para 1.2 for PC.No.05; Age as on 01.07.2026 notified as 20-44 … In the Table, Under Para 1.2 for PC.No.05; Age as on 01.07.2026 read as 18-44.'),
+  apg2('prov-apg2-post-05-notified', 1, 'Para 1.2 — Post Code No. 05',
+    '05 Sub-Registrar Grade-II in A.P Registrations Service 07 20-44 44,570 - 1,27,480'));
+const [apg2P_post06] = apg2Replaced(
+  apg2('prov-apg2-post-06', 1, 'Para 1.2 — Post Code No. 06',
+    '06 Goods and Service Tax Officer in A.P. State (Commercial Tax) Service 40 18-44 44,570 - 1,27,480'),
+  apg2Doc('brief', 'prov-apg2-brief-post-04', 1, 'Para 2 — Sl. No. 04',
+    '04 Goods and Service Tax Officer (erstwhile ACTO) in A.P. State (Commercial Tax) Service Rules 40 45,830-1,30,580',
+    'from the page image of the Commission’s PDF'));
+
+/** One row of the vacancy table (Para 1.2, pp. 1–2), as printed: the post's name in the notice's own words, its
+ *  vacancies (which `PostRequirement` has no field for, so they lead its conditions), age band and pay. */
+const apg2Post = (code: string, id: string, postName: string, department: string, vacancies: string, minAge: number, maxAge: number, pay: string,
+  executive: boolean, provenance: DataProvenance, extra: Partial<PostRequirement> = {}): PostRequirement => ({
+  id, postName: `${postName} (Post Code ${code})`, department, payLevel: `Scale of Pay ₹${pay}`, payScale: `₹${pay.replace('-', ' – ')}`,
+  classification: executive ? 'Group-II Services — Executive Post' : 'Group-II Services — Non-Executive Post', minAge, maxAge,
+  provenance, ...extra,
+  postConditions: [`Vacancies: ${vacancies} (para 1.2; the break-up by zone or district, community, women, PBD and sports persons is in Annexure-I)`, ...(extra.postConditions || [])]
+});
+const apg2Row = (code: string, row: string, page = 1) => apg2(`prov-apg2-post-${code}`, page, `Para 1.2 — Post Code No. ${code}`, row);
+/** Post Codes 14–30 print their age and pay once, in a cell merged across all seventeen rows (p.2). */
+const apg2JoaRow = (code: string, dept: string, vacancies: string) =>
+  apg2(`prov-apg2-post-${code}`, 2, `Para 1.2 — Post Code No. ${code} (age and pay printed once for Post Codes 14–30)`,
+    `${code} Junior Office Assistant in ${dept} under A.P. Ministerial Service ${vacancies} … 18-44 25,220 - 80,910`);
+const APG2_ZONAL = 'Zonal cadre (Zones I–VI): 95% of each zone’s posts go to its local candidates under the Presidential Order 2025 (paras 6.1, 6.3)';
+const APG2_STATE = 'State cadre — the rule of local reservation does not apply (para 6.2)';
+const APG2_ESM = 'Non-Executive post: 2% horizontal reservation for Ex-Servicemen/Personnel (para 4.8)';
+const APG2_COMPUTER_RULE = (id: string, provenance: DataProvenance): RuleGroup => ({
+  id, operator: 'AND',
+  rules: [
+    { id: `${id}-deg`, ruleType: 'DEGREE_REQUIRED', operator: '=', ruleValue: ['Bachelor Degree'], statedAs: 'A degree in Commerce, Economics or Mathematics — or, by the proviso, any degree of a recognised University', category: 'GENERAL', provenance }
+  ],
+  childGroups: [{
+    id: `${id}-computer`, operator: 'OR',
+    rules: [
+      { id: `${id}-computer-degree`, ruleType: 'BRANCH_SPECIALIZATION', operator: 'IN', ruleValue: ['Computer Application', 'Computer Science', 'Information Technology', 'Computers'], category: 'GENERAL', provenance },
+      { id: `${id}-computer-cert`, ruleType: 'STATED_CONDITION', operator: '=', ruleValue: 'BTET certificate', statedAs: 'a pass in a certificate course of the (State) Board of Technical Education and Training, A.P. — Office Automation, PC Maintenance and Trouble Shooting, or Web designing', category: 'GENERAL', provenance }
+    ]
+  }]
+});
+const APG2_JOA: [string, string, string, string][] = [
+  ['14', 'post-appsc2-joa-industries', 'Commissionerate of Industries Department', '02 (01 CF)'],
+  ['15', 'post-appsc2-joa-health', 'A.P Public Health and Family Welfare Department', '03 (02 CF)'],
+  ['16', 'post-appsc2-joa-animal-husbandry', 'Director of Animal Husbandry Department', '01'],
+  ['17', 'post-appsc2-joa-prisons', 'DG, Prisons & Correctional Services Department', '01 CF'],
+  ['18', 'post-appsc2-joa-advocate-general', 'O/o Advocate General of A.P.', '01'],
+  ['19', 'post-appsc2-joa-rnb', 'Engineer-in-Chief, R&B Department', '01 CF'],
+  ['20', 'post-appsc2-joa-govt-exams', 'Directorate of Government Examinations Department', '05 (04 CF)'],
+  ['21', 'post-appsc2-joa-civil-supplies', 'Commissioner of Civil Supplies Department', '03 (02 CF)'],
+  ['22', 'post-appsc2-joa-ims', 'Director of Insurance & Medical Services Department', '02 (01 CF)'],
+  ['23', 'post-appsc2-joa-statistics', 'A.P Economics and Statistics Department', '03 CF'],
+  ['24', 'post-appsc2-joa-prosecutions', 'Director of Prosecutions Department', '01'],
+  ['25', 'post-appsc2-joa-boilers', 'Director of Boilers Department', '01 CF'],
+  ['26', 'post-appsc2-joa-phme', 'A.P. Public Health & Municipal Engineering Department', '01 CF'],
+  ['27', 'post-appsc2-joa-school-education', 'Commissioner of School Education Department', '02 CF'],
+  ['28', 'post-appsc2-joa-higher-education', 'Commissioner of Higher Education (TE)', '01'],
+  ['29', 'post-appsc2-joa-agriculture', 'Director of Agriculture Department', '02 (01 CF)'],
+  ['30', 'post-appsc2-joa-municipal-admin', 'the Commissioner and Director of Municipal Administration', '01 CF']
+];
+const apg2Vacancies = (printed: string) => printed.replace(/^(\d+) CF$/, '$1 (carried forward)').replace(/\((\d+) CF\)/, '($1 carried forward)');
+
+/** Annexure-II's syllabus, one row per printed heading or numbered item:
+ *  [slug, stage, paper, part, subject, topic name, page, the item's opening words as printed, sub-topics]. */
+type Apg2SyllabusRow = [string, 'S' | 'M' | 'C', string, string, string, string, number, string, string[]];
+const APG2_STAGE_OF: Record<'S' | 'M' | 'C', string> = { S: APG2_SCREENING, M: APG2_MAINS, C: APG2_CPT };
+const APG2_PAPERS: Record<string, { title: string; label: string }> = {
+  'S-GSMA': { title: 'GENERAL STUDIES AND MENTAL ABILITY (150M) — 150 questions, 150 minutes', label: 'General Studies & Mental Ability' },
+  'M-I': { title: 'PAPER –I (150M) — 150 questions, 150 minutes', label: 'Paper-I' },
+  'M-II': { title: 'PAPER –II (150M) — 150 questions, 150 minutes', label: 'Paper-II' },
+  'C': { title: 'Syllabus for Computer Proficiency Test — Practical Type, 60 minutes, 100 marks (qualifying)', label: 'Computer Proficiency Test' }
+};
+const APG2_SYLLABUS_ROWS: Apg2SyllabusRow[] = [
+  // ---- Screening Test: General Studies & Mental Ability (pp. 42–43)
+  ['s-hist-anc', 'S', 'S-GSMA', 'INDIAN HISTORY (30M)', 'Indian History', 'Ancient History', 42,
+    'Ancient History: Salient features of Indus Valley Civilization and Vedic age - Emergence of Buddhism and Jainism - Mauryan Empire and Gupta Empire: Their administration, Socio-Economic and Religious Conditions, Art and Architecture, Literature - Harshavardhana and his Achievements.',
+    ['Salient features of the Indus Valley Civilization and the Vedic age', 'Emergence of Buddhism and Jainism', 'The Mauryan and Gupta Empires: administration, socio-economic and religious conditions, art and architecture, literature', 'Harshavardhana and his achievements']],
+  ['s-hist-med', 'S', 'S-GSMA', 'INDIAN HISTORY (30M)', 'Indian History', 'Medieval History', 42,
+    'Medieval History: The Chola Administrative System - Delhi Sultanate and The Mughal Empire: Their Administration, Socio-Economic and Religious Conditions, Art and Architecture, Language and Literature - Bhakti and Sufi Movements - Shivaji and the rise of Maratha Empire -Advent of Europeans.',
+    ['The Chola administrative system', 'The Delhi Sultanate and the Mughal Empire: administration, socio-economic and religious conditions, art and architecture, language and literature', 'Bhakti and Sufi movements', 'Shivaji and the rise of the Maratha Empire', 'Advent of the Europeans']],
+  ['s-hist-mod', 'S', 'S-GSMA', 'INDIAN HISTORY (30M)', 'Indian History', 'Modern History', 42,
+    'Modern History: 1857 Revolt and its Impact - Rise and Consolidation of British Power in India - Changes in Administration, Social and Cultural Spheres - Social and Religious Reform Movements in the 19th and 20th Century - Indian National Movement: it\'s various stages and important contributors and contributions from different parts of the country - Post Independence Consolidation and Reorganization within the country.',
+    ['The 1857 Revolt and its impact', 'Rise and consolidation of British power in India', 'Changes in administration and in the social and cultural spheres', 'Social and religious reform movements in the 19th and 20th centuries', 'The Indian National Movement: its stages, and important contributors and contributions from different parts of the country', 'Post-independence consolidation and reorganization within the country']],
+  ['s-geo-phy', 'S', 'S-GSMA', 'GEOGRAPHY (30M)', 'Geography', 'General and Physical Geography', 43,
+    'General and Physical Geography: The Earth in our Solar System - Interior of the Earth - Major Landforms and their features - Climate:Structure and Composition of Atmosphere - Ocean Water: Tides, Waves, Currents - India and Andhra Pradesh: Major Physiographic features, Climate, Drainage System, Soils and Vegetation - Natural Hazards and Disasters and their Management.',
+    ['The Earth in our solar system; interior of the Earth', 'Major landforms and their features', 'Climate: structure and composition of the atmosphere', 'Ocean water: tides, waves, currents', 'India and Andhra Pradesh: major physiographic features, climate, drainage system, soils and vegetation', 'Natural hazards and disasters and their management']],
+  ['s-geo-eco', 'S', 'S-GSMA', 'GEOGRAPHY (30M)', 'Geography', 'Economic Geography of India and AP', 43,
+    'Economic Geography of India and AP: Natural resources and their distribution - Agriculture and Agro based Activities - Distribution of Major Industries and Major Industrial Regions. Transport, Communication,Tourism and Trade.',
+    ['Natural resources and their distribution', 'Agriculture and agro-based activities', 'Distribution of major industries and major industrial regions', 'Transport, communication, tourism and trade']],
+  ['s-geo-hum', 'S', 'S-GSMA', 'GEOGRAPHY (30M)', 'Geography', 'Human Geography of India and AP', 43,
+    'Human Geography of India and AP: Human Development - Demographics - Urbanization and Migration - Racial, Tribal, Religious and Linguistic groups.',
+    ['Human development', 'Demographics', 'Urbanization and migration', 'Racial, tribal, religious and linguistic groups']],
+  ['s-soc-str', 'S', 'S-GSMA', 'INDIAN SOCIETY (30M)', 'Indian Society', 'Structure of Indian Society', 43,
+    'Structure of Indian Society: Family, Marriage, Kinship, Caste, Tribe,Ethnicity, Religion and Women',
+    ['Family', 'Marriage', 'Kinship', 'Caste', 'Tribe', 'Ethnicity', 'Religion', 'Women']],
+  ['s-soc-iss', 'S', 'S-GSMA', 'INDIAN SOCIETY (30M)', 'Indian Society', 'Social Issues', 43,
+    'Social Issues: Casteism, Communalism and Regionalisation, Crime against Women, Child Abuse and Child Labour, Youth Unrest and Agitation',
+    ['Casteism, communalism and regionalisation', 'Crime against women', 'Child abuse and child labour', 'Youth unrest and agitation']],
+  ['s-soc-wel', 'S', 'S-GSMA', 'INDIAN SOCIETY (30M)', 'Indian Society', 'Welfare Mechanism', 43,
+    'Welfare Mechanism: Public Policies and Welfare Programmes, Constitutional and Statutory Provisions for Schedule Castes, Schedule Tribes, Minorities, BCs, Women, Disabled and Children.',
+    ['Public policies and welfare programmes', 'Constitutional and statutory provisions for Scheduled Castes, Scheduled Tribes, minorities, BCs, women, the disabled and children']],
+  ['s-ca', 'S', 'S-GSMA', 'CURRENT AFFAIRS (30M)', 'Current Affairs', 'Major Current Events and Issues', 43,
+    'Major Current Events and Issues pertaining to - International, - National and - State of Andhra Pradesh',
+    ['International', 'National', 'State of Andhra Pradesh']],
+  ['s-ma-log', 'S', 'S-GSMA', 'MENTAL ABILITY (30M)', 'Mental Ability', 'Logical Reasoning (Deductive, Inductive, Abductive)', 43,
+    'Logical Reasoning (Deductive, Inductive, Abductive): Statement and Assumptions, Statement and Argument, Statement and Conclusion, Statement and Courses of Action.',
+    ['Statement and assumptions', 'Statement and argument', 'Statement and conclusion', 'Statement and courses of action']],
+  ['s-ma-men', 'S', 'S-GSMA', 'MENTAL ABILITY (30M)', 'Mental Ability', 'Series, Coding, Relations and Shapes', 43,
+    'Mental Ability: Number Series, Letter Series, Odd Man out, Coding -Decoding, Problems relating to Relations, Shapes and their Sub Sections.',
+    ['Number series', 'Letter series', 'Odd man out', 'Coding–decoding', 'Problems relating to relations', 'Shapes and their sub-sections']],
+  ['s-ma-num', 'S', 'S-GSMA', 'MENTAL ABILITY (30M)', 'Mental Ability', 'Basic Numeracy and Data Analysis', 43,
+    'Basic Numeracy: Number System, Order of Magnitude, Averages, Ratio and Proportion, Percentage, Simple and Compound Interest, Time and Work and Time and Distance. Data Analysis (Tables, bar diagram, Line graph, Pie-chart).',
+    ['Number system; order of magnitude', 'Averages', 'Ratio and proportion', 'Percentage', 'Simple and compound interest', 'Time and work; time and distance', 'Data analysis: tables, bar diagrams, line graphs, pie charts']],
+  // ---- Main Examination, Paper-I (pp. 43–44)
+  ['m1a-1', 'M', 'M-I', 'SECTION- A SOCIAL AND CULTURAL HISTORY OF ANDHRA PRADESH (75M)', 'Social and Cultural History of Andhra Pradesh', 'Pre-Historic Cultures to the Andhra Cholas', 43,
+    '1. Pre - Historic Cultures - The Satavahanas, The Ikshvakus: Socio - Economic and Religious Conditions, Literature, Art and Architecture - The Vishnukundins, The Eastern Chalukyas of Vengi, Andhra Cholas: Society, Religion, Telugu Language, Art and Architecture.',
+    ['Pre-historic cultures', 'The Satavahanas and the Ikshvakus: socio-economic and religious conditions, literature, art and architecture', 'The Vishnukundins, the Eastern Chalukyas of Vengi and the Andhra Cholas: society, religion, Telugu language, art and architecture']],
+  ['m1a-2', 'M', 'M-I', 'SECTION- A SOCIAL AND CULTURAL HISTORY OF ANDHRA PRADESH (75M)', 'Social and Cultural History of Andhra Pradesh', 'Andhradesa between the 11th and 16th Centuries A.D.', 43,
+    '2. Various Major and minor dynasties that ruled Andhradesa between 11th and 16th centuries A.D. - Socio - Religious and Economic Conditions, Growth of Telugu Language and Literature, Art and Architecture in Andhradesa between 11th to 16th centuries A.D.',
+    ['Major and minor dynasties that ruled Andhradesa between the 11th and 16th centuries A.D.', 'Socio-religious and economic conditions', 'Growth of Telugu language and literature', 'Art and architecture']],
+  ['m1a-3', 'M', 'M-I', 'SECTION- A SOCIAL AND CULTURAL HISTORY OF ANDHRA PRADESH (75M)', 'Social and Cultural History of Andhra Pradesh', 'The Europeans, Company Rule and the Nationalist Movement in Andhra', 44,
+    '3. Advent of Europeans - Trade centers - Andhra under the Company - 1857 Revolt and its Impact on Andhra - Establishment of British Rule - Socio - Cultural Awakening, Justice Party/Self Respect Movement - Growth of Nationalist Movement in Andhra between 1885 to 1947',
+    ['Advent of the Europeans; trade centres; Andhra under the Company', 'The 1857 Revolt and its impact on Andhra; establishment of British rule', 'Socio-cultural awakening; the Justice Party / Self-Respect Movement', 'Growth of the nationalist movement in Andhra, 1885–1947', 'Role of socialists and communists; anti-zamindari and kisan movements', 'Nationalist poetry, revolutionary literature, Nataka Samasthalu and women’s participation']],
+  ['m1a-4', 'M', 'M-I', 'SECTION- A SOCIAL AND CULTURAL HISTORY OF ANDHRA PRADESH (75M)', 'Social and Cultural History of Andhra Pradesh', 'The Andhra Movement and the Formation of Andhra State, 1953', 44,
+    '4. Origin and Growth of Andhra Movement - Role of Andhra Mahasabhas - Prominent Leaders - Events leading to the formation of Andhra State 1953 - Role of Press and News Papers in the Andhra Movement - Role of Library Movement and Folk and Tribal Culture.',
+    ['Origin and growth of the Andhra Movement', 'Role of the Andhra Mahasabhas; prominent leaders', 'Events leading to the formation of Andhra State, 1953', 'Role of the press and newspapers in the Andhra Movement', 'Role of the library movement; folk and tribal culture']],
+  ['m1a-5', 'M', 'M-I', 'SECTION- A SOCIAL AND CULTURAL HISTORY OF ANDHRA PRADESH (75M)', 'Social and Cultural History of Andhra Pradesh', 'The Formation of Andhra Pradesh and Events of 1956–2014', 44,
+    '5. Events leading to the Formation of Andhra Pradesh State - Visalandhra Mahasabha - States Reorganization Commission and its Recommendations - Gentlemen Agreement - Important Social and Cultural Events between 1956 to 2014.',
+    ['Events leading to the formation of Andhra Pradesh State', 'The Visalandhra Mahasabha', 'The States Reorganization Commission and its recommendations', 'The Gentlemen’s Agreement', 'Important social and cultural events, 1956–2014']],
+  ['m1b-6', 'M', 'M-I', 'SECTION – B INDIAN CONSTITUTION (75M)', 'Indian Constitution', 'Nature and Salient Features of the Indian Constitution', 44,
+    '6. Nature of Indian Constitution - Constitutional Development - Salient features of Indian Constitution - Preamble - Fundamental Rights, Directive Principles of State Policy and their relationship - Fundamental Duties - Amendment of the Constitution- Basic Structure of the Constitution.',
+    ['Nature of the Indian Constitution; constitutional development', 'Salient features; the Preamble', 'Fundamental Rights, Directive Principles of State Policy and their relationship', 'Fundamental Duties', 'Amendment of the Constitution; the Basic Structure']],
+  ['m1b-7', 'M', 'M-I', 'SECTION – B INDIAN CONSTITUTION (75M)', 'Indian Constitution', 'Structure and Functions of the Indian Government', 44,
+    '7. Structure and Functions of Indian Government - Legislative, Executive and Judiciary - Types of Legislatures: Unicameral, Bicameral - Executive - Parliamentary - Judiciary - Judicial review - Judicial Activism.',
+    ['Legislature, executive and judiciary', 'Types of legislatures: unicameral, bicameral', 'The parliamentary executive', 'The judiciary: judicial review, judicial activism']],
+  ['m1b-8', 'M', 'M-I', 'SECTION – B INDIAN CONSTITUTION (75M)', 'Indian Constitution', 'Union–State Distribution of Powers and Constitutional Bodies', 44,
+    '8. Distribution of Legislative and Executive Powers between the Union and the States; Legislative, Administrative and Financial Relations between the Union and the States - Powers and Functions of Constitutional Bodies - Human Rights Commission - RTI - Lokpal and Lok Ayukta.',
+    ['Distribution of legislative and executive powers between the Union and the States', 'Legislative, administrative and financial relations between the Union and the States', 'Powers and functions of constitutional bodies', 'Human Rights Commission; RTI; Lokpal and Lok Ayukta']],
+  ['m1b-9', 'M', 'M-I', 'SECTION – B INDIAN CONSTITUTION (75M)', 'Indian Constitution', 'Centre–State Relations, Political Parties and Elections', 44,
+    '9. Center-State Relations - Need for Reforms - Rajmannar Committee, Sarkaria Commission, M.M.Punchchi Commission - Unitary and Federal features of Indian Constitution - Indian Political Parties - Party System in India - Recognition of National and State Parties - Elections and Electoral Reforms - Anti-Defection Law.',
+    ['Centre–State relations and the need for reforms: the Rajamannar Committee, the Sarkaria Commission, the M.M. Punchhi Commission', 'Unitary and federal features of the Constitution', 'Indian political parties; the party system; recognition of national and State parties', 'Elections and electoral reforms; the Anti-Defection Law']],
+  ['m1b-10', 'M', 'M-I', 'SECTION – B INDIAN CONSTITUTION (75M)', 'Indian Constitution', 'Centralization vs Decentralization; the 73rd and 74th Amendments', 44,
+    '10. Centralization Vs Decentralization - Community Development Programme - Balwant Rai Mehta, Ashok Mehta Committees - 73rd and74th Constitutional Amendment Acts and their Implementation.',
+    ['Centralization vs decentralization', 'The Community Development Programme', 'The Balwant Rai Mehta and Ashok Mehta Committees', 'The 73rd and 74th Constitutional Amendment Acts and their implementation']],
+  // ---- Main Examination, Paper-II (pp. 44–46)
+  ['m2a-1', 'M', 'M-II', 'SECTION – A INDIAN AND AP ECONOMY (75M)', 'Indian and AP Economy', 'Structure of Indian Economy, Economic Planning and Policy', 44,
+    '1. Structure of Indian Economy, Economic Planning and Policy: National Income of India: Concept and Measurement of National Income Occupational Pattern and Sectoral Distribution of Income in India',
+    ['National income of India: concept and measurement', 'Occupational pattern and sectoral distribution of income', 'Economic growth and economic development', 'Strategy of planning in India', 'New Economic Reforms, 1991', 'Decentralization of financial resources; NITI Aayog']],
+  ['m2a-2', 'M', 'M-II', 'SECTION – A INDIAN AND AP ECONOMY (75M)', 'Indian and AP Economy', 'Money, Banking, Public Finance and Foreign Trade', 44,
+    '2. Money, Banking, Public Finance and Foreign Trade: Functions and Measures of Money Supply – Reserve Bank of India (RBI): Functions, Monetary Policy and Control of Credit',
+    ['Functions and measures of money supply', 'Reserve Bank of India: functions, monetary policy and control of credit', 'Indian banking: structure, development and reforms', 'Inflation: causes and remedies', 'India’s fiscal policy: fiscal imbalance, deficit finance and fiscal responsibility', 'The Indian tax structure; GST; the recent Indian budget', 'India’s balance of payments; FDI']],
+  ['m2a-3', 'M', 'M-II', 'SECTION – A INDIAN AND AP ECONOMY (75M)', 'Indian and AP Economy', 'Agricultural, Industrial and Services Sectors in the Indian Economy', 45,
+    '3. Agricultural Sector, Industrial Sector and Services in Indian Economy: Indian Agriculture: Cropping Pattern, Agricultural Production and Productivity',
+    ['Indian agriculture: cropping pattern, production and productivity', 'Agricultural finance and marketing: issues and initiatives', 'Agricultural pricing and policy: MSP, procurement, issue price and distribution', 'Industrial development: patterns and problems; New Industrial Policy, 1991; disinvestment; ease of doing business', 'Industrial sickness: causes, consequences and remedial measures', 'The services sector: growth and contribution; the role of the IT and ITES industry']],
+  ['m2a-4', 'M', 'M-II', 'SECTION – A INDIAN AND AP ECONOMY (75M)', 'Indian and AP Economy', 'Structure of the Andhra Pradesh Economy and Public Finance', 45,
+    '4.Structure of Andhra Pradesh Economy and Public Finance: Structure and Growth of AP Economy: Gross State Domestic Product (GSDP) and Sectoral Contribution, AP Per Capita Income (PCI)',
+    ['Structure and growth of the AP economy: GSDP and sectoral contribution; per capita income', 'AP State revenue: tax and non-tax revenue', 'AP State expenditure, debts and interest payments', 'Central assistance; projects of external assistance', 'The recent AP budget']],
+  ['m2a-5', 'M', 'M-II', 'SECTION – A INDIAN AND AP ECONOMY (75M)', 'Indian and AP Economy', 'Agriculture, Industry and Services in Andhra Pradesh', 45,
+    '5.Agriculture and Allied Sector, Industrial Sector and Services Sector of Andhra Pradesh: Production Trends of Agriculture and Allied Sectors – Cropping Pattern –Rural Credit Cooperatives – Agricultural Marketing',
+    ['Production trends of agriculture and allied sectors; cropping pattern', 'Rural credit cooperatives; agricultural marketing', 'Strategies, schemes and programmes for agriculture and allied sectors, including horticulture, animal husbandry, fisheries and forests', 'Growth and structure of industries; the recent AP Industrial Development Policy; single window mechanism; industrial incentives; MSMEs; industrial corridors', 'Structure and growth of the services sector; IT, electronics and communications in AP; the recent AP IT Policy']],
+  ['m2b-1', 'M', 'M-II', 'SECTION- B SCIENCE AND TECHNOLOGY (75M)', 'Science and Technology', 'Technology Missions, Policies and Applications', 45,
+    '1.Technology Missions, Policies and Applications: National S&T Policy: Recent Science, Technology and Innovation Policy, and National Strategies and Missions, Emerging Technology Frontiers',
+    ['National S&T policy: the recent Science, Technology and Innovation Policy; national strategies and missions; emerging technology frontiers', 'Space technology: India’s launch vehicles, recent satellite launches and their applications, space science missions', 'Defence technology: DRDO’s structure, vision and mission and the technologies it developed; IGMDP', 'ICT: National Policy on Information Technology; Digital India Mission; e-governance programmes and services; cyber security concerns; National Cyber Security Policy', 'Nuclear technology: Indian nuclear reactors and power plants; applications of radioisotopes; India’s nuclear programme']],
+  ['m2b-2', 'M', 'M-II', 'SECTION- B SCIENCE AND TECHNOLOGY (75M)', 'Science and Technology', 'Energy Management', 45,
+    '2.Energy Management: Policy and Projections: Installed Energy Capacities and Demand in India - National Energy Policy - National Policy on Biofuels - Bharat Stage Norms',
+    ['Installed energy capacities and demand in India', 'National Energy Policy; National Policy on Biofuels; Bharat Stage norms', 'Non-renewable and renewable energy: sources and installed capacities in India', 'New initiatives, recent programmes, schemes and achievements in renewable energy']],
+  ['m2b-3', 'M', 'M-II', 'SECTION- B SCIENCE AND TECHNOLOGY (75M)', 'Science and Technology', 'Ecosystem and Biodiversity', 45,
+    '3.Ecosystem and Biodiversity: Ecology and Ecosystem: Basic concepts of Ecology, Ecosystem: Components and Types',
+    ['Ecology and ecosystems: basic concepts, components and types', 'Biodiversity: meaning, components, hotspots, loss and conservation — methods, recent plans, targets, conventions and protocols', 'Wildlife conservation: CITES and endangered species with reference to India', 'Biosphere reserves; India’s recent wildlife conservation efforts, projects, acts and initiatives']],
+  ['m2b-4', 'M', 'M-II', 'SECTION- B SCIENCE AND TECHNOLOGY (75M)', 'Science and Technology', 'Waste Management and Pollution Control', 46,
+    '4.Waste Management and Pollution Control: Solid Waste: Solid Wastes and their Classification – Methods of Disposal and Management of Solid Wastes in India',
+    ['Solid wastes: classification, disposal and management in India', 'Environmental pollution: types, sources and impacts', 'Pollution control, regulation and alternatives: recent projects, acts and initiatives', 'Impact of transgenics on the environment and their regulation', 'Eco-friendly technologies in agriculture; bioremediation: types and scope in India']],
+  ['m2b-5', 'M', 'M-II', 'SECTION- B SCIENCE AND TECHNOLOGY (75M)', 'Science and Technology', 'Environment and Health', 46,
+    '5.Environment and Health: Environment Challenges: Global Warming, Climate Change, Acid Rain, Ozone Layer Depletion, Ocean Acidification',
+    ['Environmental challenges: global warming, climate change, acid rain, ozone layer depletion, ocean acidification', 'Recent international initiatives, protocols and conventions on climate change, and India’s participation and role', 'Sustainable development: meaning, nature, scope, components and goals', 'Health: recent trends in disease burden; epidemic and pandemic challenges; preparedness and response; healthcare delivery and outcomes; recent public health initiatives']],
+  // ---- Computer Proficiency Test (pp. 46–48)
+  ['c-a1', 'C', 'C', 'PART-A', 'Computer Proficiency Test (Qualifying)', 'Introduction to Computers', 46,
+    '1. INTRODUCTION TO COMPUTERS: Introduction to Computers - Components and their classification - Peripheral devices and their purpose.',
+    ['Components and their classification; peripheral devices and their purpose', 'Input devices', 'Output devices', 'Secondary storage devices', 'Computing concepts: data, information, RAM, ROM, control unit, memory unit, ALU']],
+  ['c-a2', 'C', 'C', 'PART-A', 'Computer Proficiency Test (Qualifying)', 'Computer Software Types', 46,
+    '2. COMPUTER SOFTWARE TYPES: System Software, Application Software, Embedded software, Proprietary Software, Open source software (their purpose and characteristics only).',
+    ['System, application and embedded software', 'Proprietary and open source software']],
+  ['c-a3', 'C', 'C', 'PART-A', 'Computer Proficiency Test (Qualifying)', 'Operating System', 46,
+    '3. OPERATING SYSTEM: Purpose of operating system, Single User and Multi User Operating Systems with Examples.',
+    ['Purpose of an operating system', 'Single-user and multi-user operating systems']],
+  ['c-a4', 'C', 'C', 'PART-A', 'Computer Proficiency Test (Qualifying)', 'Windows Operating System', 46,
+    '4. WINDOWS OPERATING SYSTEM: Interfacing Graphical User Interface (GUI), Differences between Character User Interface (CUI) and Graphical User Interface(GUI)',
+    ['The graphical user interface; CUI and GUI compared', 'Working with files and folders', 'Running applications', 'Setting up a printer, webcam, scanner and other peripherals']],
+  ['c-a5', 'C', 'C', 'PART-A', 'Computer Proficiency Test (Qualifying)', 'Linux / Mac OS (basic concepts)', 47,
+    '5. LINUX/MAC OS (only basic concepts): Introduction to Linux - Features and advantages of Linux, File handling commands, directory handling commands',
+    ['Linux: features, file and directory handling commands, user management, file permissions', 'Mac OS: introduction, advantages, basic commands']],
+  ['c-a6', 'C', 'C', 'PART-A', 'Computer Proficiency Test (Qualifying)', 'Internet Concepts (basic concepts)', 47,
+    '6. INTERNET CONCEPTS (only basic concepts): Minimum Hardware and Software Requirements for a system to use internet, Communication Protocols and Facilities - Various browsers',
+    ['Hardware and software needed to use the internet', 'Communication protocols and facilities; browsers', 'IP addresses; connecting a system to a network', 'Uploading and downloading files']],
+  ['c-a7', 'C', 'C', 'PART-A', 'Computer Proficiency Test (Qualifying)', 'Electronic Mail (basic concepts)', 47,
+    '7. ELECTRONIC MAIL (only basic concepts): Sending and receiving mails, Basic E-Mail Functions',
+    ['Sending and receiving mail; basic e-mail functions', 'Finding e-mail addresses; mailing lists and list servers']],
+  ['c-a8', 'C', 'C', 'PART-A', 'Computer Proficiency Test (Qualifying)', 'World Wide Web (basic concepts)', 47,
+    '8. WORLD WIDE WEB (only basic concepts): WWW advantages of the Web - how to navigate with the Web - Web Searching.',
+    ['Advantages of the Web', 'Navigating the Web', 'Web searching']],
+  ['c-b1', 'C', 'C', 'PART – B', 'Computer Proficiency Test (Qualifying)', 'Office Suite', 47,
+    '1. OFFICE SUITE: MS OFFICE or any open source office like Libre Office /Apache Open Office Neo office for Windows/Linux/Macintosh Apple Computer (MAC)OS.',
+    []],
+  ['c-b2', 'C', 'C', 'PART – B', 'Computer Proficiency Test (Qualifying)', 'Getting Started with Office', 47,
+    '2. GETTING STARTED WITH OFFICE: Introduction to Office Software- Starting and Exiting the Office Applications - Introducing the Office Shortcut Bar - Customizing Office Shortcut Bar.',
+    ['Starting and exiting the office applications', 'The office shortcut bar and customising it']],
+  ['c-b3', 'C', 'C', 'PART – B', 'Computer Proficiency Test (Qualifying)', 'File Operations in the Office', 47,
+    '3. FILE OPERATIONS IN THE OFFICE: Common Office Tools and Techniques - Opening An Application - Creating Files - Entering And Editing Text - Saving Files - Opening Files - Closing a File',
+    ['Creating, opening, saving and closing files', 'Entering and editing text', 'Managing files with the office applications']],
+  ['c-b4', 'C', 'C', 'PART – B', 'Computer Proficiency Test (Qualifying)', 'Tools in the Office Applications', 47,
+    '4. TOOLS IN THE OFFICE APPLICATIONS: Key Combinations - Cut, Copy and Paste - Drag And Drop Editing - Menu Bars And Toolbars - Undo and - Redo - Spell Checking - Auto Correct - Find and Replace',
+    ['Key combinations; cut, copy and paste; drag-and-drop editing', 'Menu bars and toolbars; undo and redo', 'Spell checking, auto correct, find and replace', 'Help, templates and wizards']],
+  ['c-b5', 'C', 'C', 'PART – B', 'Computer Proficiency Test (Qualifying)', 'Word Processing', 47,
+    '5. WORD PROCESSING (MS WORD or its equivalent in Libre office /Apache Open Office / Neo office for Windows/s/Linux/Mac OS): Starting Word',
+    ['Creating, opening, typing, selecting, formatting and saving documents', 'Page setup, print preview and printing; views of a document', 'Headers, footers, page numbers, footnotes, symbols, index, tabs', 'Tables, sorting, formulas; graphics, pictures, WordArt, charts', 'Bullets, borders, shading, columns, styles; spelling and grammar', 'Templates, macros, keyboard shortcuts, mail merge']],
+  ['c-b6', 'C', 'C', 'PART – B', 'Computer Proficiency Test (Qualifying)', 'Spreadsheet', 48,
+    '6. SPREAD SHEET (MS Excel or its equivalent in Libre Office / Apache Open Office / Neo office for Windows/Linux/Mac OS): Features Of Excel - Excel worksheet - Selecting Cell - Navigating With The Mouse And Keyboard',
+    ['Worksheets: selecting, entering and editing; protecting documents and cells', 'Formulas, cell references and functions; auto fill', 'Formatting: column widths, row heights, styles, borders, colours, page breaks', 'Sorting, subtotals; using a worksheet as a database; CSV files', 'Charts and graphics; macros']],
+  ['c-b7', 'C', 'C', 'PART – B', 'Computer Proficiency Test (Qualifying)', 'Presentation Software', 48,
+    '7. PRESENTATION SOFTWARE (MS Power Point or its equivalent in Libre Office/Apache Open office/Neo office for Windows/Linux/Mac Os): Introduction - Starting Presentation Software - Views in Presentation Software - Slides',
+    ['Views, slides, colour schemes and formatting', 'Creating a presentation: wizards, masters, templates, a blank presentation', 'Working with text; images, clip art, drawing, multimedia', 'Animation, transitions and timings; setting up and running the slide show']]
+];
+
+const APG2_SYLLABUS_TOPICS: SyllabusTopic[] = APG2_SYLLABUS_ROWS.map(([slug, stage, paper, part, subject, topicName, page, excerpt, subtopics]) => ({
+  id: `syl-appsc2-${slug}`, subject, tier: APG2_STAGE_OF[stage], topicName,
+  ...(subtopics.length ? { subtopics } : {}),
+  weightagePercentage: 0, avgQuestions: 0, isHighYield: false,
+  officialProvenance: apg2(`prov-syl-appsc2-${slug}`, page, `Annexure-II — ${APG2_STAGE_OF[stage]}, ${APG2_PAPERS[paper].label}, ${part}`, excerpt)
+}));
+
+/** Annexure-II in its own layout: stage → paper → part → item. */
+const APG2_SYLLABUS_TREE: ExamSyllabusNode[] = (['S', 'M', 'C'] as const).map((stage, si) => {
+  const rows = APG2_SYLLABUS_ROWS.filter(r => r[1] === stage);
+  const papers = Array.from(new Set(rows.map(r => r[2])));
+  return {
+    id: `tree-appsc2-${stage.toLowerCase()}`, levelLabel: 'Stage', order: si + 1, status: 'VERIFIED',
+    title: stage === 'S' ? 'SYLLABUS FOR SCREENING TEST' : stage === 'M' ? 'SYLLABUS FOR MAIN EXAMINATION' : 'SCHEME & SYLLABUS OF THE COMPUTER PROFICIENCY TEST (CPT)',
+    scope: [{ kind: 'STAGE', label: APG2_STAGE_OF[stage] }],
+    provenance: stage === 'S' ? apg2P_syllabusScreening : stage === 'M' ? apg2P_mainsP1 : apg2P_schemeCpt,
+    children: papers.map((paper, pi) => {
+      const own = rows.filter(r => r[2] === paper);
+      const parts = Array.from(new Set(own.map(r => r[3])));
+      const item = (r: Apg2SyllabusRow, i: number): ExamSyllabusNode => ({
+        id: `tree-syl-appsc2-${r[0]}`, title: r[5], levelLabel: 'Item', order: i + 1, status: 'VERIFIED',
+        ...(r[8].length ? { note: r[8].join('; ') } : {}),
+        provenance: APG2_SYLLABUS_TOPICS.find(t => t.id === `syl-appsc2-${r[0]}`)!.officialProvenance
+      });
+      return {
+        id: `tree-appsc2-${paper.toLowerCase()}`, title: APG2_PAPERS[paper].title, levelLabel: 'Paper', order: pi + 1, status: 'VERIFIED',
+        scope: [{ kind: 'PAPER', label: APG2_PAPERS[paper].label }],
+        provenance: paper === 'M-II' ? apg2P_mainsP2 : undefined,
+        children: parts.map((part, ki) => ({
+          id: `tree-appsc2-${paper.toLowerCase()}-${ki + 1}`, title: part, levelLabel: stage === 'S' ? 'Subject' : stage === 'M' ? 'Section' : 'Part', order: ki + 1, status: 'VERIFIED',
+          children: own.filter(r => r[3] === part).map(item)
+        }))
+      };
+    })
+  };
+});
+
+/** A paper of the Main Examination as Annexure-II prints it: objective, 150 questions, 150 minutes, 150 marks. */
+const apg2MainsPaper = (id: string, code: string, name: string, order: number, sections: [string, string][]): ExamPatternNode => ({
+  id, level: 'PAPER', levelLabel: 'Paper', code, name, order, status: 'VERIFIED', questions: 150, marks: 150, durationMinutes: 150,
+  questionType: 'Objective type', negativeFractionOfMarks: 1 / 3, provenance: apg2P_schemeMains,
+  children: sections.map(([sectionCode, sectionName], i) => ({
+    id: `${id}-${sectionCode.toLowerCase()}`, level: 'SECTION', levelLabel: 'Section', code: `Section-${sectionCode}`, name: sectionName, order: i + 1, status: 'VERIFIED', marks: 75,
+    provenance: code === 'Paper-I' ? apg2P_mainsP1 : apg2P_mainsP2
+  }))
+});
+const APG2_CPT_SECTION = 'Proficiency in Office Automation with usage of Computers and Associated Software';
+
+const APG2_APPLICATION_SIMULATOR: ApplicationSimulatorSpec = {
+  examId: 'exam-appsc-group2-2026',
+  portalName: 'APPSC Online Application Submission on psc.ap.gov.in',
+  portalUrl: APG2_SITE,
+  sourceDocumentTitle: APG2_DOCS.detailed.title,
+  sourceDocumentUrl: APG2_DOCS.detailed.url,
+  modelledOnNote:
+    'This mock follows the steps Para 8 of Notification No. 37/2026 sets out — log in with your OTPR ID, fill the application-specific data, Save & Submit, pay online, and the 7-day correction window after the last date. It is a practice form inside GovOS: nothing here reaches APPSC, and no application is submitted on your behalf.',
+  cleanSubmissionNote:
+    'No rule in Notification No. 37/2026 was broken by these answers. On the real portal, the details used for the fee and age relaxation are frozen once the payment form is submitted; on success a payment reference ID is sent by SMS and you can download the filled application PDF. Keep it.',
+  provenance: apg2P_steps,
+  modules: [
+    {
+      moduleNumber: 1,
+      cardName: 'STEP-I — One Time Profile Registration (OTPR)',
+      title: 'Log in with your OTPR ID and check your profile',
+      introduction: 'The application is filled from your OTPR. First-time applicants register their bio-data through OTPR; anyone may use “modify OTPR” before applying. OTPR itself is not an application for any post.',
+      noticeReference: 'Para 1.4, p.3; Para 8, STEP-I and NOTE 4, pp. 11–12',
+      fields: [
+        { id: 'otprPlan', label: 'Your OTPR details', kind: 'SELECT', defaultValue: 'READY',
+          options: [
+            { value: 'READY', label: 'They are correct — I will apply with them' },
+            { value: 'MODIFY_FIRST', label: 'I will “modify OTPR”, save it, and then apply' },
+            { value: 'CHANGE_AFTER', label: 'I will correct my OTPR details after applying' }
+          ],
+          noteFromNotice: 'The OTPR data displayed when you submit is what counts for this notification (Para 8, NOTE 4).' },
+        { id: 'nativity', label: 'You belong to', kind: 'RADIO', defaultValue: 'AP',
+          options: [{ value: 'AP', label: 'Andhra Pradesh' }, { value: 'OTHER_STATE', label: 'Another State' }],
+          noteFromNotice: 'BCs, SCs, STs & EWS belonging to other States are not entitled for reservation (Para 4.14).' },
+        { id: 'category', label: 'Community', kind: 'SELECT', defaultValue: 'OC',
+          options: [
+            { value: 'OC', label: 'OC' }, { value: 'EWS', label: 'EWS' }, { value: 'BC', label: 'BC (A, B, C, D or E)' },
+            { value: 'SC', label: 'SC (Group I, II or III)' }, { value: 'ST', label: 'ST' }
+          ] },
+        { id: 'ageBand', label: 'Your age as on 01/07/2026', kind: 'SELECT', defaultValue: 'A21_30',
+          options: [
+            { value: 'U18', label: 'Under 18' }, { value: 'A18_20', label: '18 to 20' }, { value: 'A21_30', label: '21 to 30' },
+            { value: 'A31_44', label: '31 to 44' }, { value: 'O44', label: 'Over 44' }
+          ],
+          noteFromNotice: 'Minimum 18/21 years and maximum 30/44 years as on 01/07/2026 (Para 5.1, as read by the Corrigendum of 12.11.2026).' }
+      ]
+    },
+    {
+      moduleNumber: 2,
+      cardName: 'STEP-II and STEP-III — Fill Application',
+      title: 'Choose your post and fill the application-specific data',
+      introduction: 'Click “Online Application Submission” at the bottom right of the website and “Fill Application” against Notification No. 37/2026. Fill the qualification details, post preferences and examination centres. Only Save & Submit generates the payment link.',
+      noticeReference: 'Para 8, STEP-II and STEP-III, pp. 11–12; Para 3, pp. 3–5; Para 11, p.14',
+      fields: [
+        { id: 'post', label: 'The post you are applying for (your first preference)', kind: 'SELECT', defaultValue: 'PC04',
+          options: [
+            { value: 'PC01', label: '01 Municipal Commissioner Grade-III (21–44)' },
+            { value: 'PC02', label: '02 Deputy Mandal Parishad Development Officer (18–44)' },
+            { value: 'PC04', label: '04 Deputy Tahsildar (18–44)' },
+            { value: 'PC05', label: '05 Sub-Registrar Grade-II (18–44, as corrected on 12.11.2026)' },
+            { value: 'PC07', label: '07 Prohibition and Excise Sub-Inspector (18–30)' },
+            { value: 'PC08', label: '08 Assistant Section Officer (GAD) (18–44)' },
+            { value: 'PC09', label: '09 Assistant Section Officer (Finance Dept.) (18–44)' },
+            { value: 'PC10', label: '10 Assistant Section Officer (Law Dept.) (18–44)' },
+            { value: 'PC11', label: '11 Senior Accountant (HOD’s) (18–44)' },
+            { value: 'PC13', label: '13 Junior Accountant (HOD’s) (18–44)' },
+            { value: 'PC14_30', label: '14–30 Junior Office Assistant (18–44)' }
+          ],
+          noteFromNotice: 'Age bands and pay as printed in Para 1.2 (pp. 1–2).' },
+        { id: 'degreeSubject', label: 'Your Bachelor’s degree is in', kind: 'SELECT', defaultValue: 'OTHER',
+          options: [
+            { value: 'COMMERCE', label: 'Commerce' }, { value: 'ECONOMICS', label: 'Economics' }, { value: 'MATHEMATICS', label: 'Mathematics' },
+            { value: 'LAW', label: 'Law' }, { value: 'OTHER', label: 'Another subject' }
+          ],
+          noteFromNotice: 'Held on the date of the detailed notification, 10/11/2026 (Para 3).' },
+        { id: 'computerQual', label: 'Computer qualification', kind: 'SELECT', defaultValue: 'NONE',
+          options: [
+            { value: 'BTET_CERT', label: 'A Board of Technical Education and Training, A.P. certificate: Office Automation, PC Maintenance and Trouble Shooting, or Web designing' },
+            { value: 'COMPUTER_DEGREE', label: 'B.C.A., B.Sc./B.Com./B.A. (Comp.), or B.Tech/B.E. with Computer Science or IT' },
+            { value: 'NONE', label: 'Neither' }
+          ],
+          noteFromNotice: 'Needed for Senior Accountant and Junior Accountant (Post Codes 11, 12 and 13; Para 3, pp. 4–5).' },
+        { id: 'centres', label: 'Examination centres', kind: 'RADIO', defaultValue: 'BOTH',
+          options: [
+            { value: 'BOTH', label: 'Three preferences for the Screening Test and for the Main Examination' },
+            { value: 'SCREENING_ONLY', label: 'Centres for the Screening Test now; Mains centres later' }
+          ],
+          noteFromNotice: 'Both are held in all District Centres; the Commission may allot any centre (Para 11.1–11.2).' },
+        { id: 'submitAction', label: 'When the form is filled, you click', kind: 'RADIO', defaultValue: 'SAVE_SUBMIT',
+          options: [{ value: 'SAVE_SUBMIT', label: 'Save & Submit' }, { value: 'SAVE', label: 'Save' }] }
+      ]
+    },
+    {
+      moduleNumber: 3,
+      cardName: 'Payment Process and STEP-IV',
+      title: 'Pay the fee online',
+      introduction: 'The details used to calculate the fee and the age relaxation are pre-filled from your OTPR; check them, because once the payment form is submitted they cannot be altered. If the payment fails, start a fresh payment.',
+      noticeReference: 'Para 8 — Payment Process and STEP-IV, p.12; Para 9, p.13',
+      fields: [
+        { id: 'feeClaim', label: 'Fee you pay', kind: 'SELECT', defaultValue: 'BOTH',
+          options: [
+            { value: 'BOTH', label: '₹250 application processing fee + ₹80 examination fee' },
+            { value: 'EXEMPT_CATEGORY', label: '₹250 only — exempt from the ₹80 as SC / ST / BC / PBD / Ex-Servicemen' },
+            { value: 'EXEMPT_WHITE_CARD', label: '₹250 only — my family has a Household Supply White Card (A.P.)' },
+            { value: 'EXEMPT_UNEMPLOYED', label: '₹250 only — unemployed youth (declaration to be submitted)' },
+            { value: 'NOTHING', label: 'Nothing — I am exempt from all fees' }
+          ],
+          noteFromNotice: 'The fee once remitted is not refunded or adjusted under any circumstances (Para 9.3 ii).' },
+        { id: 'paymentMode', label: 'How you pay', kind: 'SELECT', defaultValue: 'ONLINE',
+          options: [
+            { value: 'ONLINE', label: 'Online: Net Banking / Credit card / Debit Card' },
+            { value: 'DD', label: 'Demand Draft' },
+            { value: 'IPO', label: 'Indian Postal Order' }
+          ] }
+      ]
+    },
+    {
+      moduleNumber: 4,
+      cardName: 'STEP-V — Corrections',
+      title: 'Plan any corrections',
+      introduction: 'Corrections open after the last date and are allowed up to 7 days only from the last date, in the application form itself, at ₹100 for each correction. Fields that affect the name, the fee and age relaxations are not enabled.',
+      noticeReference: 'Para 8, STEP-V and NOTE B, p.12',
+      fields: [
+        { id: 'plannedCorrection', label: 'If you find a mistake after submitting', kind: 'SELECT', defaultValue: 'NONE',
+          options: [
+            { value: 'NONE', label: 'None needed' },
+            { value: 'QUALIFICATION_IN_WINDOW', label: 'Correct a qualification detail within 7 days of the last date, paying ₹100' },
+            { value: 'NAME', label: 'Correct my name in the correction window' },
+            { value: 'COMMUNITY_LATER', label: 'Change my community later, at certificate verification' }
+          ] }
+      ]
+    }
+  ],
+  traps: [
+    { id: 'appsc2-trap-under-18', rule: { kind: 'VALUE_IN', fieldId: 'ageBand', values: ['U18'] }, severity: 'CRITICAL',
+      title: 'Too young for every post', problem: 'No post in this notification takes a candidate under 18 on 01/07/2026.',
+      whyItMatters: 'The minimum age is 18 for every post, and 21 for Municipal Commissioner Grade-III.',
+      rememberRule: 'Age is counted as on 01/07/2026: at least 18 (21 for Post Code 01).',
+      officialClause: apg2P_age.excerptText!, noticeReference: 'Para 5.1 (Corrigendum of 12.11.2026); Para 1.2, p.1' },
+    { id: 'appsc2-trap-pc01-age', rule: { kind: 'VALUE_IN_ALL', conditions: [{ fieldId: 'post', values: ['PC01'] }, { fieldId: 'ageBand', values: ['U18', 'A18_20'] }] }, severity: 'CRITICAL',
+      title: 'Municipal Commissioner Grade-III starts at 21', problem: 'Post Code 01 is the one post whose minimum age is 21.',
+      whyItMatters: 'Every other post starts at 18 — you can still apply for those.',
+      rememberRule: 'Post Code 01: 21–44 as on 01/07/2026.',
+      officialClause: '01 Municipal Commissioner Grade-III in A.P Municipal Commissioners Sub-Ordinate Service 06 21-44 45,830 - 1,30,580', noticeReference: 'Para 1.2, p.1' },
+    { id: 'appsc2-trap-pc07-age', rule: { kind: 'VALUE_IN_ALL', conditions: [{ fieldId: 'post', values: ['PC07'] }, { fieldId: 'ageBand', values: ['A31_44', 'O44'] }] }, severity: 'WARNING',
+      title: 'Prohibition and Excise Sub-Inspector ends at 30', problem: 'Post Code 07’s age band is 18–30, not 18–44.',
+      whyItMatters: 'Above 30 you are eligible only through an age relaxation that applies to you (Para 5.2).',
+      rememberRule: 'Post Code 07: 18–30 as on 01/07/2026.',
+      officialClause: '07 Prohibition and Excise Sub-Inspector in A.P. Prohibition & Excise Sub- Service 29 (02 CF) 18-30 40,970 - 1,24,380', noticeReference: 'Para 1.2, p.1' },
+    { id: 'appsc2-trap-over-44', rule: { kind: 'VALUE_IN', fieldId: 'ageBand', values: ['O44'] }, severity: 'WARNING',
+      title: 'Over the upper age limit', problem: 'The maximum age is 44 (30 for Post Code 07) as on 01/07/2026.',
+      whyItMatters: 'Only a relaxation in Para 5.2 can take you past it: 5 years for SC, ST, BC and EWS, 10 for PBD, service-based ones for ex-servicemen, NCC instructors and A.P. State Government employees.',
+      rememberRule: 'Check your relaxation in Para 5.2 before you pay.',
+      officialClause: apg2P_relax.excerptText!, noticeReference: 'Para 5.2, p.9' },
+    { id: 'appsc2-trap-pc09-degree', rule: { kind: 'VALUE_IN_ALL', conditions: [{ fieldId: 'post', values: ['PC09'] }, { fieldId: 'degreeSubject', values: ['LAW', 'OTHER'] }] }, severity: 'CRITICAL',
+      title: 'ASO (Finance Dept.) needs a degree in Mathematics, Economics or Commerce', problem: 'Post Code 09 is not open to a degree in any subject.',
+      whyItMatters: 'An ineligible application is rejected at scrutiny — even at the final stage (Para 8, NOTE D).',
+      rememberRule: 'Post Code 09: a Bachelor’s degree in Mathematics, Economics or Commerce.',
+      officialClause: apg2P_qual09.excerptText!, noticeReference: 'Para 3 — Post Code No. 09, p.4' },
+    { id: 'appsc2-trap-pc10-degree', rule: { kind: 'VALUE_IN_ALL', conditions: [{ fieldId: 'post', values: ['PC10'] }, { fieldId: 'degreeSubject', values: ['COMMERCE', 'ECONOMICS', 'MATHEMATICS', 'OTHER'] }] }, severity: 'CRITICAL',
+      title: 'ASO (Law Dept.) needs a Bachelor’s degree in Law', problem: 'Post Code 10 requires a Bachelor’s Degree in Law.',
+      whyItMatters: 'Without it the application is rejected at scrutiny.',
+      rememberRule: 'Post Code 10: a Bachelor’s degree in Law.',
+      officialClause: apg2P_qual10.excerptText!, noticeReference: 'Para 3 — Post Code No. 10, p.4' },
+    { id: 'appsc2-trap-accounts-computer', rule: { kind: 'VALUE_IN_ALL', conditions: [{ fieldId: 'post', values: ['PC11', 'PC13'] }, { fieldId: 'computerQual', values: ['NONE'] }] }, severity: 'CRITICAL',
+      title: 'Senior and Junior Accountant need a computer qualification', problem: 'Besides the degree, Post Codes 11, 12 and 13 need a Board of Technical Education and Training certificate (Office Automation, PC Maintenance and Trouble Shooting, or Web designing) — or a computer degree.',
+      whyItMatters: 'The notice joins the two with AND: a degree alone is not enough.',
+      rememberRule: 'Accountant posts: degree AND (BTET certificate OR computer degree).',
+      officialClause: apg2P_qual11.excerptText!, noticeReference: 'Para 3 — Post Codes 11–13, pp. 4–5' },
+    { id: 'appsc2-trap-otpr-later', rule: { kind: 'VALUE_IN', fieldId: 'otprPlan', values: ['CHANGE_AFTER'] }, severity: 'WARNING',
+      title: 'An OTPR change after applying does not reach this application', problem: 'The OTPR data displayed when you submit is what this notification uses.',
+      whyItMatters: 'Correct your OTPR first (“modify OTPR”, save), then apply.',
+      rememberRule: 'Fix OTPR before you apply, not after.',
+      officialClause: apg2P_otprFrozen.excerptText!, noticeReference: 'Para 8, NOTE 4, p.12' },
+    { id: 'appsc2-trap-save-only', rule: { kind: 'VALUE_IN', fieldId: 'submitAction', values: ['SAVE'] }, severity: 'CRITICAL',
+      title: '“Save” does not submit the application', problem: 'Save only stores the form partially; the payment link appears only after Save & Submit.',
+      whyItMatters: 'An application not submitted is treated as incomplete, and the Commission is not responsible for it.',
+      rememberRule: 'Save & Submit, then complete the payment.',
+      officialClause: apg2P_saveSubmit.excerptText!, noticeReference: 'Para 8, NOTE 3, p.12' },
+    { id: 'appsc2-trap-centres', rule: { kind: 'VALUE_IN', fieldId: 'centres', values: ['SCREENING_ONLY'] }, severity: 'CRITICAL',
+      title: 'Choose the Main Examination centres now', problem: 'The centres for both the Screening Test and the Main Examination are indicated in the online application.',
+      whyItMatters: 'The notice gives no later step for choosing Mains centres.',
+      rememberRule: 'Three preferences for each, in the application.',
+      officialClause: apg2P_centres.excerptText!, noticeReference: 'Para 11.2–11.3, p.14' },
+    { id: 'appsc2-trap-no-fee', rule: { kind: 'VALUE_IN', fieldId: 'feeClaim', values: ['NOTHING'] }, severity: 'CRITICAL',
+      title: 'Everyone pays the ₹250 processing fee', problem: 'The exemptions in Para 9.2 lift only the ₹80 examination fee.',
+      whyItMatters: 'If the application processing fee (and, where not exempt, the examination fee) is not paid, the application is rejected (Para 9.3 ii).',
+      rememberRule: '₹250 always; ₹80 unless exempt.',
+      officialClause: apg2P_feeExempt.excerptText!, noticeReference: 'Para 9.1–9.2, p.13' },
+    { id: 'appsc2-trap-oc-ews-exempt', rule: { kind: 'VALUE_IN_ALL', conditions: [{ fieldId: 'category', values: ['OC', 'EWS'] }, { fieldId: 'feeClaim', values: ['EXEMPT_CATEGORY'] }] }, severity: 'CRITICAL',
+      title: 'OC and EWS are not a fee-exempt community', problem: 'The community exemption covers SC, ST, BC, PBDs and Ex-Servicemen/Personnel only — EWS is not in the list.',
+      whyItMatters: 'An OC or EWS candidate is exempt from the ₹80 only through a white card or as unemployed youth, if that applies.',
+      rememberRule: 'Community exemption: SC, ST, BC, PBD, Ex-Servicemen.',
+      officialClause: apg2P_feeExempt.excerptText!, noticeReference: 'Para 9.2 (i), p.13' },
+    { id: 'appsc2-trap-other-state-fee', rule: { kind: 'VALUE_IN_ALL', conditions: [{ fieldId: 'nativity', values: ['OTHER_STATE'] }, { fieldId: 'feeClaim', values: ['EXEMPT_CATEGORY', 'EXEMPT_WHITE_CARD', 'EXEMPT_UNEMPLOYED'] }] }, severity: 'WARNING',
+      title: 'Applicants from other States pay both fees', problem: 'Applicants belonging to other States pay ₹80 with the ₹250 processing fee; the exemptions do not reach them except for PBD and Ex-Servicemen/Personnel.',
+      whyItMatters: 'Otherwise, the notice says, such applications will not be considered.',
+      rememberRule: 'Other State: ₹250 + ₹80 (unless PBD or Ex-Servicemen).',
+      officialClause: apg2P_feeOther.excerptText!, noticeReference: 'Para 9.2 (iv)–(v), p.13' },
+    { id: 'appsc2-trap-other-state-reservation', rule: { kind: 'VALUE_IN_ALL', conditions: [{ fieldId: 'nativity', values: ['OTHER_STATE'] }, { fieldId: 'category', values: ['BC', 'SC', 'ST', 'EWS'] }] }, severity: 'WARNING',
+      title: 'No reservation for a BC, SC, ST or EWS candidate of another State', problem: 'You compete in the open category.',
+      whyItMatters: 'Your community certificate from another State does not give you a reserved vacancy here.',
+      rememberRule: 'Reservation is for candidates belonging to Andhra Pradesh.',
+      officialClause: apg2P_otherStates.excerptText!, noticeReference: 'Para 4.14, p.8' },
+    { id: 'appsc2-trap-payment-mode', rule: { kind: 'VALUE_IN', fieldId: 'paymentMode', values: ['DD', 'IPO'] }, severity: 'CRITICAL',
+      title: 'Demand drafts and postal orders are not accepted', problem: 'The fee is paid online only — Net Banking, credit card or debit card.',
+      whyItMatters: 'A fee not paid through the gateway leaves the application unsubmitted.',
+      rememberRule: 'Online payment only.',
+      officialClause: apg2P_feeMode.excerptText!, noticeReference: 'Para 9.3, p.13' },
+    { id: 'appsc2-trap-name-correction', rule: { kind: 'VALUE_IN', fieldId: 'plannedCorrection', values: ['NAME'] }, severity: 'CRITICAL',
+      title: 'Your name cannot be corrected', problem: 'Fields that affect the name, the fee and age relaxations are not enabled in the correction window.',
+      whyItMatters: 'Get your name right in OTPR before you submit.',
+      rememberRule: 'Name, fee and age relaxation: no corrections.',
+      officialClause: apg2P_correction.excerptText!, noticeReference: 'Para 8, STEP-V, p.12' },
+    { id: 'appsc2-trap-community-later', rule: { kind: 'VALUE_IN', fieldId: 'plannedCorrection', values: ['COMMUNITY_LATER'] }, severity: 'CRITICAL',
+      title: 'A community change is not entertained after the window', problem: 'After the 7 days, no change of community or reservation category is entertained at any later stage.',
+      whyItMatters: 'A subsequent claim of change of community will not be entertained under any circumstances (Para 4.13).',
+      rememberRule: 'Community is final once the correction window closes.',
+      officialClause: apg2P_correction.excerptText!, noticeReference: 'Para 8, STEP-V, p.12; Para 4.13, p.8' }
+  ]
+};
+
 export const APPSC_GROUP2_EXAM: Exam = {
   id: 'exam-appsc-group2-2026',
   code: 'APPSC_GROUP2_2026',
   title: 'APPSC Group-II Services Examination 2026',
-  authorityName: 'Andhra Pradesh Public Service Commission (APPSC)',
-  officialDomain: 'https://psc.ap.gov.in',
+  authorityName: APG2_AUTHORITY,
+  officialDomain: APG2_SITE,
   crucialEligibilityDate: '2026-07-01',
   minimumQualification: 'GRADUATION',
   careerFields: ['State Public Services', 'Civil Services & Governance', 'Government Job'],
   categoryTag: 'STATE_PSC',
   isGoldenJourney: false,
   isDemoData: false,
-  overviewDescription: 'Recruitment examination for Group-II Executive and Non-Executive positions in Andhra Pradesh State Subordinate Services including Municipal Commissioner, Sub-Registrar, and Assistant Section Officer (ASO).',
-  vacanciesTotal: '897 (Executive & Non-Executive)',
+  overviewDescription:
+    'The Andhra Pradesh Public Service Commission’s direct recruitment to Group-II Services under Notification No. 37/2026 (brief notification 13/10/2026; detailed notification 10/11/2026): 720 vacancies in 30 post codes — 471 in seven Executive posts (Municipal Commissioner Grade-III, Deputy Mandal Parishad Development Officer, Assistant Registrar of Cooperative Societies, Deputy Tahsildar, Sub-Registrar Grade-II, Goods and Service Tax Officer, Prohibition and Excise Sub-Inspector) and 249 in Non-Executive posts (Assistant Section Officers, Senior and Junior Accountants, and Junior Office Assistants in seventeen departments). Selection is in three steps: an objective, OMR-based Screening Test (on 21/02/2027) that only shortlists 50 candidates per vacancy; a Main Examination of two objective papers on computer (CBRT), on which the merit is counted; and a qualifying Computer Proficiency Test. Applications are online at psc.ap.gov.in from 10/11/2026 to 11/12/2026, 11:59 PM, through the One Time Profile Registration (OTPR).',
+  vacanciesTotal: '720 (471 Executive, 249 Non-Executive; the brief notification said 686 provisional)',
+  factEvidence: { vacanciesTotal: apg2P_total, crucialEligibilityDate: apg2P_age },
+  ageRelaxations: [
+    { category: 'SC', years: 5, status: 'VERIFIED', provenance: apg2P_relax },
+    { category: 'ST', years: 5, status: 'VERIFIED', provenance: apg2P_relax },
+    { category: 'BCs (Backward Classes; OBC in your profile)', years: 5, status: 'VERIFIED', provenance: apg2P_relax },
+    { category: 'EWS', years: 5, status: 'VERIFIED', provenance: apg2P_relax },
+    { category: 'Persons with Benchmark Disabilities (PBD)', years: 10, status: 'VERIFIED', provenance: apg2P_relax },
+    { category: 'SC/ST — carried-forward vacancies (Limited Recruitment)', years: 10, condition: 'For the SC/ST carried-forward vacancies of the limited recruitment only; an SC/ST candidate who avails these 10 years is not eligible for the SC/ST fresh vacancies (para 5.2, Note)', status: 'VERIFIED', provenance: apg2P_relaxCfNote },
+    { category: 'Ex-Servicemen/Personnel; N.C.C. instructors', condition: '3 years plus the length of service in the armed forces / NCC, deducted from age; after the deduction the age may not exceed the post’s maximum, and the relaxation is for those released other than by dismissal or discharge for misconduct or inefficiency (Explanation, p.9)', status: 'VERIFIED', provenance: apg2P_relaxEsm },
+    { category: 'Regular A.P. State Government employees', condition: 'The length of regular service under the State Government, up to five years, deducted from age (employees of corporations, municipalities etc. are not eligible)', status: 'VERIFIED', provenance: apg2P_relaxState },
+    { category: 'Retrenched temporary employees of the State Census Department', years: 3, condition: 'With a minimum service of 6 months', status: 'VERIFIED', provenance: apg2P_relaxCensus },
+    { category: 'Widows, divorced and judicially separated women, not remarried — SC/ST', maximumAge: 50, condition: 'Printed “with reference to posts of Junior Assistants”: upper age limit 50 years (General Recruitment), 55 years (Limited Recruitment). The notification names no post of that title; Rule 12(b)(iii) of the A.P. State and Subordinate Service Rules governs.', status: 'VERIFIED', provenance: apg2P_relaxWidowsSc },
+    { category: 'Widows, divorced and judicially separated women, not remarried — not SC/ST', maximumAge: 45, condition: 'Printed “with reference to posts of Junior Assistants”: upper age limit 45 years. The notification names no post of that title; Rule 12(b)(iii) of the A.P. State and Subordinate Service Rules governs.', status: 'VERIFIED', provenance: apg2P_relaxWidows }
+  ],
   posts: [
-    {
-      id: 'post-appsc-municipal-commissioner',
-      postName: 'Municipal Commissioner Grade-III',
-      department: 'Municipal Administration & Urban Development',
-      payLevel: 'Scale ₹40,970 - ₹1,24,380',
-      payScale: '₹40,970 – ₹1,24,380',
-      classification: 'Group B (Non-Gazetted)',
-      minAge: 18,
-      maxAge: 42,
-      natureOfWork: 'Urban local body civic governance, municipal works, and public sanitation administration.',
-      provenance: appscProvenance
-    },
-    {
-      id: 'post-appsc-sub-registrar',
-      postName: 'Sub-Registrar Grade-II',
-      department: 'Registration & Stamps Department',
-      payLevel: 'Scale ₹40,970 - ₹1,24,380',
-      payScale: '₹40,970 – ₹1,24,380',
-      classification: 'Group B (Non-Gazetted)',
-      minAge: 20,
-      maxAge: 42,
-      natureOfWork: 'Property registration, stamp duty collection, and document registration supervision.',
-      provenance: appscProvenance
-    },
-    {
-      id: 'post-appsc-aso-sec',
-      postName: 'Assistant Section Officer (Secretariat ASO)',
-      department: 'AP Secretariat Subordinate Service',
-      payLevel: 'Scale ₹34,580 - ₹1,07,210',
-      payScale: '₹34,580 – ₹1,07,210',
-      classification: 'Group B (Non-Gazetted)',
-      minAge: 18,
-      maxAge: 42,
-      natureOfWork: 'Secretariat executive file processing, government orders formulation, and ministerial documentation.',
-      provenance: appscProvenance
-    }
+    apg2Post('01', 'post-appsc2-municipal-commissioner', 'Municipal Commissioner Grade-III', 'A.P Municipal Commissioners Sub-Ordinate Service', '06', 21, 44, '45,830-1,30,580', true,
+      apg2Row('01', '01 Municipal Commissioner Grade-III in A.P Municipal Commissioners Sub-Ordinate Service 06 21-44 45,830 - 1,30,580'),
+      { postConditions: [APG2_ZONAL] }),
+    apg2Post('02', 'post-appsc2-dy-mpdo', 'Deputy Mandal Parishad Development Officer', 'A.P Panchayat Raj & Rural Development Service', '176', 18, 44, '45,830-1,30,580', true,
+      apg2Row('02', '02 Deputy Mandal Parishad Development Officer in A.P Panchayat Raj & Rural Development Service 176 18-44 45,830 - 1,30,580'),
+      { postConditions: [APG2_ZONAL, 'PBD reservation restricted to OH only (para 4.4)'] }),
+    apg2Post('03', 'post-appsc2-arcs', 'Assistant Registrar of Cooperative Societies', 'A.P. Cooperative Sub - Service', '10', 18, 44, '45,830-1,30,580', true,
+      apg2Row('03', '03 Assistant Registrar of Cooperative Societies in A.P. Cooperative Sub - Service 10 18-44 45,830 - 1,30,580'),
+      { postConditions: [APG2_ZONAL] }),
+    apg2Post('04', 'post-appsc2-deputy-tahsildar', 'Deputy Tahsildar', 'A.P. Revenue Service', '203 (01 carried forward)', 18, 44, '44,570-1,27,480', true,
+      apg2Row('04', '04 Deputy Tahsildar in A.P. Revenue Service 203 (01 CF) 18-44 44,570 - 1,27,480'),
+      { postConditions: [APG2_ZONAL, 'The brief notification of 13/10/2026 listed 200 provisional vacancies'] }),
+    // The post is cited to its own row, which names it and prints its pay; the corrigendum names it only as
+    // "PC.No.05", so its words cannot support the post's name. The corrected age band is stated in the
+    // conditions below and evidenced by the corrigendum (apg2P_pc05Age, on the Corrigenda entry and link).
+    apg2Post('05', 'post-appsc2-sub-registrar', 'Sub-Registrar Grade-II', 'A.P Registrations Service', '07', 18, 44, '44,570-1,27,480', true,
+      apg2Row('05', '05 Sub-Registrar Grade-II in A.P Registrations Service 07 20-44 44,570 - 1,27,480'),
+      { specialQualification: 'Preference to a candidate who also holds a Degree in Law (para 3, Post Code No. 05, Note).',
+        postConditions: [APG2_ZONAL, 'Age 18–44 as on 01.07.2026 by the Corrigendum of 12.11.2026 (the detailed notification printed 20–44); scale of pay ₹44,570 – 1,27,480 as printed in para 1.2', 'PBD reservation restricted to HH, OH & MI only (para 4.4)'] }),
+    apg2Post('06', 'post-appsc2-gst-officer', 'Goods and Service Tax Officer', 'A.P. State (Commercial Tax) Service', '40', 18, 44, '44,570-1,27,480', true, apg2P_post06,
+      { postConditions: [APG2_ZONAL, 'PBD reservation restricted to HH, OH & MI only (para 4.4)', 'The brief notification of 13/10/2026 printed the scale as ₹45,830 – 1,30,580; the detailed notification prints ₹44,570 – 1,27,480'] }),
+    apg2Post('07', 'post-appsc2-excise-si', 'Prohibition and Excise Sub-Inspector', 'A.P. Prohibition & Excise Sub- Service', '29 (02 carried forward)', 18, 30, '40,970-1,24,380', true,
+      apg2Row('07', '07 Prohibition and Excise Sub-Inspector in A.P. Prohibition & Excise Sub- Service 29 (02 CF) 18-30 40,970 - 1,24,380'),
+      { physicalRequired: true, colorBlindnessAllowed: false,
+        physicalNote: 'Men: at least 165 cm tall and 81 cm round the chest, with at least 5 cm expansion (ST: the height may be relaxed by 5 cm to 160 cm where the quota cannot otherwise be filled). Women: at least 152.5 cm and 45.5 kg. Vision 6/6 distant and 0.5 near in each eye, with a full field of vision; colour blindness, squint, knock knees, pigeon chest, flat foot, varicose veins, hammer toes, fractured limbs or decayed teeth disqualify (p.6). No PBD reservation (para 4.4).',
+        postConditions: [APG2_ZONAL, 'Physical standards and vision standards (p.6)', 'No reservation for Persons with Benchmark Disabilities (para 4.4)'] }),
+    apg2Post('08', 'post-appsc2-aso-gad', 'Assistant Section Officer (GAD)', 'A.P. Secretariat Sub. Service', '71 (05 carried forward)', 18, 44, '40,970-1,24,380', false,
+      apg2Row('08', '08 Assistant Section Officer (GAD) in A.P. Secretariat Sub. Service 71 (05 CF) 18-44 40,970 - 1,24,380'),
+      { postConditions: [APG2_STATE, APG2_ESM] }),
+    apg2Post('09', 'post-appsc2-aso-finance', 'Assistant Section Officer (Finance Dept.)', 'A.P. Secretariat Sub-Service', '05', 18, 44, '40,970-1,24,380', false,
+      apg2Row('09', '09 Assistant Section Officer (Finance Dept.) in A.P. Secretariat Sub-Service 05 18-44 40,970 - 1,24,380'),
+      { specialQualification: 'A Bachelor’s Degree in Mathematics, Economics or Commerce (para 3, Post Code No. 09).',
+        postConditions: [APG2_STATE, APG2_ESM],
+        ruleGroup: { id: 'rg-appsc2-aso-finance', operator: 'AND', rules: [
+          { id: 'rule-appsc2-aso-finance-deg', ruleType: 'DEGREE_REQUIRED', operator: '=', ruleValue: ['Bachelor Degree'], category: 'GENERAL', provenance: apg2P_qual09 },
+          { id: 'rule-appsc2-aso-finance-branch', ruleType: 'BRANCH_SPECIALIZATION', operator: 'IN', ruleValue: ['Mathematics', 'Economics', 'Commerce'], category: 'GENERAL', provenance: apg2P_qual09 }
+        ] } }),
+    apg2Post('10', 'post-appsc2-aso-law', 'Assistant Section Officer (Law Dept.)', 'A.P. Secretariat Sub-Service', '04 (01 carried forward)', 18, 44, '40,970-1,24,380', false,
+      apg2Row('10', '10 Assistant Section Officer (Law Dept.) in A.P. Secretariat Sub-Service 04 (01 CF) 18-44 40,970 - 1,24,380'),
+      { specialQualification: 'A Bachelor’s Degree in Law (para 3, Post Code No. 10).',
+        postConditions: [APG2_STATE, APG2_ESM],
+        ruleGroup: { id: 'rg-appsc2-aso-law', operator: 'AND', rules: [
+          { id: 'rule-appsc2-aso-law-deg', ruleType: 'DEGREE_REQUIRED', operator: '=', ruleValue: ['Bachelor Degree'], category: 'GENERAL', provenance: apg2P_qual10 },
+          { id: 'rule-appsc2-aso-law-branch', ruleType: 'BRANCH_SPECIALIZATION', operator: 'IN', ruleValue: ['Law'], category: 'GENERAL', provenance: apg2P_qual10 }
+        ] } }),
+    apg2Post('11', 'post-appsc2-senior-accountant-hod', 'Senior Accountant (HOD’s)', 'A.P. Treasuries and Accounts Sub-Service (HOD’s)', '90', 18, 44, '34,580-1,07,210', false,
+      apg2Row('11', '11 Senior Accountant in A.P. Treasuries and Accounts Sub-Service (HOD’s) 90 18-44 34,580 - 1,07,210'),
+      { specialQualification: 'A degree in Commerce, Economics or Mathematics (or, by the proviso, any degree) AND a Board of Technical Education and Training, A.P. certificate in Office Automation, PC Maintenance and Trouble Shooting or Web designing — OR a computer degree (B.C.A., B.Sc./B.Com./B.A. (Comp.), B.Tech/B.E. in CS or IT) (para 3, Post Code No. 11).',
+        postConditions: [APG2_STATE, APG2_ESM, 'PBD reservation restricted to OH only (para 4.4)'], ruleGroup: APG2_COMPUTER_RULE('rg-appsc2-senior-accountant-hod', apg2P_qual11) }),
+    apg2Post('12', 'post-appsc2-senior-accountant-district', 'Senior Accountant (Districts)', 'A.P. Treasuries and Accounts Sub-Service (Districts)', '01', 18, 44, '34,580-1,07,210', false,
+      apg2Row('12', '12 Senior Accountant in A.P. Treasuries and Accounts Sub-Service (Districts) 01 18-44 34,580 - 1,07,210'),
+      { specialQualification: 'As for Post Code 11: a degree AND a BTET certificate (Office Automation, PC Maintenance and Trouble Shooting or Web designing) — OR a computer degree (para 3, Post Code No. 12).',
+        postConditions: ['District cadre: 95% of the posts go to local candidates of the district under the Presidential Order 2025 (para 6.4); the one vacancy is in Visakhapatnam District (Annexure-I, p.35)', APG2_ESM, 'PBD reservation restricted to OH only (para 4.4)'],
+        ruleGroup: APG2_COMPUTER_RULE('rg-appsc2-senior-accountant-district', apg2P_qual12) }),
+    apg2Post('13', 'post-appsc2-junior-accountant', 'Junior Accountant (HOD’s)', 'A.P. Treasuries and Accounts Sub-Service (HOD’s), in various Departments', '47', 18, 44, '25,220-80,910', false,
+      apg2Row('13', '13 Junior Accountant in various Departments in A.P. Treasuries and Accounts Sub-Service (HOD’s) 47 18-44 25,220 - 80,910'),
+      { specialQualification: 'A degree, preferably in Commerce, Mathematics or Economics, AND a BTET certificate (Office Automation, PC Maintenance and Trouble Shooting or Web designing) — OR a computer degree (para 3, Post Code No. 13).',
+        postConditions: [APG2_STATE, APG2_ESM, 'PBD reservation restricted to OH only (para 4.4)', 'The brief notification of 13/10/2026 listed 48 provisional vacancies'],
+        ruleGroup: APG2_COMPUTER_RULE('rg-appsc2-junior-accountant', apg2P_qual13) }),
+    ...APG2_JOA.map(([code, id, dept, vac]) => apg2Post(code, id, `Junior Office Assistant — ${dept.replace(/^the /, '')}`, `A.P. Ministerial Service (${dept.replace(/^the /, '')})`,
+      apg2Vacancies(vac), 18, 44, '25,220-80,910', false, apg2JoaRow(code, dept, vac), { postConditions: [APG2_STATE, APG2_ESM] }))
   ],
   dates: [
-    {
-      id: 'date-appsc2-notif',
-      type: 'NOTIFICATION',
-      label: 'Official Group-II Notification Release',
-      dateTimeStr: '2026-01-15 10:00:00',
-      timezone: 'Asia/Kolkata (IST)',
-      isTentative: false,
-      status: 'AVAILABLE',
-      provenance: appscProvenance
-    },
-    {
-      id: 'date-appsc2-app-close',
-      type: 'APPLICATION_CLOSE',
-      label: 'Application Window Closing Date',
-      dateTimeStr: '2026-03-05 23:59:00',
-      timezone: 'Asia/Kolkata (IST)',
-      isTentative: false,
-      status: 'AVAILABLE',
-      provenance: appscProvenance
-    },
-    {
-      id: 'date-appsc2-prelims',
-      type: 'EXAM_TIER1',
-      label: 'Preliminary Screening Test (Objective CBT - 150 Mins)',
-      dateTimeStr: '2026-05-05 10:00:00',
-      timezone: 'Asia/Kolkata (IST)',
-      isTentative: false,
-      status: 'AVAILABLE',
-      provenance: appscProvenance
-    },
-    {
-      id: 'date-appsc2-mains',
-      type: 'EXAM_TIER2',
-      label: 'Main Examination (Objective CBT - 2 Papers, 300 Marks)',
-      dateTimeStr: '2026-10-20 09:30:00',
-      timezone: 'Asia/Kolkata (IST)',
-      isTentative: true,
-      status: 'AVAILABLE',
-      provenance: appscProvenance
-    }
+    { id: 'date-appsc2-brief', type: 'NOTIFICATION', label: 'Brief Notification No. 37/2026 published', dateTimeStr: '2026-10-13 00:00:00', timezone: 'Asia/Kolkata (IST)', isTentative: false, status: 'AVAILABLE', provenance: apg2P_briefNotice, displayWhen: '13/10/2026' },
+    { id: 'date-appsc2-notif', type: 'NOTIFICATION', label: 'Detailed Notification No. 37/2026 published', dateTimeStr: '2026-11-10 00:00:00', timezone: 'Asia/Kolkata (IST)', isTentative: false, status: 'AVAILABLE', provenance: apg2P_notice, displayWhen: '10/11/2026' },
+    { id: 'date-appsc2-app-open', type: 'APPLICATION_OPEN', label: 'Online applications open at psc.ap.gov.in', dateTimeStr: '2026-11-10 00:00:00', timezone: 'Asia/Kolkata (IST)', isTentative: false, status: 'AVAILABLE', provenance: apg2P_windowOpen, displayWhen: '10/11/2026' },
+    { id: 'date-appsc2-app-close-brief', type: 'APPLICATION_CLOSE', label: 'Last date in the brief notification (superseded by the detailed notification)', dateTimeStr: '2026-11-30 23:59:00', timezone: 'Asia/Kolkata (IST)', isTentative: false, status: 'SUPERSEDED', supersededBy: 'date-appsc2-app-close', provenance: apg2P_briefWindow },
+    { id: 'date-appsc2-app-close', type: 'APPLICATION_CLOSE', label: 'Last date to apply online (up to 11:59 PM)', dateTimeStr: '2026-12-11 23:59:00', timezone: 'Asia/Kolkata (IST)', isTentative: false, status: 'AVAILABLE', provenance: apg2P_window },
+    { id: 'date-appsc2-corrections', type: 'CORRECTION_WINDOW', label: 'Application corrections, ₹100 each — up to 7 days from the last date (not name, fee or age relaxation)', dateTimeStr: '2026-12-18 23:59:00', timezone: 'Asia/Kolkata (IST)', isTentative: true, status: 'AVAILABLE', provenance: apg2P_correction, displayWhen: 'Up to 7 days from the last date of applications' },
+    { id: 'date-appsc2-screening', type: 'EXAM_TIER1', label: 'Screening Test (Objective Type, OMR) — General Studies & Mental Ability', dateTimeStr: '2027-02-21 00:00:00', timezone: 'Asia/Kolkata (IST)', isTentative: false, status: 'AVAILABLE', provenance: apg2P_dates, stageLabel: APG2_SCREENING }
   ],
   globalRuleGroup: {
     id: 'rg-appsc2-global',
     operator: 'AND',
     rules: [
-      {
-        id: 'rule-appsc2-age-min',
-        ruleType: 'AGE_MIN',
-        operator: '>=',
-        ruleValue: 18,
-        category: 'GENERAL',
-        provenance: appscProvenance
-      },
-      {
-        id: 'rule-appsc2-age-max',
-        ruleType: 'AGE_MAX',
-        operator: '<=',
-        ruleValue: 42,
-        category: 'GENERAL',
-        provenance: appscProvenance
-      },
-      {
-        id: 'rule-appsc2-deg',
-        ruleType: 'DEGREE_REQUIRED',
-        operator: '=',
-        ruleValue: ['Bachelor Degree', 'Graduation', 'B.Tech', 'B.Sc', 'B.Com', 'B.A', 'BCA'],
-        category: 'GENERAL',
-        provenance: appscProvenance
-      }
+      { id: 'rule-appsc2-degree', ruleType: 'DEGREE_REQUIRED', operator: '=', ruleValue: ['Bachelor Degree'],
+        statedAs: 'A Bachelor’s Degree of a University in India established or incorporated by or under a Central, Provincial or State Act, or an institution recognised by the UGC, or an equivalent qualification, held on the date of the detailed notification (para 3). Post Codes 09, 10 and 11–13 add a subject or a computer qualification.', category: 'GENERAL', provenance: apg2P_qual08 },
+      { id: 'rule-appsc2-nationality', ruleType: 'NATIONALITY', operator: '=', ruleValue: 'Indian', category: 'GENERAL', provenance: apg2P_citizen }
     ]
   },
   stages: [
     {
-      id: 'stage-appsc2-pre',
+      id: 'stage-appsc2-screening',
       stageNumber: 1,
-      stageName: 'Preliminary Examination (Screening CBT - 150 Questions, 150 Marks)',
-      tier: 'TIER_1',
+      stageName: 'Screening Test (Objective Type) — General Studies & Mental Ability',
+      tier: APG2_SCREENING,
       durationMinutes: 150,
       totalQuestions: 150,
       totalMarks: 150,
-      negativeMarking: '-0.33 marks per wrong answer (1/3rd penalty)',
-      mode: 'Online CBT Examination',
-      qualifyingNature: 'Shortlisting for Mains (1:50 ratio).',
+      negativeMarking: 'Each wrong answer is penalised with 1/3rd of the marks prescribed for the question',
+      mode: 'Offline, OMR based, in all District Centres; question paper in English with a Telugu translation (the English version is authentic)',
+      qualifyingNature: 'Shortlisting only: 50 candidates per vacancy, irrespective of communities, are admitted to the Main Examination from those who reach the minimum the Commission fixes (paras 15.1, 10.3). The selection is on the Main Examination’s merit.',
       sections: [
-        {
-          sectionName: 'General Studies & Mental Ability',
-          modules: ['Indian History (30Q)', 'Geography (30Q)', 'Indian Society (30Q)', 'Current Affairs (30Q)', 'Mental Ability (30Q)'],
-          questions: 150,
-          marks: 150,
-          durationMinutes: 150,
-          negativeMarking: '-0.33'
-        }
+        { sectionName: 'General Studies & Mental Ability', modules: ['Indian History (30 marks)', 'Geography (30 marks)', 'Indian Society (30 marks)', 'Current Affairs (30 marks)', 'Mental Ability (30 marks)'], questions: 150, marks: 150, durationMinutes: 150, negativeMarking: '1/3 of the marks for the question' }
       ],
-      provenance: appscProvenance
+      provenance: apg2P_screening
     },
     {
       id: 'stage-appsc2-mains',
       stageNumber: 2,
-      stageName: 'Main Examination (Objective CBT - 2 Papers, 300 Marks)',
-      tier: 'TIER_2',
+      stageName: 'Main Examination (Objective Type, CBRT) — Paper-I and Paper-II',
+      tier: APG2_MAINS,
       durationMinutes: 300,
       totalQuestions: 300,
       totalMarks: 300,
-      negativeMarking: '-0.33 marks per wrong answer in objective questions',
-      mode: 'Online CBT Examination',
-      qualifyingNature: 'Marks counted for final selection & post ranking.',
+      negativeMarking: 'Each wrong answer is penalised with 1/3rd of the marks prescribed for the question',
+      mode: 'Computer Based Recruitment Test (CBRT), in all District Centres; scores normalised if held in more than one session',
+      qualifyingNature: 'Counted for merit: the selection is on the merit in the Main Examination, subject to qualifying the Computer Proficiency Test. Minimum qualifying marks on the aggregate: 40% for OC and EWS, 35% for BC, 30% for SC, ST and PBD. Both papers are compulsory. The date will be announced later (paras 1.6, 15.2–15.4).',
       sections: [
-        {
-          sectionName: 'Paper I: Social History of AP & Indian Constitution',
-          modules: ['Social & Cultural History of AP', 'Overview of Indian Constitution & Amendments'],
-          questions: 150,
-          marks: 150,
-          durationMinutes: 150,
-          negativeMarking: '-0.33'
-        },
-        {
-          sectionName: 'Paper II: Indian & AP Economy, Science & Technology',
-          modules: ['Structure of Indian Economy & Planning', 'AP Economy & Resources', 'Science & Technology Ecosystem'],
-          questions: 150,
-          marks: 150,
-          durationMinutes: 150,
-          negativeMarking: '-0.33'
-        }
+        { sectionName: 'Paper-I: Social and Cultural History of Andhra Pradesh; General Overview of the Indian Constitution', modules: ['Section A: Social and Cultural History of Andhra Pradesh (75 marks)', 'Section B: Indian Constitution (75 marks)'], questions: 150, marks: 150, durationMinutes: 150, negativeMarking: '1/3 of the marks for the question' },
+        { sectionName: 'Paper-II: Indian and AP Economy; Science and Technology', modules: ['Section A: Indian and AP Economy (75 marks)', 'Section B: Science and Technology (75 marks)'], questions: 150, marks: 150, durationMinutes: 150, negativeMarking: '1/3 of the marks for the question' }
       ],
-      provenance: appscProvenance
-    }
-  ],
-  syllabus: [
-    {
-      id: 'syl-appsc2-hist-const',
-      subject: 'General Awareness',
-      tier: 'TIER_1',
-      topicName: 'Social History of AP & Indian Constitution',
-      weightagePercentage: 50,
-      avgQuestions: 150,
-      isHighYield: true,
-      officialProvenance: appscProvenance
+      provenance: apg2P_schemeMains
     },
     {
-      id: 'syl-appsc2-econ-sci',
-      subject: 'General Awareness',
-      tier: 'TIER_1',
-      topicName: 'Indian & AP Economy, Science & Technology',
-      weightagePercentage: 50,
-      avgQuestions: 150,
-      isHighYield: true,
-      officialProvenance: appscProvenance
-    }
-  ],
-  practiceQuestions: [
-    {
-      id: 'q-appsc2-01',
-      topicId: 'syl-appsc2-hist-const',
-      subject: 'General Awareness',
-      topicName: 'Social History of AP & Indian Constitution',
-      tier: 'TIER_1',
-      shiftInfo: 'APPSC Group-II Prelims 2024',
-      questionType: 'OFFICIAL_PYQ',
-      questionText: 'Which Constitutional Amendment Act introduced the 103rd Amendment providing 10% reservation for Economically Weaker Sections (EWS)?',
-      options: [
-        { id: 0, text: '101st Amendment Act' },
-        { id: 1, text: '102nd Amendment Act' },
-        { id: 2, text: '103rd Amendment Act' },
-        { id: 3, text: '104th Amendment Act' }
+      id: 'stage-appsc2-cpt',
+      stageNumber: 3,
+      stageName: 'Computer Proficiency Test (CPT) — Practical Type, qualifying',
+      tier: APG2_CPT,
+      durationMinutes: 60,
+      totalQuestions: 0,
+      totalMarks: 100,
+      negativeMarking: 'No negative marking is stated for the Computer Proficiency Test.',
+      mode: 'Practical: Part-A by MCQs (20% of the marks); Part-B a computer-based assessment — a formatted document with typing speed (25%) and objects (15%), a spreadsheet (20%) and a presentation (20%)',
+      qualifyingNature: 'Qualifying only, for the candidates provisionally shortlisted after the Main Examination: 30 marks for SC / ST / PBD, 35 for BC, 40 for OC, of 100. Its marks are not part of the merit (paras 10.5, 15.3; Annexure-II, p.46).',
+      skillTest: {
+        name: 'Computer Proficiency Test (CPT)',
+        description: 'Proficiency in Office Automation with usage of Computers and Associated Software — practical type, after the Main Examination, for the candidates provisionally shortlisted (para 10.5).',
+        qualifying: true,
+        durationMinutes: 60,
+        requirements: [
+          'Part-A: MCQs (20% of total marks)',
+          'Part-B: prepare and format a model document, including tables, images / WordArt and mail merge, with typing speed evaluated (25%) and objects organised and inserted (15%)',
+          'Part-B: prepare and format an Excel sheet with formulae, conditional formatting and graphs (20%)',
+          'Part-B: prepare a PowerPoint presentation with formatted text, images, tables, transitions and animation (20%)'
+        ],
+        sectionNames: [APG2_CPT_SECTION],
+        metrics: [{
+          key: 'cptMarks', label: 'Computer Proficiency Test marks', unit: 'marks', outOf: 100, direction: 'AT_LEAST',
+          standard: {
+            byCategory: [{ categories: ['SC', 'ST', 'PBD', 'PWBD'], value: 30 }, { categories: ['BC', 'OBC'], value: 35 }, { categories: ['OC', 'GENERAL', 'UR'], value: 40 }],
+            asPrinted: 'Minimum Qualifying Marks: SC/ST/PBD 30, B.C’s 35, O.C’s 40, of 100 (Annexure-II, p.46). The scheme prints no standard for EWS.',
+            provenance: apg2P_schemeCpt
+          }
+        }],
+        provenance: apg2P_cptRule
+      },
+      sections: [
+        { sectionName: APG2_CPT_SECTION, modules: ['Part-A: MCQs (20% of total marks)', 'Part-B: typing speed (25%), organising and inserting objects (15%), spreadsheet (20%), presentation (20%)'], questions: 0, marks: 100, durationMinutes: 60, negativeMarking: 'No negative marking is stated for the Computer Proficiency Test.' }
       ],
-      correctOptionIndex: 2,
-      explanation: 'The 103rd Constitutional Amendment Act, 2019 introduced Article 15(6) and 16(6) providing up to 10% reservation for Economically Weaker Sections (EWS).',
-      difficulty: 'MEDIUM',
-      provenance: appscProvenance
+      unstatedFields: ['totalQuestions', 'sections.questions'],
+      provenance: apg2P_schemeCpt
     }
   ],
-  corrigendums: [],
-  cutoffsHistory: [
+  patternTree: [
     {
-      year: 2024,
-      category: 'General (UR)',
-      tier1Cutoff: 92.25,
-      provenance: appscProvenance
+      id: 'appsc2-screening', level: 'STAGE', levelLabel: 'Stage', code: 'Screening Test', name: 'Screening Test — Written Examination (Objective Type), Degree Standard', order: 1, status: 'VERIFIED',
+      marks: 150, durationMinutes: 150, mode: 'Offline, OMR based', questionType: 'Objective type', languages: ['English', 'Telugu'],
+      negativeMarking: '1/3rd of the marks prescribed for the question, for each wrong answer', negativeFractionOfMarks: 1 / 3,
+      qualifying: { asPrinted: 'For shortlisting: 50 times the vacancies are admitted to the Main Examination, irrespective of communities (para 15.1); the minimum qualifying marks are fixed by the Commission (para 10.3).', countsTowardsMerit: false },
+      note: 'One paper (GSMA). The question paper is set in English and translated into Telugu; the English version is authentic (para 12.5).',
+      provenance: apg2P_schemeScreening,
+      children: [
+        { id: 'appsc2-s-gsma', level: 'PAPER', levelLabel: 'Paper', code: 'GSMA', name: 'General Studies & Mental Ability', order: 1, status: 'VERIFIED', questions: 150, marks: 150, durationMinutes: 150,
+          negativeFractionOfMarks: 1 / 3, provenance: apg2P_schemeScreening,
+          children: ([['hist', 'Indian History'], ['geo', 'Geography'], ['soc', 'Indian Society'], ['ca', 'Current Affairs'], ['ma', 'Mental Ability']] as const).map(([code, name], i) => ({
+            id: `appsc2-s-gsma-${code}`, level: 'SECTION', levelLabel: 'Subject', name, order: i + 1, status: 'VERIFIED', marks: 30, provenance: apg2P_screeningParts
+          })) }
+      ]
+    },
+    {
+      id: 'appsc2-mains', level: 'STAGE', levelLabel: 'Stage', code: 'Main Examination', name: 'Main Examination — Written Examination (Objective Type), Degree Standard', order: 2, status: 'VERIFIED',
+      marks: 300, durationMinutes: 300, mode: 'Computer Based Recruitment Test (CBRT)', questionType: 'Objective type', languages: ['English', 'Telugu'],
+      negativeMarking: '1/3rd of the marks prescribed for the question, for each wrong answer', negativeFractionOfMarks: 1 / 3,
+      qualifying: { asPrinted: 'Counted for merit (para 15.3). Minimum qualifying marks on the aggregate: OC & EWS 40%, BC 35%, SCs, STs & PBDs 30% (para 15.4).', countsTowardsMerit: true },
+      note: 'Both papers are compulsory (para 15.2). If held in more than one session, scores are normalised and results announced on a percentile basis (para 10.4; Annexure-V). The date will be announced later (para 1.6).',
+      provenance: apg2P_schemeMains,
+      children: [
+        apg2MainsPaper('appsc2-m-p1', 'Paper-I', 'Social History of Andhra Pradesh (the history of Social and Cultural Movements in Andhra Pradesh); General Overview of the Indian Constitution', 1,
+          [['A', 'Social and Cultural History of Andhra Pradesh'], ['B', 'Indian Constitution']]),
+        apg2MainsPaper('appsc2-m-p2', 'Paper-II', 'Indian and AP Economy; Science and Technology', 2,
+          [['A', 'Indian and AP Economy'], ['B', 'Science and Technology']])
+      ]
+    },
+    {
+      id: 'appsc2-cpt', level: 'STAGE', levelLabel: 'Stage', code: 'CPT', name: 'Computer Proficiency Test', order: 3, status: 'VERIFIED',
+      marks: 100, durationMinutes: 60, mode: 'Practical type', questionType: 'Part-A MCQs; Part-B computer-based tasks',
+      qualifying: {
+        asPrinted: 'Qualifying: Minimum Qualifying Marks SC/ST/PBD 30, B.C’s 35, O.C’s 40, of 100 (Annexure-II, p.46); the selection is subject to qualifying it (para 15.3).',
+        qualifyingOnly: true, countsTowardsMerit: false,
+        byCategory: [{ label: 'SC/ST/PBD', minimumMarks: 30 }, { label: 'B.C’s', minimumMarks: 35 }, { label: 'O.C’s', minimumMarks: 40 }]
+      },
+      note: 'For the candidates provisionally shortlisted after the Main Examination (para 10.5).',
+      provenance: apg2P_schemeCpt,
+      children: [
+        { id: 'appsc2-cpt-a', level: 'PART', levelLabel: 'Part', code: 'Part-A', name: 'MCQs', order: 1, status: 'VERIFIED', note: '20% of total marks', provenance: apg2P_cptAssessment },
+        { id: 'appsc2-cpt-b', level: 'PART', levelLabel: 'Part', code: 'Part-B', name: 'Computer based assessment test', order: 2, status: 'VERIFIED',
+          note: 'A formatted model document — typing speed 25%, organising and inserting objects 15% — an Excel sheet 20% and a PowerPoint presentation 20% of total marks. Typing speed “may be made mandatory for qualifying based on the norms existing”.', provenance: apg2P_cptAssessment }
+      ]
     }
   ],
+  admitCardEvents: [
+    {
+      id: 'exam-appsc-group2-2026-screening-hall-ticket', examId: 'exam-appsc-group2-2026', kind: 'ADMIT_CARD', officialLabel: 'Hall Ticket', sourceLabel: 'HALL TICKETS for Screening and Main Examination',
+      status: 'VERIFIED', cycle: '2026', stageLabel: APG2_SCREENING, examDate: '2027-02-21', examDateNote: 'The Screening Test is on 21/02/2027 (para 1.6).',
+      releaseRuleNote: 'The notification gives no release date: Hall Tickets are hosted on the Commission’s website, with download instructions given there (para 1.8).',
+      portalUrl: APG2_SITE, portalNote: 'The Commission’s website, where the Hall Ticket is hosted. GovOS cannot see your login.',
+      instructions: [
+        'The entry time is printed on the Hall Ticket; late entry after it is not allowed, and biometric identification is taken before entry (Annexure-III, C.1).',
+        'If the Hall Ticket has no photo or a very small one, affix a passport-size photo attested by a Gazetted Officer and hand a similar photo for each paper to the Chief Superintendent (D.9).'
+      ],
+      provenance: apg2P_hallTicket
+    },
+    {
+      id: 'exam-appsc-group2-2026-mains-hall-ticket', examId: 'exam-appsc-group2-2026', kind: 'ADMIT_CARD', officialLabel: 'Hall Ticket', sourceLabel: 'HALL TICKETS for Screening and Main Examination',
+      status: 'VERIFIED', cycle: '2026', stageLabel: APG2_MAINS, examDateNote: 'The date of the online Main Examination will be announced later (para 1.6).',
+      releaseRuleNote: 'The notification gives no release date: Hall Tickets are hosted on the Commission’s website (para 1.8).',
+      portalUrl: APG2_SITE, portalNote: 'The Commission’s website. GovOS cannot see your login.',
+      provenance: apg2P_hallTicket
+    }
+  ],
+  syllabus: APG2_SYLLABUS_TOPICS,
+  syllabusTree: APG2_SYLLABUS_TREE,
+  practiceQuestions: [],
+  corrigendums: [
+    {
+      id: 'corr-appsc2-pc05-age',
+      title: 'Corrigendum: Sub-Registrar Grade-II (Post Code 05) age 18–44; Paras 5.1 and 13.2 revised',
+      noticeNumber: 'Corrigendum dated 12.11.2026 (Notifications 16/2026, 17/2026, 18/2026 and 37/2026)',
+      publishedDate: '2026-11-12',
+      effectiveDate: '2026-11-12',
+      summary: 'APPSC corrected Notification No. 37/2026: the minimum age for Sub-Registrar Grade-II (Post Code 05) is 18, not 20, so its band is 18–44 as on 01.07.2026; Para 5.1 now reads “Minimum 18/21 years & Maximum 30/44 years”; and the Government Orders under Post Code 05 in Para 13.2 are replaced. The Commission’s website lists the corrigendum as published on 13/11/2026; the document is dated 12.11.2026.',
+      pdfUrl: APG2_DOCS.corrigendum.url,
+      status: 'ACTIVE',
+      diffSummary: 'Post Code 05 age: 20–44 → 18–44. Para 5.1: “Minimum 18/20/21 years” → “Minimum 18/21 years”. Para 13.2, Post Code 05: G.O.Ms.No.372 (1983), G.O.Ms.No.251 (2026) and G.O.Ms.No.117 (2026) → G.O.Ms.No.525 (2009) and G.O.Ms.No.668 (10.11.2026).',
+      provenance: apg2P_pc05Age
+    },
+    {
+      id: 'corr-appsc2-detailed',
+      title: 'The detailed notification replaces the brief notification’s provisional figures',
+      noticeNumber: 'Notification No. 37/2026, dated 10/11/2026 (detailed), over the Brief Notification of 13/10/2026',
+      publishedDate: '2026-11-10',
+      effectiveDate: '2026-11-10',
+      summary: 'The brief notification of 13/10/2026 listed 686 provisional vacancies in 12 posts, “subject to variation upon confirmation being received from the concerned Departments”, and a window of 10/11/2026 to 30/11/2026. The detailed notification of 10/11/2026 governs: 720 vacancies in 30 post codes and a window to 11/12/2026, 11:59 PM — which the Commission’s web note of 10.11.2026 repeats.',
+      pdfUrl: APG2_DOCS.detailed.url,
+      status: 'ACTIVE',
+      diffSummary: 'Vacancies: 686 (provisional) → 720 (471 Executive, 249 Non-Executive). Deputy Tahsildar 200 → 203 (01 CF); Junior Accountant 48 → 47; added Senior Accountant (Districts) 1 and Junior Office Assistant, Post Codes 14–30, 31. Last date: 30/11/2026 → 11/12/2026. Goods and Service Tax Officer scale: ₹45,830 – 1,30,580 → ₹44,570 – 1,27,480.',
+      provenance: apg2P_total
+    }
+  ],
+  cutoffsHistory: [],
   resources: [
+    // ---- Notification No. 37/2026 (read 2026-12-04): the notification and its own syllabus annexure
     {
-      id: 'res-appsc2-guide',
-      title: 'APPSC Group-II Official Syllabus & Scheme Handbook',
-      subject: 'Official Gazette',
-      author: 'APPSC Executive Commission',
-      type: 'OFFICIAL_PORTAL',
-      resourceFormat: 'OFFICIAL_PORTAL',
-      url: 'https://psc.ap.gov.in',
-      description: 'Authoritative scheme of examination and syllabus for Group-II executive and non-executive posts.',
-      recommendedFor: 'All APPSC Group-II executive aspirants.',
-      officialTag: 'OFFICIAL STATE COMMISSION'
+      id: 'res-appsc-g2-01', title: 'Notification No. 37/2026, dated 10/11/2026 - Direct Recruitment to Various Categories of Posts under Group-II Services (detailed notification)', subject: 'Official Gazette',
+      author: 'Andhra Pradesh Public Service Commission, Vijayawada', type: 'OFFICIAL_PDF', resourceFormat: 'DIRECT_PDF', role: 'NOTIFICATION',
+      url: APG2_DOCS.detailed.url, directPdfUrl: APG2_DOCS.detailed.url,
+      description: 'Published openly by Andhra Pradesh Public Service Commission, Vijayawada. The detailed notification for Group-II Services, 2026 (98 pp.): 720 vacancies in 30 post codes, applications from 10/11/2026 to 11/12/2026, the Screening Test on 21/02/2027 (para 1.6), and in Annexure-II the scheme and syllabus (pp. 42–49). GovOS links to the publisher’s own copy and stores nothing.',
+      recommendedFor: 'The 2026 notification: posts, dates, eligibility, the scheme of examination and the syllabus.',
+      officialTag: 'OFFICIAL PDF',
+      linkVerifiedDate: APG2_CHECK,
+      provenance: apg2P_notice
+    },
+    {
+      id: 'res-appsc-g2-02', title: 'Annexure-II of Notification No. 37/2026 - Syllabus for Screening and Main Examination for Recruitment to the Posts under Group-II Services, and the Computer Proficiency Test (pp. 42–49)', subject: 'Official Gazette',
+      author: 'Andhra Pradesh Public Service Commission, Vijayawada', type: 'OFFICIAL_PDF', resourceFormat: 'DIRECT_PDF', role: 'SYLLABUS',
+      url: `${APG2_DOCS.detailed.url}#page=42`, directPdfUrl: `${APG2_DOCS.detailed.url}#page=42`,
+      description: 'Published openly by Andhra Pradesh Public Service Commission, Vijayawada. The 2026 notification’s own scheme and syllabus: the Screening Test’s General Studies & Mental Ability (pp. 42–43), the Main Examination’s Paper-I and Paper-II (pp. 43–46) and the Computer Proficiency Test (pp. 46–49). It replaces the 2023 syllabus file this card used to link. GovOS links to the publisher’s own copy and stores nothing.',
+      recommendedFor: 'The Group-II syllabus for 2026, as the Commission printed it.',
+      officialTag: 'OFFICIAL PDF',
+      linkVerifiedDate: APG2_CHECK,
+      provenance: apg2P_syllabusScreening
     },
     // ---- added APPSC_GROUP2_EXAM resources: linked, never stored; checked 2026-10-06
-    {
-      id: 'res-appsc-g2-02', title: 'Syllabus for Screening and Main Examination for the Recruitment to the Post of Group - II Services (published 27/04/2023)', subject: 'Official Gazette',
-      author: 'Andhra Pradesh Public Service Commission, Vijayawada', type: 'OFFICIAL_PDF', resourceFormat: 'DIRECT_PDF', role: 'SYLLABUS',
-      url: 'https://psc.ap.gov.in/Documents/NotificationDocuments/Syllabus%20for%20GROUP%20II%20Services_01052023.pdf', directPdfUrl: 'https://psc.ap.gov.in/Documents/NotificationDocuments/Syllabus%20for%20GROUP%20II%20Services_01052023.pdf',
-      description: 'Published openly by Andhra Pradesh Public Service Commission, Vijayawada. Useful for: Screening (History, Geography, Indian Society, Current Affairs, Mental Ability) and Mains Paper-I/II. GovOS links to the publisher’s own copy and stores nothing.',
-      recommendedFor: 'Screening (History, Geography, Indian Society, Current Affairs, Mental Ability) and Mains Paper-I/II',
-      officialTag: 'OFFICIAL PDF',
-      linkVerifiedDate: RESOURCE_CHECK,
-      provenance: openResource('prov-res-appsc-g2-02', 'Syllabus for Screening and Main Examination for the Recruitment to the Post of Group - II Services (published 27/04/2023)', 'https://psc.ap.gov.in/Documents/NotificationDocuments/Syllabus%20for%20GROUP%20II%20Services_01052023.pdf', 'Andhra Pradesh Public Service Commission, Vijayawada')
-    },
     {
       id: 'res-appsc-g2-03', title: 'Syllabus (Groups Syllabus page)', subject: 'Official Gazette',
       author: 'Andhra Pradesh Public Service Commission', type: 'OFFICIAL_PORTAL', resourceFormat: 'OFFICIAL_PORTAL', role: 'SYLLABUS',
@@ -21377,47 +22103,203 @@ export const APPSC_GROUP2_EXAM: Exam = {
     }
   ],
   faqs: [
-    {
-      id: 'faq-appsc2-01',
-      question: 'Is there negative marking in APPSC Group-II Examination?',
-      answer: 'Yes, for each wrong answer in objective multiple-choice questions, one-third (1/3rd or 0.33) of the marks assigned to that question are deducted as penalty.',
-      officialClause: 'Para 4, Scheme of Examination',
-      provenance: appscProvenance
-    }
+    { id: 'faq-appsc2-01', question: 'How many vacancies are there, and in which posts?',
+      answer: '720 vacancies in 30 post codes. Executive (471): Municipal Commissioner Grade-III 6, Deputy Mandal Parishad Development Officer 176, Assistant Registrar of Cooperative Societies 10, Deputy Tahsildar 203, Sub-Registrar Grade-II 7, Goods and Service Tax Officer 40, Prohibition and Excise Sub-Inspector 29. Non-Executive (249): Assistant Section Officer (GAD) 71, (Finance Dept.) 5, (Law Dept.) 4; Senior Accountant (HOD’s) 90 and (Districts) 1; Junior Accountant 47; and 31 Junior Office Assistant posts in seventeen departments (Post Codes 14–30). Some are carried forward from earlier recruitments. The number may change, and vacancies can be added only before the Screening Test, by an addendum. The brief notification of 13/10/2026 had said 686 provisional vacancies.',
+      officialClause: 'Para 1.2 and its Note, pp. 1–2', provenance: apg2P_total },
+    { id: 'faq-appsc2-02', question: 'What is the age limit for APPSC Group-II?',
+      answer: '18 to 44 years as on 01/07/2026 for every post except Municipal Commissioner Grade-III (21 to 44) and Prohibition and Excise Sub-Inspector (18 to 30). Sub-Registrar Grade-II was printed as 20–44; the Corrigendum of 12.11.2026 corrected it to 18–44. The upper limit is relaxed by 5 years for SC, ST, BC and EWS, 10 years for Persons with Benchmark Disabilities (and for SC/ST in carried-forward limited-recruitment vacancies), and by service for ex-servicemen, NCC instructors and regular A.P. State Government employees (up to 5 years).',
+      officialClause: 'Para 1.2, p.1; Para 5.1–5.2, pp. 8–9; Corrigendum of 12.11.2026', provenance: apg2P_age },
+    { id: 'faq-appsc2-03', question: 'What qualification do I need?',
+      answer: 'A Bachelor’s degree of a recognised university in India, or an equivalent qualification, held on the date of the detailed notification (10/11/2026). ASO (Finance Dept.) needs a degree in Mathematics, Economics or Commerce; ASO (Law Dept.) a Bachelor’s degree in Law; Senior and Junior Accountants a degree and a Board of Technical Education and Training certificate (Office Automation, PC Maintenance and Trouble Shooting, or Web designing) or a computer degree. Sub-Registrar Grade-II prefers a Law degree. An equivalent qualification needs a copy of the Government Order sent to the Commission within 10 days of the last date, and open-university or distance degrees need Distance Education Council recognition.',
+      officialClause: 'Para 3, pp. 3–5; Para 13.7, pp. 16–17', provenance: apg2P_qualDate },
+    { id: 'faq-appsc2-04', question: 'What is the application fee?',
+      answer: '₹250 application processing fee plus ₹80 examination fee, paid online by net banking, credit card or debit card. SC, ST, BC, PBD and ex-servicemen candidates, families with an A.P. white card, and unemployed youth (who submit a declaration) are exempted from the ₹80 examination fee; everyone pays the ₹250 processing fee. Candidates from other States pay both and get no exemption (except PBD and ex-servicemen). The fee is not refunded.',
+      officialClause: 'Para 9.1–9.3, p.13', provenance: apg2P_fee },
+    { id: 'faq-appsc2-05', question: 'What is the Screening Test pattern, and is there negative marking?',
+      answer: 'One objective paper on an OMR sheet: General Studies & Mental Ability, 150 questions, 150 marks, 150 minutes — Indian History, Geography, Indian Society, Current Affairs and Mental Ability at 30 marks each. Each wrong answer costs 1/3 of the marks for the question, and a double-bubbled answer gets negative marks instead of zero.',
+      officialClause: 'Annexure-II, pp. 42–43; para 10.2, p.14; Annexure-III, B.3, p.51', provenance: apg2P_schemeScreening },
+    { id: 'faq-appsc2-06', question: 'Do my Screening Test marks count for the final selection?',
+      answer: 'No. The Screening Test only shortlists — 50 candidates per vacancy, irrespective of communities, from those who reach the minimum the Commission fixes. The selection is on the merit in the Main Examination, subject to qualifying the Computer Proficiency Test.',
+      officialClause: 'Para 15.1 and 15.3, p.17; para 10.3, p.14', provenance: apg2P_screening },
+    { id: 'faq-appsc2-07', question: 'What is the Main Examination like?',
+      answer: 'Two objective papers on computer (CBRT), each 150 questions, 150 marks and 150 minutes, with the same 1/3 penalty. Paper-I: Social and Cultural History of Andhra Pradesh (75) and the Indian Constitution (75). Paper-II: Indian and AP Economy (75) and Science and Technology (75). Both papers are compulsory. If it is held in more than one session, scores are normalised and results announced on a percentile basis. Its date will be announced later.',
+      officialClause: 'Para 1.5–1.6, p.3; Para 10.4, p.14; Annexure-II, pp. 42–46', provenance: apg2P_schemeMains },
+    { id: 'faq-appsc2-08', question: 'What is the Computer Proficiency Test?',
+      answer: 'A practical test of 60 minutes and 100 marks — proficiency in office automation with computers and associated software — for the candidates provisionally shortlisted after the Main Examination. Part-A is MCQs (20%); Part-B is on the computer: a formatted document with typing speed (25%) and inserted objects (15%), an Excel sheet (20%) and a PowerPoint presentation (20%). It is qualifying: 30 marks for SC/ST/PBD, 35 for BC, 40 for OC. You must qualify it to be selected.',
+      officialClause: 'Para 10.5, p.14; Para 15.3, p.17; Annexure-II, pp. 46–49', provenance: apg2P_schemeCpt },
+    { id: 'faq-appsc2-09', question: 'Can I correct my application after submitting it?',
+      answer: 'Yes, for up to 7 days from the last date (11/12/2026), at ₹100 a correction, in the form itself. Fields that affect your name, the fee or the age relaxation cannot be corrected, and no change — including of community or reservation category — is entertained after that window. Details used for the fee and age relaxation are frozen once you pay.',
+      officialClause: 'Para 8, STEP-V and Note B, p.12', provenance: apg2P_correction },
+    { id: 'faq-appsc2-10', question: 'When and where is the examination?',
+      answer: 'The Screening Test is on 21/02/2027. The date of the online Main Examination will be announced later. Both are held in all District Centres; you give three preferences for each in the application, and the Commission may allot any centre.',
+      officialClause: 'Para 1.6, p.3; para 11, p.14', provenance: apg2P_dates },
+    { id: 'faq-appsc2-11', question: 'Can I object to the answer key?',
+      answer: 'Yes. The Commission publishes an initial key; objections are filed within three days, in the proforma on its website, at ₹100 per objection (refunded if the objection is sustained). Three subject experts examine them and the key so finalised is final.',
+      officialClause: 'Para 12.2–12.4, p.15', provenance: apg2P_key },
+    { id: 'faq-appsc2-12', question: 'Who is a local candidate, and which posts have local reservation?',
+      answer: 'Broadly, a candidate who studied for four consecutive academic years up to and including Class VII in a local area (or, without schooling, resided there). Post Codes 01–07 are zonal and Post Code 12 is a district post: 95% of their posts go to local candidates under the Presidential Order 2025. Post Codes 08–11 and 13–30 are State cadre, with no local reservation. Candidates of other States get no local reservation.',
+      officialClause: 'Paras 6–7, pp. 9–11', provenance: apg2P_local },
+    { id: 'faq-appsc2-13', question: 'Is there a waiting list?',
+      answer: 'No. Recruitment is made only to the vacancies notified, and there is no waiting list.',
+      officialClause: 'Para 13.1, p.15', provenance: apg2P_noWaitingList },
+    { id: 'faq-appsc2-14', question: 'What certificates should BC and EWS candidates have ready?',
+      answer: 'BC candidates need a Non-Creamy Layer certificate from the Tahsildar, and EWS candidates an EWS certificate (income for FY 2025-26, in digital format) from the Tahsildar — both issued on or after 01/04/2026, and produced at verification. Without the BC certificate on the day of verification, the reservation is lost.',
+      officialClause: 'Para 4.11–4.12, pp. 7–8', provenance: apg2P_bcNcl }
   ],
   applicationGuide: {
-    officialPortal: 'https://psc.ap.gov.in',
-    otrSteps: [],
+    officialPortal: APG2_SITE,
+    simulator: APG2_APPLICATION_SIMULATOR,
+    otrSteps: [
+      {
+        stepNumber: 1,
+        title: 'One Time Profile Registration (OTPR)',
+        portalUrl: APG2_SITE,
+        instructions: [
+          'Applying to APPSC for the first time: register your bio-data through OTPR on psc.ap.gov.in; a user ID is sent to your registered mobile number and email.',
+          'Already registered: log in with your OTPR ID. To change a detail, use “modify OTPR”, save it, and then apply.',
+          'OTPR is not an application for any post. Keep the mobile number and email registered in OTPR for OTPs and messages.'
+        ],
+        mandatoryFields: ['Bio-data particulars', 'Mobile number', 'Email ID'],
+        commonMistakesToAvoid: ['Changing OTPR after applying — the OTPR data shown when you submit is what counts for this notification.'],
+        provenance: apg2P_otpr
+      },
+      {
+        stepNumber: 2,
+        title: 'Fill the application for Notification No. 37/2026',
+        portalUrl: APG2_SITE,
+        instructions: [
+          'Log in, click “Online Application Submission” at the bottom right of the website, and “Fill Application” against Notification No. 37/2026.',
+          'Fill the application-specific data — Local / Non-Local status, white card details (both used to calculate the fee), qualification, post preferences and examination centres: three preferences each for the Screening Test and the Main Examination.',
+          'Upload your own scanned photo and signature in JPG format. Leave no relevant column blank.'
+        ],
+        mandatoryFields: ['Local / Non-Local status', 'White card details', 'Qualification details', 'Post preferences', 'Screening Test centres (three preferences)', 'Main Examination centres (three preferences)', 'Photo (JPG)', 'Signature (JPG)'],
+        commonMistakesToAvoid: [
+          'Leaving a relevant column blank — such a form is not accepted.',
+          'Leaving out the Main Examination centres: both must be indicated in the online application.'
+        ],
+        provenance: apg2P_steps
+      },
+      {
+        stepNumber: 3,
+        title: 'Save & Submit, and pay online',
+        portalUrl: APG2_SITE,
+        instructions: [
+          '“Save” only saves the form; “Save & Submit” generates the payment link. The application is complete only after Save & Submit and a successful payment.',
+          'Check the details pre-filled for the fee and age relaxation — once the payment form is submitted they cannot be altered.',
+          'Pay by net banking, credit card or debit card; on success a payment reference ID is sent by SMS, and you can download the filled application PDF. If the payment fails, start a fresh payment.'
+        ],
+        mandatoryFields: ['Fee payment (₹250; plus ₹80 unless exempt)'],
+        commonMistakesToAvoid: ['Stopping at “Save” — an application not submitted is treated as incomplete.', 'Paying by IPO or demand draft — not accepted.'],
+        provenance: apg2P_saveSubmit
+      },
+      {
+        stepNumber: 4,
+        title: 'Corrections window (optional)',
+        portalUrl: APG2_SITE,
+        instructions: [
+          'For up to 7 days from the last date, corrections can be made in the form itself at ₹100 each.',
+          'Name, fee and age-relaxation fields cannot be corrected; nothing at all can be changed after the window, and no manual request is entertained.'
+        ],
+        mandatoryFields: [],
+        commonMistakesToAvoid: ['Planning to fix the community or reservation category later — not entertained after the window.'],
+        provenance: apg2P_correction
+      }
+    ],
     photoRules: {
       documentType: 'Photograph',
-      dimensions: '3.5 cm x 4.5 cm',
-      fileFormat: 'JPG / JPEG',
-      fileSize: '50 KB max',
-      rules: ['Recent colour photo with clear face visibility'],
-      sampleDescription: 'Passport photo'
+      dimensions: 'Not printed in the notification',
+      fileFormat: 'JPG',
+      fileSize: 'Not printed in the notification',
+      rules: [
+        'Upload your own scanned photo (Annexure-III, A.4).',
+        'A recent colour passport photo; you may be asked to produce the same photograph at verification, so do not change your appearance until the recruitment is complete (D.3).'
+      ],
+      sampleDescription: 'Your own recent colour passport-size photograph.',
+      provenance: apg2P_photo
     },
     signatureRules: {
       documentType: 'Signature',
-      dimensions: '3.5 cm x 1.5 cm',
-      fileFormat: 'JPG / JPEG',
-      fileSize: '30 KB max',
-      rules: ['Black ink on white paper'],
-      sampleDescription: 'Clear signature'
+      dimensions: 'Not printed in the notification',
+      fileFormat: 'JPG',
+      fileSize: 'Not printed in the notification',
+      rules: ['Upload your own scanned signature (Annexure-III, A.4).'],
+      sampleDescription: 'Your own signature, scanned.',
+      provenance: apg2P_photo
     },
-    certificateRules: [],
-    rejectionPitfalls: []
-  },
-  roadmapTracks: [
-    {
-      id: 'TRACK_90_DAYS',
-      name: '90-Day APPSC Group-II Fast-Track Roadmap',
-      subtitle: 'Targeted syllabus coverage and daily objective question practice',
-      targetDailyHours: 6,
-      suitableFor: 'Graduates aiming for Municipal Commissioner & ASO posts',
-      phases: [],
-      dailyTimetable: []
+    certificateRules: [
+      { category: 'OBC_NCL', title: 'Non-Creamy Layer certificate (Backward Classes)', issuingAuthority: ['Tahsildar'], financialYearValidity: 'Issued after the completion of FY 2025-26',
+        crucialDate: 'Issued on or after 01/04/2026', officialAnnexure: 'Para 4.11, p.7',
+        keyConditions: ['Produced at the time of verification; without it on that day, the BC reservation is lost.', 'BCs of other States are not entitled to reservation (para 4.14).'] },
+      { category: 'EWS', title: 'EWS certificate', issuingAuthority: ['Revenue Authority in the rank of Tahsildar'], financialYearValidity: 'Income for FY 2025-26; gross annual family income below ₹8.00 lakh',
+        crucialDate: 'Issued in digital format on or after 01/04/2026', officialAnnexure: 'Para 4.12, p.8',
+        keyConditions: ['Only those not covered by the SC, ST and BC reservations.', 'Produced at certificate verification.', 'EWS candidates of other States are not entitled to reservation (para 4.14).'] }
+    ],
+    rejectionPitfalls: [
+      { pitfall: 'Clicking only “Save”', consequence: 'The application is not submitted and is treated as incomplete.', prevention: 'Click “Save & Submit” and complete the payment.' },
+      { pitfall: 'A relevant column left blank, or incorrect details', consequence: 'Summarily rejected — even at the final stage — and a false declaration can debar you for up to five years.', prevention: 'Check every field against your certificates before Save & Submit.' },
+      { pitfall: 'An equivalent qualification without its Government Order', consequence: 'The application is rejected.', prevention: 'Send a copy of the Government Order to the Commission within 10 days of the last date.' },
+      { pitfall: 'Booklet Series not bubbled, or more than one bubbled, on the OMR sheet', consequence: 'The OMR sheet is not evaluated, with no reconsideration.', prevention: 'Bubble the Booklet Series once with a blue or black ball-point pen, and use no whitener or eraser.' },
+      { pitfall: 'Absent from the Screening Test or any paper of the Mains', consequence: 'Disqualification.', prevention: 'Sit every paper.' }
+    ],
+    requiredDocuments: [
+      { id: 'doc-appsc2-photo', name: 'Scanned photograph', required: true, specifications: ['JPG', 'Your own recent colour passport photograph'], provenance: apg2P_photo },
+      { id: 'doc-appsc2-signature', name: 'Scanned signature', required: true, specifications: ['JPG'], provenance: apg2P_photo },
+      { id: 'doc-appsc2-community', name: 'Community, Nativity and Date of Birth Certificate (SC / ST / BC / EWS)', required: false, specifications: ['Revenue authority not below the rank of Tahsildar', 'Format on the Commission’s website (A.8.1)'], provenance: apg2P_formats },
+      { id: 'doc-appsc2-ncl', name: 'Non-Creamy Layer certificate (BC)', required: false, specifications: ['Tahsildar', 'Issued on or after 01/04/2026'], provenance: apg2P_bcNcl },
+      { id: 'doc-appsc2-ews', name: 'EWS certificate', required: false, specifications: ['Tahsildar, digital format', 'Income for FY 2025-26', 'Issued on or after 01/04/2026'], provenance: apg2P_ews },
+      { id: 'doc-appsc2-study', name: 'School Study Certificates (Class I–VII) or a Residence Certificate (local status)', required: false, specifications: ['Study certificates are compulsory if you studied in a school up to Class VII', 'Residence certificate from an officer not below a Mandal Revenue Officer'], provenance: apg2P_localDef },
+      { id: 'doc-appsc2-unemployed', name: 'Declaration by the Un-Employed (examination-fee exemption)', required: false, specifications: ['Format on the Commission’s website (A.8.2)'], provenance: apg2P_formats },
+      { id: 'doc-appsc2-equivalent', name: 'Government Order for an equivalent qualification', required: false, specifications: ['A copy to the Commission within 10 days of the last date for applications'], provenance: apg2P_equivalent },
+      { id: 'doc-appsc2-disability', name: 'Disability certificate (PBD), and for a scribe the certificate of the percentage of disability', required: false, specifications: ['At least 40% disability, certified by a medical authority (para 4.5)'], provenance: apg2P_scribe }
+    ],
+    fee: {
+      amounts: ['250', '80', '100'],
+      rules: [
+        { scope: 'Every applicant', amount: '₹250', isExempt: false, feeType: 'Application processing fee', statedAs: apg2P_fee.excerptText },
+        { scope: 'Every applicant not exempted', amount: '₹80', isExempt: false, feeType: 'Examination fee', statedAs: apg2P_fee.excerptText },
+        { scope: 'Applicants from other States', amount: '₹250 + ₹80', isExempt: false, statedAs: apg2P_feeOther.excerptText },
+        { scope: 'Each correction in the 7-day window after the last date', amount: '₹100', isExempt: false, feeType: 'Correction fee', statedAs: apg2P_correction.excerptText }
+      ],
+      acceptedModes: ['Net Banking', 'Credit Card', 'Debit Card'],
+      exemptions: [
+        { category: 'SC, ST, BC, PBD and Ex-Servicemen/Personnel', statedAs: 'i) SC, ST, BC, PBDs & Ex-Servicemen/Personnel.', exemptedFeeType: 'Examination fee', provenance: apg2P_feeExempt },
+        { category: 'Families with a Household Supply White Card (A.P. residents)', statedAs: 'ii) Families having Household Supply White Card issued by Civil Supplies Department, A.P. Government (Residents of Andhra Pradesh).', exemptedFeeType: 'Examination fee', provenance: apg2P_feeExempt },
+        { category: 'Unemployed youth (with a declaration)', statedAs: 'iii) Un-employed youth as per G.O.Ms.No.439, G.A (Ser-A) Dept., dated: 18/10/1996 should submit declaration at an appropriate time to the Commission.', exemptedFeeType: 'Examination fee', provenance: apg2P_feeExempt }
+      ],
+      statedAs: apg2P_fee.excerptText,
+      provenance: apg2P_fee
     }
-  ]
+  },
+  roadmapTracks: [],
+  examDayChecklist: [
+    { id: 'ed-appsc2-hall-ticket', category: 'DOCUMENTS', title: 'Hall Ticket, photo identity proof and pen — nothing else', description: 'Articles other than the admit card, photo identity proof and pen are left outside the exam room.', isMandatory: true, provenance: apg2P_carry },
+    { id: 'ed-appsc2-ht-photo', category: 'DOCUMENTS', title: 'A Hall Ticket without a photo: affix one, attested', description: 'If the Hall Ticket has no photo or a very small one, affix a passport-size photo attested by a Gazetted Officer, and hand a similar photo for each paper to the Chief Superintendent for the Nominal Rolls.', isMandatory: false, provenance: apg2P_htPhoto },
+    { id: 'ed-appsc2-entry', category: 'TIMING', title: 'Be in your seat by the entry time on the Hall Ticket', description: 'Biometric identification is taken before entry; late entry after the given time is not allowed.', isMandatory: true, provenance: apg2P_biometric },
+    { id: 'ed-appsc2-full-time', category: 'TIMING', title: 'You cannot leave before the full time', description: 'A candidate who leaves the examination hall in the middle is disqualified.', isMandatory: true, provenance: apg2P_fullTime },
+    { id: 'ed-appsc2-ball-pen', category: 'ITEMS_ALLOWED', title: 'Screening Test: a blue or black ball-point pen for the OMR sheet', description: 'Bubble every answer and the Booklet Series with a blue or black ball-point pen. Pencil, ink pen and gel pen invalidate the sheet; a double-bubbled answer gets negative marks.', isMandatory: true, provenance: apg2P_pen },
+    { id: 'ed-appsc2-series', category: 'CENTRE_INSTRUCTIONS', title: 'Screening Test: bubble the Question Paper Series once', description: 'If the series is not bubbled, or more than one is bubbled, the OMR sheet is not evaluated. Whitener, erasers, blades, folding or any tampering invalidates it, with no reconsideration.', isMandatory: true, provenance: apg2P_bookletSeries },
+    { id: 'ed-appsc2-top-sheet', category: 'CENTRE_INSTRUCTIONS', title: 'Screening Test: hand the original OMR sheet (top sheet) to the invigilator', description: 'Carrying away the original is a criminal offence; you keep the duplicate (bottom) sheet. Sign the OMR sheet and get it countersigned by the invigilator.', isMandatory: true, provenance: apg2P_pen },
+    { id: 'ed-appsc2-cbrt-login', category: 'CENTRE_INSTRUCTIONS', title: 'Main Examination: log in with your Roll No. and the password announced in the hall', description: 'You are prompted to log in 10 minutes before the exam; the invigilator announces the password 15 minutes before it begins. Copying or noting down questions is not allowed, and the SUBMIT button is activated only after 150 minutes.', isMandatory: true, provenance: apg2P_cbrtLogin },
+    { id: 'ed-appsc2-gadgets', category: 'ITEMS_PROHIBITED', title: 'No mobile (even switched off), smart watch, Bluetooth device, camera or storage media', description: 'Any infringement brings disciplinary action including a ban from future examinations; there is no safe-keeping at the venue, so do not bring them.', isMandatory: true, provenance: apg2P_gadgets },
+    { id: 'ed-appsc2-scribe', category: 'CENTRE_INSTRUCTIONS', title: 'Scribe and extra time (20 minutes an hour) where eligible', description: 'Totally blind candidates get a scribe and 20 minutes an hour extra; candidates with locomotor disability or cerebral palsy affecting the writing hand (at least 40%) get the extra time but no scribe.', isMandatory: false, provenance: apg2P_scribe }
+  ],
+  eligibilityHighlights: [
+    { title: 'Age as on 01/07/2026', body: '18 to 44 years for most posts; Municipal Commissioner Grade-III 21 to 44; Prohibition and Excise Sub-Inspector 18 to 30. Sub-Registrar Grade-II is 18 to 44 by the Corrigendum of 12.11.2026 (printed 20 to 44). Upper-age relaxation: 5 years for SC, ST, BC and EWS; 10 for Persons with Benchmark Disabilities and for SC/ST in carried-forward limited-recruitment vacancies; service-based for ex-servicemen, NCC instructors and A.P. State Government employees (paras 5.1–5.2).', provenance: apg2P_age },
+    { title: 'Educational qualification', body: 'A Bachelor’s degree of a recognised university in India (or equivalent), held on 10/11/2026. ASO (Finance Dept.): Mathematics, Economics or Commerce; ASO (Law Dept.): a Bachelor’s degree in Law; Senior and Junior Accountants: a degree and a BTET certificate in Office Automation, PC Maintenance or Web designing, or a computer degree. Open-university and distance degrees need Distance Education Council recognition (paras 3, 13.7).', provenance: apg2P_qualDate },
+    { title: 'Physical standards for Prohibition and Excise Sub-Inspector', body: 'Men at least 165 cm and 81 cm chest with 5 cm expansion; women at least 152.5 cm and 45.5 kg; vision 6/6 distant and 0.5 near in each eye with a full field of vision. Colour blindness, squint, knock knees, flat foot and similar conditions disqualify (p.6).', provenance: apg2P_physical },
+    { title: 'Local status and reservation', body: 'Post Codes 01–07 are zonal and 12 is a district post: 95% go to local candidates under the Presidential Order 2025 — local by four years of study up to Class VII, or residence. Post Codes 08–11 and 13–30 are State cadre. Women 33⅓%, Meritorious Sports Persons 3% and, in Non-Executive posts, Ex-Servicemen 2%, horizontally; no PBD reservation for Post Code 07; BCs, SCs, STs and EWS of other States get no reservation (paras 4, 6, 7).', provenance: apg2P_local },
+    { title: 'Computer Proficiency Test', body: 'After the Main Examination, the provisionally shortlisted candidates must qualify a 60-minute practical Computer Proficiency Test of 100 marks: 30 for SC / ST / PBD, 35 for BC, 40 for OC. Selection is on the Mains merit, subject to qualifying it (paras 10.5, 15.3).', provenance: apg2P_cptRule },
+    { title: 'Minimum qualifying marks', body: 'On the aggregate, to be shortlisted for selection: 40% for OC and EWS; 35% for Backward Classes; 30% for SCs, STs and PBDs — reaching it confers no right to selection (para 15.4). The Screening Test’s minimum is fixed by the Commission at its discretion (para 10.3).', provenance: apg2P_minMarks },
+    { title: 'Citizenship and health', body: 'A citizen of India, of sound health and active habits, with character and antecedents suited to the service (para 2).', provenance: apg2P_citizen }
+  ],
+  officialLinks: [
+    { title: 'Andhra Pradesh Public Service Commission', url: APG2_SITE, note: 'OTPR, the online application, Hall Tickets, answer keys, results and every notice; the notification says to visit it regularly.', provenance: apg2P_otpr },
+    { title: 'Notification No. 37/2026 — Group-II Services, detailed (PDF, 98 pages)', url: APG2_DOCS.detailed.url, note: 'Posts, vacancies, eligibility, fee, how to apply, the scheme and syllabus (Annexure-II), instructions (Annexure-III), the caste lists, normalisation and the medical and sports G.O.s.', provenance: apg2P_notice },
+    { title: 'Brief Notification No. 37/2026 (PDF, 13/10/2026)', url: APG2_DOCS.brief.url, note: 'The first announcement: 686 provisional vacancies in 12 posts. The detailed notification replaces its figures.', provenance: apg2P_briefNotice },
+    { title: 'Corrigendum of 12.11.2026 (PDF)', url: APG2_DOCS.corrigendum.url, note: 'Sub-Registrar Grade-II age 18–44; Paras 5.1 and 13.2 revised.', provenance: apg2P_pc05Age },
+    { title: 'Web note of 10.11.2026 (PDF)', url: APG2_DOCS.webnote.url, note: 'Announces the detailed notification and the application window, 10.11.2026 to 11.12.2026, 11:59 PM.', provenance: apg2P_webnote }
+  ],
+  syllabusSourceNote: 'Annexure-II of APPSC Notification No. 37/2026 — Scheme and Syllabus for Group-II Services: the Screening Test’s General Studies & Mental Ability, the Main Examination’s Paper-I and Paper-II, and the Computer Proficiency Test (pp. 42–49)'
 };
 
 // =====================================================================================
@@ -21435,7 +22317,7 @@ export const APPSC_GROUP2_EXAM: Exam = {
 const upscEssayProvenance = (page: number): DataProvenance => ({
   id: `prov-upsc-essay-p${page}`,
   documentTitle: 'Civil Services (Main) Examination, 2026 — Essay paper (KVMS-G-ESSY)',
-  officialUrl: 'https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-ESSAY.pdf',
+  officialUrl: 'https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-ESSAY-1.pdf',
   pageNumber: page,
   publishedDate: '2026-09-01',
   verifiedDate: '2026-09-15',
@@ -21492,6 +22374,16 @@ export const officialQuestionsForExam = (examId: string): OfficialPaperQuestion[
 
 /** The authored question bank, shift papers, sectionals and drills are written to this exam's pattern. */
 export const PRACTICE_BANK_EXAM_ID = 'exam-ssc-cgl-2026';
+
+/**
+ * The authority's live board GovOS's server reads for an exam, by exam id. An exam not listed has none.
+ * This used to be inferred from the id (`includes('ssc')`, `includes('upsc')`), which gave any exam
+ * whose id held those letters SSC CGL's or the Civil Services' board.
+ */
+export const LIVE_NOTICE_BOARDS: Readonly<Record<string, LiveNoticeBoard>> = {
+  'exam-ssc-cgl-2026': { board: 'SSC_NOTICE_BOARD', scope: 'cgl', scopeLabel: 'CGL' },
+  'exam-upsc-cse-2026': { board: 'UPSC_EXAMINATION_PAGES', scope: 'cse', scopeLabel: 'Civil Services' },
+};
 
 // ==========================================================================
 // Telangana Teacher Eligibility Test — Special TGTET-In-service Teachers-2026-II
@@ -23091,8 +23983,9 @@ export const TG_TET_INSERVICE_2026_II_EXAM: Exam = {
 //   by name; GovOS records no candidate.
 // JEE (Main) is an admission test: it fills no post, so the record carries no posts, vacancies, pay or
 // age band (`examNature: 'ADMISSION_TEST'`); the bulletin itself says there is no age limit (para 3.1).
-// The 2026 cycle is over. NTA had published nothing for JEE (Main) 2027 by the day this was read; when
-// it does, author that cycle as its own exam from its own bulletin.
+// The 2026 cycle is over. NTA had published nothing for JEE (Main) 2027 by the day this was read; it published
+// the 2027 Information Bulletin on 24 October 2026, and that cycle is authored as its own exam from its own
+// documents: JEE_MAIN_2027_EXAM, below.
 const JEE_EXAM_ID = 'exam-jee-main-2026';
 const JEE_AUTHORITY = 'National Testing Agency (NTA)';
 const JEE_CHECK = '2026-10-06';
@@ -24107,7 +25000,7 @@ export const JEE_MAIN_2026_EXAM: Exam = {
   isGoldenJourney: false,
   isDemoData: false,
   overviewDescription:
-    'The National Testing Agency’s entrance examination for undergraduate engineering (Paper 1, B.E./B.Tech.) at NITs, IIITs, other centrally funded and State-recognised institutions, and for B.Arch. (Paper 2A) and B.Planning (Paper 2B); Paper 1 is also the qualifying test for JEE (Advanced). The 2026 cycle was held in two sessions — Paper 1 on 21–24 and 28 January 2026 and on 2, 4, 5, 6 and 8 April 2026 — and the Paper 1 result (NTA scores) was declared on 20 April 2026. Candidates are ranked on NTA scores (percentiles), not on raw marks, and the better of a candidate’s two sessions counts. NTA has not yet published anything for JEE (Main) 2027.',
+    'The National Testing Agency’s entrance examination for undergraduate engineering (Paper 1, B.E./B.Tech.) at NITs, IIITs, other centrally funded and State-recognised institutions, and for B.Arch. (Paper 2A) and B.Planning (Paper 2B); Paper 1 is also the qualifying test for JEE (Advanced). The 2026 cycle was held in two sessions — Paper 1 on 21–24 and 28 January 2026 and on 2, 4, 5, 6 and 8 April 2026 — and the Paper 1 result (NTA scores) was declared on 20 April 2026. Candidates are ranked on NTA scores (percentiles), not on raw marks, and the better of a candidate’s two sessions counts. JEE (Main) 2027 is a separate exam in GovOS, read from its own bulletin.',
   posts: [],
   dates: [
     { id: 'date-jee-s1-open', type: 'APPLICATION_OPEN', label: 'Session 1 — online application opens', dateTimeStr: '2025-10-31 00:00:00', timezone: 'Asia/Kolkata (IST)', isTentative: false, status: 'AVAILABLE', provenance: jeeP_s1Window, stageLabel: 'Session 1 (January 2026)' },
@@ -25005,6 +25898,1289 @@ export const JEE_MAIN_2026_EXAM: Exam = {
 };
 
 
+// ==========================================================================
+// JEE (Main) 2027 — National Testing Agency (NTA)
+// ==========================================================================
+// Read on 2026-12-04 from NTA's own documents, every one linked from https://jeemain.nta.nic.in:
+//   the Public Notice of 24.10.2026 inviting applications for Session 1 (3 pp.), the Information Bulletin
+//   – 2027 (93 PDF pages, text layer; cited by its PRINTED page number, which is the PDF page minus one and is
+//   what NTA's FAQ cites — the Appendix VI replica of the application form is page images and was not
+//   transcribed), the Syllabus for JEE (Main) - 2027 (17 pp.), the advisory of 28.10.2026 on registration, the
+//   clarification of 30.10.2026 allowing a fresh application form, the FAQs for JEE (Main) - 2027 (8 pp.) and
+//   the notice of 27.11.2026 on the correction window (2 pp., a scan: read from its page images).
+// This is its own exam, not JEE_MAIN_2026_EXAM with new dates: every value below is 2027's, from 2027's
+// documents. Where 2027 differs from 2026 it says so in its own words — the Class XII years (2025, 2026 or
+// appearing in 2027), the fee for a Third Gender candidate abroad (₹2,500), a late-fee window (₹500), the
+// compensatory time for Papers 2A and 2B together (04 hours 40 minutes), two photographs to carry, water in a
+// transparent bottle allowed, a pen and rough sheets given at the centre, and fixed dates for the city slip and
+// the admit card. The 2027 bulletin prints no Class XII percentage rule for NIT admission (2026's para 5.8.1),
+// so none is shown. Results, cut-offs and JEE (Advanced) percentiles for 2027 do not exist yet: none is shown.
+const JEE27_EXAM_ID = 'exam-jee-main-2027';
+const JEE27_CHECK = '2026-12-04';
+const JEE27_SOURCES = {
+  IB: { title: 'Joint Entrance Examination (Main) – 2027 — Information Bulletin (NTA)', url: JEE_FILES + '2026/10/202610241890224107.pdf', published: '', how: 'from the text of NTA’s PDF' },
+  NOTICE: { title: 'Public Notice, 24.10.2026 — Inviting Online Application Form for Joint Entrance Examination (Main) – 2027 (Session 1)', url: JEE_FILES + '2026/10/20261024390682350.pdf', published: '2026-10-24', how: 'from the text of NTA’s PDF' },
+  SYL: { title: 'Syllabus for JEE (Main) - 2027 (NTA)', url: JEE_FILES + '2026/10/20261024683680768.pdf', published: '', how: 'from the text and page images of NTA’s PDF' },
+  ADV: { title: 'Public Notice, 28.10.2026 — Advisory and Instructions regarding registration process for JEE (Main) – 2027 (Session 1)', url: JEE_FILES + '2026/10/202610281658843201.pdf', published: '2026-10-28', how: 'from the text of NTA’s PDF' },
+  CLAR: { title: 'Public Notice, 30.10.2026 — Clarification regarding submission of a fresh Online Application Form for JEE (Main) – 2027 (Session 1)', url: JEE_FILES + '2026/10/202610302102025182.pdf', published: '2026-10-30', how: 'from the text of NTA’s PDF' },
+  FAQ: { title: 'Frequently Asked Questions (FAQs) for JEE (Main) - 2027 (NTA)', url: JEE_FILES + '2026/11/202611201718701424.pdf', published: '', how: 'from the text of NTA’s PDF' },
+  CORR: { title: 'Public Notice, 27.11.2026 — Correction in Particulars of Online Application Form of JEE (Main) - 2027 (Session 1)', url: JEE_FILES + '2026/11/20261127653356155.pdf', published: '2026-11-27', how: 'from the page images of NTA’s scanned notice' },
+  SITE: { title: 'JEE (Main) website — Question Papers menu, as listed on 2026-12-04', url: JEE_SITE + '/', published: '', how: 'from the listing on NTA’s JEE (Main) website' }
+} as const;
+
+/** A clause of one of NTA's own JEE (Main) 2027 documents, cited by (printed) page. */
+const jee27 = (id: string, doc: keyof typeof JEE27_SOURCES, pageNumber: number, clauseNumber: string, excerptText: string,
+  taxonomyType: DataProvenance['taxonomyType'] = 'FACT'): DataProvenance => ({
+  id, documentTitle: JEE27_SOURCES[doc].title, officialUrl: JEE27_SOURCES[doc].url, pageNumber, clauseNumber,
+  publishedDate: JEE27_SOURCES[doc].published, verifiedDate: JEE27_CHECK,
+  verifiedBy: `GovOS verifier — read ${JEE27_SOURCES[doc].how} on ${JEE27_CHECK}`,
+  taxonomyType, verificationLevel: 'OFFICIALLY_VERIFIED', excerptText, authorityName: JEE_AUTHORITY
+});
+
+const jee27P_about = jee27('prov-jee27-about', 'IB', 13, 'Para 1.2 — About Joint Entrance Examination (Main) – 2027',
+  'The Joint Entrance Examination, JEE (Main) comprises of two papers. Paper 1 is conducted for admission to Undergraduate Engineering Programs at NITs, IIITs, other Centrally Funded Technical Institutions (CFTIs) and Institutions / Universities funded / recognized by participating State Governments. JEE (Main) is also an eligibility test for JEE (Advanced), which is conducted for admission to IITs. JEE (Main) Paper 2 is conducted for admission to B. Arch and B. Planning courses in the country.');
+const jee27P_twoSessions = jee27('prov-jee27-two-sessions', 'NOTICE', 1, 'Public Notice, 24.10.2026',
+  'For Academic Session 2027-28, it has been decided that the JEE (Main) - 2027 will be conducted in two Sessions i.e. Session 1 (January 2027) and Session 2 (April 2027).');
+const jee27P_sessions = jee27('prov-jee27-sessions', 'IB', 13, 'Para 1.2',
+  'A candidate need not appear in both Sessions, if he/she so desires. However, if a candidate appears in more than one Session then his/her best of the JEE (Main) - 2027 NTA Scores will be considered for preparation of the Merit List/ Ranking.');
+const jee27P_s1Window = jee27('prov-jee27-s1-window', 'IB', 5, 'Important Dates — Session 1 (January 2027)',
+  'Session 1 (January 2027): JEE (Main) - 2027 Online Submission of Application Form 24 October 2026 to 22 November 2026 (Up to 11:50 P.M.)');
+const jee27P_s1Fee = jee27('prov-jee27-s1-fee', 'IB', 5, 'Important Dates — Session 1 (January 2027)',
+  'Last date for successful transaction of prescribed Application Fee 22 November 2026 (Up to 11:50 P.M.)');
+const jee27P_s1Late = jee27('prov-jee27-s1-late', 'IB', 5, 'Important Dates — Session 1 (January 2027)',
+  'Submission of online application Form with Late Fee 23 November 2026 to 26 November 2026 (Up to 11:50 P.M.)');
+const jee27P_s1Correction = jee27('prov-jee27-s1-correction', 'IB', 5, 'Important Dates — Session 1 (January 2027)',
+  'Correction in Particulars of the online Application Form 27 November 2026 to 29 November 2026 (Up to 11:50 P.M.)');
+const jee27P_s1City = jee27('prov-jee27-s1-city', 'IB', 5, 'Important Dates — Session 1 (January 2027)', 'City Intimation Slip 30 December 2026');
+const jee27P_s1Admit = jee27('prov-jee27-s1-admit', 'IB', 5, 'Important Dates — Session 1 (January 2027)', 'Downloading Admit Cards from the NTA website 13 January 2027');
+const jee27P_s1Exam = jee27('prov-jee27-s1-exam', 'IB', 5, 'Important Dates — Session 1 (January 2027)', 'Dates of Examination 20,21,22,23,24 and 28 January 2027');
+const jee27P_s2Window = jee27('prov-jee27-s2-window', 'IB', 5, 'Important Dates — Session 2 (April 2027)',
+  'Session 2 (April 2027): JEE (Main) – 2027 Online Submission of Application Form 05 January 2027 to 03 February 2027 (Up to 11:50 PM)');
+const jee27P_s2Fee = jee27('prov-jee27-s2-fee', 'IB', 5, 'Important Dates — Session 2 (April 2027)',
+  'Last date for successful transaction of prescribed Application Fee 03 February 2027 (Up to 11:50PM)');
+const jee27P_s2Late = jee27('prov-jee27-s2-late', 'IB', 5, 'Important Dates — Session 2 (April 2027)',
+  'Submission of online application Form with Late Fee 04 February 2027 to 07 February 2027 (Up to 11:50PM)');
+const jee27P_s2Correction = jee27('prov-jee27-s2-correction', 'IB', 5, 'Important Dates — Session 2 (April 2027)',
+  'Correction in Particulars of the online Application Form 08 February 2027 to 10 February 2027 (Up to 11:50PM)');
+const jee27P_s2City = jee27('prov-jee27-s2-city', 'IB', 5, 'Important Dates — Session 2 (April 2027)', 'City Intimation Slip 12 March 2027');
+const jee27P_s2Admit = jee27('prov-jee27-s2-admit', 'IB', 5, 'Important Dates — Session 2 (April 2027)', 'Downloading Admit Cards from the NTA website 25 March 2027');
+const jee27P_s2Exam = jee27('prov-jee27-s2-exam', 'IB', 5, 'Important Dates — Session 2 (April 2027)', 'Dates of Examination 2,3,4,5,6 and 7 April 2027');
+const jee27P_s2Tentative = jee27('prov-jee27-s2-tentative', 'NOTICE', 2, 'Public Notice, 24.10.2026',
+  'The tentative schedule for online Application Form of Session 2 is available in the Information Bulletin of JEE (Main) - 2027.');
+const jee27P_s2Notified = jee27('prov-jee27-s2-notified', 'IB', 7, 'Fee, para (iii)',
+  'The application window for Session 2 will be opened as per the details available in the Information Bulletin and will also be notified separately through a Public Notice.');
+const jee27P_keysDisplay = jee27('prov-jee27-keys-display', 'IB', 6, 'Important Dates — Session 2 (April 2027)',
+  'Display of Question Paper attempted by the Candidate and Answer Keys for inviting challenges Will be displayed on the NTA website');
+const jee27P_shifts = jee27('prov-jee27-shifts', 'IB', 6, 'Timing of Examination for each Session',
+  'For 03 Hours Paper 09:00 A.M. to 12:00 Noon (IST) 03:00 P.M. to 06:00 P.M. (IST) For 03 Hours 30 Minutes Paper 09:00 A.M. to 12:30 P.M. (IST) 03:00 P.M. to 06:30 P.M. (IST)');
+const jee27P_fee = jee27('prov-jee27-fee', 'IB', 6, 'Para 2 — Fee payable for JEE (Main) – 2027 for each Session',
+  'Paper 1: B.E./B. Tech OR Paper 2A: B. Arch OR Paper 2B: B. Planning General Male ₹1,000 ₹ 5,000 Female ₹ 800 ₹ 4,000 Gen-EWS/ OBC (NCL) Male ₹ 900 ₹ 4,500 Female ₹ 800 ₹ 4,000 SC/ST/ PwD/PwBD Male ₹ 500 ₹ 2,500 Female ₹ 500 ₹ 2,500 Third Gender ₹ 500 ₹ 2,500');
+const jee27P_feeTwo = jee27('prov-jee27-fee-two', 'IB', 6, 'Para 2 — Fee payable for JEE (Main) – 2027 for each Session',
+  'General/ Gen-EWS/ OBC (NCL) Male ₹ 2,000 ₹ 10,000 Female ₹ 1,600 ₹ 8,000 SC/ ST/ PwD/ PwBD Male ₹ 1,000 ₹ 5,000 Female ₹ 1,000 ₹ 5,000 Third Gender ₹ 1,000 ₹ 5,000');
+const jee27P_lateFee = jee27('prov-jee27-late-fee', 'IB', 6, 'Para 2 — Fee payable for JEE (Main) – 2027 for each Session',
+  'The late fee of ₹ 500 shall be uniform and applicable to all candidates, irrespective of their category or the amount of examination fee payable by them.');
+const jee27P_feeMode = jee27('prov-jee27-fee-mode', 'IB', 7, 'Para 2 (iv)',
+  'The fee can be submitted only online through Net Banking, Credit Card, Debit Card, or UPI Services.');
+const jee27P_session2Apply = jee27('prov-jee27-session2-apply', 'IB', 7, 'Para 2 (i)',
+  'A candidate can apply for Session-1 (January 2027) examination and pay the exam fee accordingly. The candidates will be given opportunity to apply for Session-2 (April 2027) separately (using same application number) along with the fee payment, for which separate notification will be issued.');
+const jee27P_oneForm = jee27('prov-jee27-one-form', 'IB', 7, 'Para 2 (v)',
+  'Under no circumstances, candidates will be allowed to fill more than one Application Form. Strict action will be taken, even at a later stage, against such candidates who have filled more than one Application Form and will be treated as UFM.');
+const jee27P_noPostCorrections = jee27('prov-jee27-no-post-corrections', 'IB', 7, 'Instructions for filling in an Online Application Form',
+  'NTA will not entertain the corrections sent by the candidate through Post/Fax/WhatsApp/Email/by Hand.');
+const jee27P_meriPehchaan = jee27('prov-jee27-meripehchaan', 'IB', 8, 'MeriPehchaan-National Single Sign-On (NSSO) Platform',
+  'Application form registration has been enabled through the single sign on service-Meri Pehchaan of Ministry of Electronics and Information Technology, for the convenience of the applicants.');
+const jee27P_steps = jee27('prov-jee27-steps', 'IB', 8, 'Step 1: Registration Form',
+  'Register for the Online Application Form and note down the system-generated Application Number.');
+const jee27P_bothSessionsNumber = jee27('prov-jee27-both-sessions-number', 'IB', 8, 'Step 1: Registration Form',
+  'The generated Application Number will be used/referred for both Sessions of JEE (Main) - 2027.');
+const jee27P_livePhoto = jee27('prov-jee27-live-photo', 'IB', 8, 'Step 2: Application Form — 1. Photograph',
+  'The candidate will have to upload his/her live photograph at the time of filling of the application form and will also have to upload his/her recent Scanned passport size photograph which should be in colour with 80% face (including ears, without a mask) against white background.');
+const jee27P_uploads = jee27('prov-jee27-uploads', 'IB', 8, 'Step 2: Application Form — 1. Photograph, 2. Signature, 3. Class 10 certificate',
+  'Size of the photograph should be between 10 kB to 200 kB and in JPG/JPEG format (clearly legible). 2. Signature: Signature file should be JPG/JPEG format (clearly legible) between 10 kB to 100 kB. 3. Class 10 or Equivalent Certificate/Marks-sheet: Scanned copy of Class 10 or Equivalent Certificate/Marks-sheet should be a pdf between 50 kB to 300 kB (clearly legible).');
+const jee27P_udid = jee27('prov-jee27-udid', 'IB', 9, 'Step 2: Application Form — 4. Disability/UDID Certificate',
+  'Scanned copy of Disability/UDID certificate should be a pdf between 50 kB to 300 kB (clearly legible).');
+const jee27P_passport = jee27('prov-jee27-passport', 'IB', 9, 'Step 2: Application Form — 6. Non-Indian Passport',
+  'Scanned copy of Non-Indian passport should be a pdf between 50 kB to 300 kB (clearly legible).');
+const jee27P_qrPhoto = jee27('prov-jee27-qr-photo', 'IB', 9, 'Step 2: Application Form — Note',
+  'For capturing Live Photograph, candidates should switch on their camera or connect their webcam to the device used for filling the Application Form. If your device does not support a webcam, QR code can be scanned by the candidate using a mobile device/tablet etc.');
+const jee27P_payStep = jee27('prov-jee27-pay-step', 'IB', 9, 'Step 3: Fee Payment',
+  'After successful payment, candidate will be able to print the Confirmation Page.');
+const jee27P_payRetry = jee27('prov-jee27-pay-retry', 'IB', 10, 'Step 3: Fee Payment',
+  'if the bank confirms the payment was not successful, make a fresh payment before the deadline, and (iii) if the bank confirms the payment was successful, contact the NTA helpline so that the Confirmation Page can be regenerated.');
+const jee27P_noRefund = jee27('prov-jee27-no-refund', 'IB', 10, 'Step 3: Fee Payment',
+  'No request for refund of fee once remitted by the candidate will be entertained by NTA under any circumstances.');
+const jee27P_password = jee27('prov-jee27-password', 'IB', 10, 'Important Instruction about PASSWORD',
+  'i. Password must be 8 to 13 characters long. ii. Password must have at least one Upper case alphabet. iii. Password must have at least one Lower case alphabet. iv. Password must have at least one numeric value. v. Password must have at least one special character (! @#$%^&*-)');
+const jee27P_oneTimeCorrection = jee27('prov-jee27-one-time-correction', 'IB', 11, 'General Instruction to the Candidate (ii)',
+  'NTA does not modify candidates’ entered information. However, to facilitate the candidate one time correction facility is provided after submission of online application form. During the correction window, candidates may edit only those fields enabled for correction; the operative list of correctable fields will be published on the website at the time of live of correction window.');
+const jee27P_duplicates = jee27('prov-jee27-duplicates', 'IB', 12, 'General Instruction to the Candidate (xi) — Multiple Application Number(s)',
+  'If a candidate submits more than one Application Form: (i) where it is established that the duplicate submission was made in good faith (e.g., the first form was incomplete or the candidate believed the first payment had failed), NTA will retain the form on which the fee was successfully paid; (ii) where the candidate has actively appeared in the examination under more than one Application Number, the act will be treated as Unfair Means and proceeded with under Chapter 9.');
+const jee27P_mode = jee27('prov-jee27-mode', 'IB', 15, 'Para 2.1 — Mode of Examination',
+  'Paper 2A (B. Arch): Mathematics (Part-I) and Aptitude Test (Part-II) in “Computer Based Test (CBT)” mode and Drawing Test (Part-III) in pen and paper (offline) mode, to be attempted on a drawing sheet of A4 size.');
+const jee27P_medium = jee27('prov-jee27-medium', 'IB', 15, 'Para 2.2 — Choice of Medium of Question Papers',
+  'the JEE (Main) - 2027 will be conducted in (13) thirteen languages i.e. English, Hindi, Assamese, Bengali, Gujarati, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil, Telugu and Urdu');
+const jee27P_mediumFixed = jee27('prov-jee27-medium-fixed', 'IB', 15, 'Note 2.2 (1)–(2)',
+  'The option of language for Question Paper should be exercised carefully while filling up the online Application Form and it cannot be changed after the closure of the correction window (as notified). Candidates while attempting the QP must choose the same medium as opted while registering in the Application form.');
+const jee27P_p1 = jee27('prov-jee27-p1', 'IB', 16, 'Para 2.4 — Paper 1: B.E./ B. Tech.',
+  'Subject Number of Questions Marks Section A Section B Mathematics 20 05 100 Physics 20 05 100 Chemistry 20 05 100 Total 75 300');
+const jee27P_p1Sections = jee27('prov-jee27-p1-sections', 'IB', 16, 'Para 2.4 — Paper 1',
+  'Each Subject will have two sections. Section A will be of Multiple-Choice Questions (MCQs) and Section B will contain Questions whose answers are to be filled in as a numerical value. There will be negative marking for incorrect answer in Section A and Section B.');
+const jee27P_marking = jee27('prov-jee27-marking', 'IB', 17, 'Para 2.4 — Paper 1, Marking Scheme for MCQs',
+  'Marking Scheme for MCQs Correct Answer or the Most Appropriate Answer Four marks (+4) Incorrect Answer Minus one mark (-1) Unanswered / Marked for Review (without selecting any option) No mark (0)');
+const jee27P_markingNum = jee27('prov-jee27-marking-num', 'IB', 17, 'Para 2.4 — Paper 1, Marking Scheme for numerical-value questions',
+  'Marking Scheme for questions for which the answer is a Numerical value Correct Answer Four marks (+4) Incorrect Answer Minus one mark (-1) Unanswered / Marked for Review (without filling any Numerical value) No mark (0)');
+const jee27P_merit = jee27('prov-jee27-merit', 'IB', 17, 'Para 2.4 — Paper 1, Method of determining merit',
+  'Conversion of the raw score in Mathematics, Physics and Chemistry and total into NTA scores. Overall merit shall be prepared by merging NTA scores of all shifts of both sessions.');
+const jee27P_ties = jee27('prov-jee27-ties', 'IB', 17, 'Para 2.4 — Paper 1, Method of resolving ties',
+  'Tie between candidates obtaining same Total NTA scores will be resolved in the following order: 1. NTA score in Mathematics, followed by; 2. NTA score in Physics, followed by; 3. NTA score in Chemistry, followed by; 4. Candidate with less proportion of a number of attempted incorrect answers and correct answers in all the subjects in the Test, followed by;');
+const jee27P_p2a = jee27('prov-jee27-p2a', 'IB', 17, 'Para 2.4 — Paper 2A (B. Arch)',
+  'Part I: Mathematics 20 (Section A) and 05 (Section B) 100 Part II: Aptitude test 50 200 Part III: Drawing Test 02 100 Total 77 400');
+const jee27P_drawing = jee27('prov-jee27-drawing', 'IB', 18, 'Para 2.4 — Paper 2A, Marking Scheme',
+  '(b) Marking Scheme for Drawing Test (Part III) Two questions are to be evaluated out of 100 marks.');
+const jee27P_p2b = jee27('prov-jee27-p2b', 'IB', 18, 'Para 2.4 — Paper 2B (B. Planning)',
+  'Part-II: Aptitude Test 50 200 Part-III: Planning 25 100 Total 100 400');
+const jee27P_p2Marking = jee27('prov-jee27-p2-marking', 'IB', 19, 'Para 2.4 — Paper 2B, Marking Scheme for MCQs',
+  'Correct Answer or the most appropriate Answer Four marks (+4) Incorrect Answer/Multiple Answer Minus one mark (-1)');
+const jee27P_dropped = jee27('prov-jee27-dropped', 'IB', 19, 'Para 2.4.1 — Multiple Choice Questions',
+  'in the event that a question(s) needs to be dropped, full marks for that question(s) will be awarded to ALL candidates who appear for that particular shift.');
+const jee27P_rounding = jee27('prov-jee27-rounding', 'IB', 20, 'Para 2.4.2 — Numerical Value Questions',
+  'Candidates are advised to do the calculations with the constants given (if any) in the questions. The answer should be rounded off to the nearest integer.');
+const jee27P_p1Duration = jee27('prov-jee27-p1-duration', 'IB', 20, 'Para 2.5 — Duration of Test',
+  'Paper 1 (B.E. / B. Tech.) Physics, Chemistry, and Mathematics 03 hours 04 hours');
+const jee27P_bothDuration = jee27('prov-jee27-both-duration', 'IB', 20, 'Para 2.5 — Duration of Test',
+  'Paper 2A (B. Arch) & Paper 2B (B. Planning) both Mathematics, Aptitude Test, Drawing Test, and Planning Based Questions 03 hours 30 minutes 04 hours 40 minutes');
+const jee27P_syllabus = jee27('prov-jee27-syllabus', 'IB', 20, 'Para 2.6 — Syllabus of Examination',
+  'The detailed syllabus for JEE (Main) is available on the website: https://jeemain.nta.nic.in/');
+const jee27P_age = jee27('prov-jee27-age', 'IB', 21, 'Para 3.1 — Age Criteria',
+  'For appearing in the JEE (Main) - 2027, there is no age limit for the candidates. The candidates who have passed the class XII / equivalent Examination in 2025, 2026 or appearing in 2027 irrespective of their age can appear in JEE (Main) - 2027 Examination. However, the candidates may be required to fulfill the age criteria of the Institute(s) to which they are desirous of taking admission.');
+const jee27P_qe = jee27('prov-jee27-qe', 'IB', 21, 'Para 3.2 — List of Qualifying Examinations',
+  'The final Examination of the 10+2 system, conducted by any recognized Central/ State Board, such as the Central Board of Secondary Education, New Delhi; Council for the Indian School Certificate Examinations, New Delhi; etc.');
+const jee27P_year = jee27('prov-jee27-year', 'IB', 22, 'Para 3.3 — Year of Appearance in Qualifying Examination',
+  'Those candidates who have passed the Class XII / Equivalent Examination in 2025, 2026 or those who are appearing in the Class XII / Equivalent Examination in 2027, are eligible to appear in JEE (Main) - 2027. Candidates who passed the Class XII / Equivalent Examination in 2024 or before are not eligible to appear in JEE (Main) - 2027.');
+const jee27P_stateCode = jee27('prov-jee27-state-code', 'IB', 22, 'Para 3.4 — State of Eligibility',
+  'State code of eligibility means the code of the State from where the candidate has passed the Class XII (or Equivalent) qualifying Examination by virtue of which the candidate becomes eligible to appear in JEE (Main) - 2027. It is important to note that the State code of eligibility does NOT depend upon the native place or the place of residence of the candidate.');
+const jee27P_categoryCarries = jee27('prov-jee27-category-carries', 'IB', 23, 'Para 4.1, Note',
+  'The category OBC (NCL), GEN-EWS, SC, ST and the sub-category (PwD/PwBD) entered in the JEE (Main) database by the candidate will be used for JEE (Advanced).');
+const jee27P_cities = jee27('prov-jee27-cities', 'IB', 27, 'Chapter 5 — Choice of Examination Cities',
+  'While filling up the Online Application Form, candidates can select maximum four Convenient Cities from Appendix - II as their Choice of Cities for the exam Centre in order of their priority. Choice of Centre Cities will be limited to the State of Permanent Address or State of Present Address only');
+const jee27P_citiesAbroad = jee27('prov-jee27-cities-abroad', 'IB', 27, 'Chapter 5 — Choice of Examination Cities',
+  'However, in case any candidate is having either permanent or present address (or both) outside India, then choosing at least one city in India shall be compulsory.');
+const jee27P_citiesOutside = jee27('prov-jee27-cities-outside', 'IB', 55, 'Appendix II — List of Examination Cities for JEE (Main) – 2027',
+  '302 Bahrain Manama ZZ01 303 Kuwait Kuwait City ZZ10 304 Nepal Kathmandu ZZ05 305 Oman Muscat ZZ06 306 Qatar Doha ZZ03 307 Saudi Arabia Riyadh ZZ07 308 UAE Dubai ZZ04 309 UAE - Abu Dhabi Abu Dhabi ZZ17 310 UAE - Sharjah Sharjah ZZ08');
+const jee27P_admit = jee27('prov-jee27-admit', 'IB', 28, 'Para 6.1 — e-Admit Card',
+  'The e-Admit Card would be issued provisionally to the candidates through the NTA website: https://jeemain.nta.nic.in/ subject to the fulfillment of the eligibility conditions and receipt of the prescribed application fee by NTA.');
+const jee27P_admitDates = jee27('prov-jee27-admit-dates', 'IB', 28, 'Para 6.6 — e-Admit Card',
+  'The admit cards can be downloaded from the NTA website https://jeemain.nta.nic.in/ from 13 January 2027 for Session 1 and 25 March 2027 for Session 2.');
+const jee27P_admitCopies = jee27('prov-jee27-admit-copies', 'IB', 28, 'Para 6.2 — e-Admit Card',
+  'The candidate must print at least four hard copies of the Admit Card for future use.');
+const jee27P_gates = jee27('prov-jee27-gates', 'IB', 28, 'Chapter 6, Note (i)',
+  'Gates of the examination centers will be closed 30 minutes before the commencement of the examination.');
+const jee27P_timing = jee27('prov-jee27-timing', 'IB', 29, 'Chapter 7 — Schedule of Examination',
+  'Entry in the Examination Centre/ Hall/ Room, frisking, biometric registration/ record of manual attendance by Invigilator, document verification/ cross-checking of Admit Card, signature, and photo match to be completed by Invigilator, etc. 07.00 A.M. to 08.30 A.M. 01.00 P.M. to 02.30 P.M.');
+const jee27P_report = jee27('prov-jee27-report', 'IB', 30, 'Para 8.1 — Important Instructions for the Candidates',
+  'Candidates are advised to report at the Examination Centre well in time i.e. 02 hours before the commencement of the examination.');
+const jee27P_seat = jee27('prov-jee27-seat', 'IB', 30, 'Para 8.5',
+  'A dedicated Computer node will be allotted randomly to each candidate at the registration window inside the examination hall on the day of the examination. Candidates must occupy only the seat allotted to them.');
+const jee27P_subject = jee27('prov-jee27-subject', 'IB', 30, 'Para 8.6',
+  'The candidate should ensure that the Question Paper available on the computer is as per his/her opted subject indicated in the Admit Card.');
+const jee27P_diabetic = jee27('prov-jee27-diabetic', 'IB', 30, 'Para 8.8',
+  'In case the candidate is diabetic (as declared in the application form), he/ she may be allowed to carry into the examination hall the sugar tablets/whole fruits like Banana/ Apple/Orange.');
+const jee27P_noRetest = jee27('prov-jee27-no-retest', 'IB', 30, 'Para 8.11',
+  'For those who are unable to appear on the scheduled date of the test for any reason, a re-test shall not be held by the NTA under any circumstances.');
+const jee27P_prohibited = jee27('prov-jee27-prohibited', 'IB', 31, 'Para 8.13',
+  'Candidates are NOT allowed to carry Instruments, Geometry or Pencil box, Handbag, Purse, any kind of Paper/ Stationery/ Textual material (printed or written material), Eatables (except point 8.8 above), Mobile Phone/ Earphone/ Microphone/ Pager, Calculator, DocuPen, Slide Rules, Log Tables, Camera, Tape Recorder, Ordinary Watches, Smart Watches, Goggles, Smart Glasses, and Electronic Watches with facilities of calculator, any metallic item or electronic gadgets/ devices in the Examination Centre/ Hall/Room.');
+const jee27P_drawingKit = jee27('prov-jee27-drawing-kit', 'IB', 31, 'Para 8.14',
+  'For the Drawing Test—Part III of B.Arch., the candidate must bring their own Geometry Box Set, Pencils, Erasers, and Colour Pencils or Crayons. The Candidates are not allowed to use water colours on Drawing Sheet.');
+const jee27P_keepDocs = jee27('prov-jee27-keep-docs', 'IB', 31, 'Para 8.15',
+  'Candidates are requested to retain both hard and soft copies of the Confirmation Page, Admit Card, and Scorecard of the JEE (Main) – 2027 as the same will not be available after 31 July 2027.');
+const jee27P_water = jee27('prov-jee27-water', 'IB', 31, 'Para 8.16', 'Water in a transparent bottle is allowed for all candidates.');
+const jee27P_penGiven = jee27('prov-jee27-pen-given', 'IB', 31, 'Para 8.17', 'Rough sheets and a ballpoint pen shall be provided to each candidate at the examination centre.');
+const jee27P_carry = jee27('prov-jee27-carry', 'IB', 31, 'Chapter 8, Note (i)',
+  'Print copy of Admit Card along with Self Declaration (Undertaking) downloaded from the NTA Website (a clear printout on A4 size paper) duly filled in.');
+const jee27P_photos = jee27('prov-jee27-photos', 'IB', 31, 'Chapter 8, Note (ii)',
+  '02 Additional Passport Size Photograph (same as uploaded on the Online Application Form) to be pasted on the admit card and the attendance sheet (in examination Room/ Hall).');
+const jee27P_photoId = jee27('prov-jee27-photo-id', 'IB', 31, 'Chapter 8, Note (iii)',
+  'Any one of the authorized photo IDs (must be original, valid, and non-expired) – School Identity Card/ PAN Card/ Driving License/ Voter ID/ Passport/Aadhaar Card (With photograph)/E-Aadhaar with photograph/ Class 12 Board Admit Card with photograph/Ration Card with photograph/ Bank Passbook with Photograph.');
+const jee27P_pwdCert = jee27('prov-jee27-pwd-cert', 'IB', 31, 'Chapter 8, Note (iv)',
+  'Only such candidates who have submitted these certificates will be entitled for scribe and/or compensatory time @ 20 minutes per hour.');
+const jee27P_rough = jee27('prov-jee27-rough', 'IB', 31, 'Chapter 8 — Rough work and Handing over of the Rough sheets',
+  'All calculations/writing work is to be done only in the Rough Sheet provided at the Test Centre in the Examination Room/Hall and on completion of the test, candidates must hand over the Rough Sheets to the Invigilator on duty in the Room/Hall.');
+const jee27P_kara = jee27('prov-jee27-kara', 'IB', 32, 'Chapter 8, Note (3)',
+  'Sikh candidates are permitted to wear their religious articles i.e. “KARA’ and “KIRPAN”.');
+const jee27P_debar = jee27('prov-jee27-debar', 'IB', 34, 'Para 9.2 — Punishment for Unfair Means Practices',
+  'The candidate may be debarred up to 3 years in the future and shall also be liable for criminal action and /or any other action as deemed fit.');
+const jee27P_challenge = jee27('prov-jee27-challenge', 'IB', 36, 'Para 11.1 (a) — Display of Provisional Answer Key for Challenges',
+  'to provide an opportunity to the candidates to challenge the Provisional Answer Keys with a non-refundable online payment of ₹ 200/- per question challenged as processing charges.');
+const jee27P_best = jee27('prov-jee27-best', 'IB', 37, 'Para 11.3.1 (c)',
+  'The best of the two NTA Scores in Total (and not in individual subject) will be considered for further processing for those candidates who appeared in both sessions.');
+const jee27P_scoreName = jee27('prov-jee27-score-name', 'IB', 37, 'Note 11.3.1',
+  'The Score Card of candidates will be generated as per their Names in the 10th Certificate/ Mark sheet.');
+const jee27P_crl = jee27('prov-jee27-crl', 'IB', 38, 'Note 11.3.2 (3)',
+  'Only the Common Rank List is used for admissions through Central Seat Allocation Board (CSAB)/Joint Seat Allocation Authority (JoSAA) to NITs/ IIITs/ CFTIs/ SFIs/ Others.');
+const jee27P_noReeval = jee27('prov-jee27-no-reeval', 'IB', 38, 'Para 11.4 — Re-evaluation / Re-checking of Result',
+  'There shall be no re-evaluation/re-checking of the result.');
+const jee27P_institutes = jee27('prov-jee27-institutes', 'IB', 39, 'Para 11.6, Note (2)',
+  'Institutes may have their own eligibility criteria, seat allocation rules and admission process.');
+const jee27P_advanced = jee27('prov-jee27-advanced', 'IB', 39, 'Para 11.6.2 — Eligibility Criteria for Indian Nationals Appearing in JEE (Advanced) – 2027',
+  'Candidates should be among the top 2,50,000 successful candidates (including all categories) in B.E./B.Tech. Paper of JEE (Main) – 2027.');
+const jee27P_percentile = jee27('prov-jee27-percentile', 'IB', 62, 'Appendix IV — Normalization procedure based on Percentile Score',
+  'The Percentile Score indicates the percentage of candidates that have scored EQUAL TO OR BELOW (same or lower raw scores) that particular Candidate in that Shift.');
+const jee27P_percentileNote = jee27('prov-jee27-percentile-note', 'IB', 62, 'Appendix IV, Note',
+  'The Percentile of the Total shall NOT be an aggregate or average of the Percentile of the individual subject. The percentile score is not the same as the percentage of marks obtained.');
+const jee27P_faqDigiLocker = jee27('prov-jee27-faq-digilocker', 'FAQ', 1, 'FAQ 4',
+  'Yes. Before registering for JEE (Main) 2027, candidates are advised to complete Digi Locker re-KYC to retrieve their latest photograph for display on the confirmation page.');
+const jee27P_faqSeparate = jee27('prov-jee27-faq-separate', 'FAQ', 3, 'FAQ 13', 'Yes, candidates have to apply separately for each session. Currently, the application is open only for Session 1.');
+const jee27P_faqSession2Only = jee27('prov-jee27-faq-session2-only', 'FAQ', 3, 'FAQ 14',
+  'Yes, candidates who missed filling up the Application Form for the January Session, he/she can fill up the Online Application Form for Session-2 (April 2027) when the application form for Session-2 is live.');
+const jee27P_faqCalc = jee27('prov-jee27-faq-calc', 'FAQ', 3, 'FAQ 16', 'No. The use of calculators in any form is not permitted in the JEE (Main) examination.');
+const jee27P_faqImprovement = jee27('prov-jee27-faq-improvement', 'FAQ', 3, 'FAQ 17', 'Option to be chosen is ‘Passed’');
+const jee27P_faqCategory = jee27('prov-jee27-faq-category', 'FAQ', 6, 'FAQ 30',
+  'No, the Category Certificate is not required to be uploaded in the online Application Form of JEE (Main) 2027. Instead, the candidate should fill in the following details: 1. Certificate Number. 2. Date of issue. 3. Issuing authority.');
+const jee27P_faqSlot = jee27('prov-jee27-faq-slot', 'FAQ', 6, 'FAQ 32', 'The Date, Shift and Slot of the examination are allotted randomly by the computer.');
+const jee27P_faqCancel = jee27('prov-jee27-faq-cancel', 'FAQ', 6, 'FAQ 34', 'The online application form, once submitted successfully, cannot be cancelled or withdrawn.');
+const jee27P_faqCentre = jee27('prov-jee27-faq-centre', 'FAQ', 7, 'FAQ 36', 'The allotted Examination Centre cannot be changed, in any case.');
+const jee27P_faqLeave = jee27('prov-jee27-faq-leave', 'FAQ', 7, 'FAQ 38', 'No, candidates are not allowed to leave the examination centre before the test concludes.');
+const jee27P_faqRetake = jee27('prov-jee27-faq-retake', 'FAQ', 8, 'FAQ 48', 'There is a provision to retake the live photograph multiple times.');
+const jee27P_advOwnLogin = jee27('prov-jee27-adv-own-login', 'ADV', 1, 'Para 2 (i)',
+  'Candidates are advised to log in using their own DigiLocker/ JanParichay/e-Pramaan (MeriPehchaan) credentials to avoid discrepancies in identity verification and biometric data at subsequent stages of the application process.');
+const jee27P_advName = jee27('prov-jee27-adv-name', 'ADV', 1, 'Para 2 (iii)',
+  'Candidate’s name and date of birth in the application form must be the same as mentioned in Class 10th Certificate/ Mark sheet.');
+const jee27P_clarValid = jee27('prov-jee27-clar-valid', 'CLAR', 1, 'Valid application',
+  'Only the last Application Form for which the examination fee has been successfully paid and the Confirmation Page generated will be considered valid.');
+const jee27P_clarFee = jee27('prov-jee27-clar-fee', 'CLAR', 1, 'Fee',
+  'The examination fee paid against an earlier form will neither be refunded nor adjusted against the fresh application. Candidates who only need to amend certain details are advised to use the correction facility, available from 27th November 2026 to 29th November 2026, instead of submitting a fresh form.');
+const jee27P_clarUfm = jee27('prov-jee27-clar-ufm', 'CLAR', 1, 'One attempt per session',
+  'A candidate who appears, or attempts to appear, in the examination using more than one Application Number will be treated as having used Unfair Means (UFM), and action will be taken as per the Information Bulletin. Merely holding more than one Application Number, without appearing using them, will not be treated as UFM.');
+/** A later NTA statement that replaced an earlier one: the governing statement names what it replaced, and the
+ *  replaced one names what governs in its place, so the Evidence panel shows both. */
+const jee27Replaced = (newer: DataProvenance, older: DataProvenance): [DataProvenance, DataProvenance] => [
+  { ...newer, evidenceType: 'RECONCILED', supersedes: [{ ...older, verificationLevel: 'SUPERSEDED', evidenceType: 'RECONCILED' }] },
+  { ...older, verificationLevel: 'SUPERSEDED', evidenceType: 'RECONCILED', supersededBy: { ...newer, evidenceType: 'RECONCILED' } }
+];
+/** The 30.10.2026 clarification relaxes the bulletin's “more than one Application Form … will be treated as UFM”:
+ *  a fresh form is allowed, and only appearing under two Application Numbers is unfair means. Both are kept. */
+const [jee27P_clarFresh, jee27P_oneFormRelaxed] = jee27Replaced(
+  jee27('prov-jee27-clar-fresh', 'CLAR', 1, 'Public Notice, 30.10.2026',
+    'In the interest of candidates, it has been decided to allow them to submit a fresh Application Form for Session 1, even if they have already generated an Application Number or paid the examination fee.'),
+  jee27P_oneForm);
+const jee27P_corrOutside = jee27('prov-jee27-corr-outside', 'CORR', 1, 'Public Notice, 27.11.2026',
+  'National Testing Agency (NTA) will conduct the Joint Entrance Examination (Main) 2027 (Session 1) in Computer-Based Test (CBT) mode from 20th to 24th January and 28th January 2027 at various examination centres across India and in 09 cities outside the country.');
+const jee27P_corrOneTime = jee27('prov-jee27-corr-one-time', 'CORR', 1, 'Public Notice, 27.11.2026',
+  'Since, it is a one-time facility extended to the candidates to avoid any hardship to them, the candidates are advised to do the correction very carefully, as no further opportunity for correction will be given.');
+const jee27P_corrNotAllowed = jee27('prov-jee27-corr-not-allowed', 'CORR', 2, 'Annexure – 1, row 1',
+  'Candidates shall NOT be allowed to change: Mobile Number E-Mail address Address (Permanent and Present) Emergency Contact details Photograph of Candidate');
+const jee27P_corrAnyOne = jee27('prov-jee27-corr-any-one', 'CORR', 2, 'Annexure – 1, row 2',
+  'Candidates shall be allowed to change any ONE of the fields: Candidate Name or Father’s Name or Mother’s Name');
+const jee27P_corrAll = jee27('prov-jee27-corr-all', 'CORR', 2, 'Annexure – 1, rows 3–6',
+  'Candidates shall be allowed to change all the fields: Date of Birth Gender Category Sub-category / PwBD (if not verified by UDID Portal) Signature Medium of the Examination');
+const jee27P_corrFee = jee27('prov-jee27-corr-fee', 'CORR', 2, 'Annexure – 1, Note',
+  'If there is an impact on the fee, then the additional fee will be charged as applicable. However, in any case the fee will not be refunded.');
+
+/** The practice form: the bulletin's own steps (Registration, Application Form, Fee Payment, printed pp. 8–10),
+ *  with the advisory of 28.10.2026, the clarification of 30.10.2026 and the correction notice of 27.11.2026 folded
+ *  in where they change what a candidate may do. Session 1's window is the one the date is checked against. */
+const JEE27_APPLICATION_SIMULATOR: ApplicationSimulatorSpec = {
+  examId: JEE27_EXAM_ID,
+  portalName: 'JEE (Main) 2027 online application on jeemain.nta.nic.in',
+  portalUrl: JEE_SITE,
+  sourceDocumentTitle: JEE27_SOURCES.IB.title,
+  sourceDocumentUrl: JEE27_SOURCES.IB.url,
+  modelledOnNote:
+    'This mock follows the steps of the Information Bulletin – 2027 (printed pp. 8–10): Registration through MeriPehchaan, which gives the Application Number used for both sessions; the Application Form, with the live photograph and the uploads; and the Fee Payment, which produces the Confirmation Page. It adds what NTA’s later notices changed: the advisory of 28.10.2026, the clarification of 30.10.2026 that allows a fresh form, and the fields the correction window of 27–29.11.2026 opened. It is a practice form inside GovOS — nothing here reaches NTA, and no application is submitted on your behalf.',
+  cleanSubmissionNote:
+    'No rule in the bulletin or NTA’s later notices was broken by these answers. On the real portal the Confirmation Page appears only after the fee is paid; keep its hard and soft copies (they are not available after 31 July 2027). Session 2 needs its own fee payment, made with the same Application Number in Session 2’s window (5 January – 3 February 2027, the bulletin’s tentative schedule).',
+  provenance: jee27P_steps,
+  modules: [
+    {
+      moduleNumber: 1,
+      cardName: 'Step 1 — Registration Form',
+      title: 'Register through MeriPehchaan and note your Application Number',
+      introduction:
+        'Registration is through MeriPehchaan, the Government’s single sign-on (DigiLocker, JanParichay or e-Pramaan). You create a password and note the system-generated Application Number, which is used for both sessions of JEE (Main) - 2027.',
+      noticeReference: 'Information Bulletin pp.8, Step 1; pp.21–22, paras 3.1 and 3.3; advisory of 28.10.2026; FAQ 17',
+      fields: [
+        {
+          id: 'qualifyingYear',
+          label: 'Your Class XII (or equivalent)',
+          kind: 'SELECT',
+          defaultValue: 'APPEARING_2027',
+          options: [
+            { value: 'APPEARING_2027', label: 'Appearing in 2027' },
+            { value: 'PASSED_2026', label: 'Passed in 2026' },
+            { value: 'PASSED_2025', label: 'Passed in 2025' },
+            { value: 'PASSED_2024_OR_EARLIER', label: 'Passed in 2024 or before' }
+          ],
+          noteFromNotice: 'Passed in 2025 or 2026, or appearing in 2027; the passing year is the year the result was first declared “pass” (para 3.3). There is no age limit (para 3.1).'
+        },
+        {
+          id: 'improvementStatus',
+          label: 'If you passed Class XII and are re-appearing in 2027 only to improve your marks',
+          kind: 'SELECT',
+          defaultValue: 'NOT_APPLICABLE',
+          options: [
+            { value: 'NOT_APPLICABLE', label: 'Not re-appearing for improvement' },
+            { value: 'PASSED', label: 'Choose “Passed”' },
+            { value: 'APPEARING', label: 'Choose “Appearing”, because I am writing the board examination again' }
+          ]
+        },
+        {
+          id: 'signIn',
+          label: 'MeriPehchaan sign-in used to register',
+          kind: 'SELECT',
+          defaultValue: 'OWN',
+          options: [
+            { value: 'OWN', label: 'My own DigiLocker / JanParichay / e-Pramaan login, after a DigiLocker re-KYC' },
+            { value: 'PARENT', label: 'A parent’s DigiLocker login' }
+          ]
+        },
+        {
+          id: 'nameAsOn',
+          label: 'Name and date of birth entered as on',
+          kind: 'SELECT',
+          defaultValue: 'CLASS10',
+          options: [
+            { value: 'CLASS10', label: 'My Class 10 certificate / marks-sheet' },
+            { value: 'AADHAAR', label: 'My Aadhaar card, where it differs from the Class 10 certificate' }
+          ]
+        },
+        {
+          id: 'session2',
+          label: 'If you also want Session 2 (April 2027)',
+          kind: 'SELECT',
+          defaultValue: 'PAY_LATER',
+          options: [
+            { value: 'PAY_LATER', label: 'Log in with the same Application Number and pay Session 2’s fee in its own window' },
+            { value: 'AUTOMATIC', label: 'Nothing more — registering for Session 1 covers Session 2' }
+          ],
+          noteFromNotice: 'Candidates apply separately for each session (FAQ 13), with the same Application Number and Session 2’s fee (bulletin para 2 (i)–(ii)).'
+        }
+      ]
+    },
+    {
+      moduleNumber: 2,
+      cardName: 'Step 2 — Application Form',
+      title: 'Fill the form: paper, cities, medium, qualification and uploads',
+      introduction:
+        'Log in with the Application Number and password; give your personal details, the paper(s), up to four examination cities, the medium of the question paper and your qualification; capture a live photograph and upload the scanned images.',
+      noticeReference: 'Information Bulletin pp.8–9, Step 2; p.15, Note 2.2; p.27, Chapter 5',
+      fields: [
+        {
+          id: 'livePhoto',
+          label: 'Photograph',
+          kind: 'SELECT',
+          defaultValue: 'BOTH',
+          options: [
+            { value: 'BOTH', label: 'Capture a live photograph and also upload a scanned photograph' },
+            { value: 'SCAN_ONLY', label: 'Upload a scanned photograph only' }
+          ],
+          noteFromNotice: 'A live photograph at the time of filling the form (by webcam, or by scanning the QR code with a phone), and a recent scanned photograph as well: colour, 80% face including ears, without a mask, against a white background (pp.8–9). The live photograph can be retaken (FAQ 48).'
+        },
+        {
+          id: 'photoFile',
+          label: 'Scanned photograph file',
+          kind: 'SELECT',
+          defaultValue: 'JPG_OK',
+          options: [
+            { value: 'JPG_OK', label: 'JPG/JPEG, between 10 kB and 200 kB' },
+            { value: 'JPG_BIG', label: 'JPG/JPEG, 450 kB (straight from the phone)' },
+            { value: 'PNG', label: 'PNG' }
+          ]
+        },
+        {
+          id: 'signatureFile',
+          label: 'Signature file',
+          kind: 'SELECT',
+          defaultValue: 'JPG_OK',
+          options: [
+            { value: 'JPG_OK', label: 'JPG/JPEG, between 10 kB and 100 kB' },
+            { value: 'JPG_BIG', label: 'JPG/JPEG, 180 kB' }
+          ]
+        },
+        {
+          id: 'class10File',
+          label: 'Class 10 certificate / marks-sheet',
+          kind: 'SELECT',
+          defaultValue: 'PDF_OK',
+          options: [
+            { value: 'PDF_OK', label: 'PDF, between 50 kB and 300 kB' },
+            { value: 'JPG', label: 'A JPG photograph of it' }
+          ],
+          noteFromNotice: 'The score card is generated in the name printed on the Class 10 certificate / marks-sheet (Note 11.3.1).'
+        },
+        {
+          id: 'cities',
+          label: 'Examination cities',
+          kind: 'SELECT',
+          defaultValue: 'FOUR_HOME',
+          options: [
+            { value: 'FOUR_HOME', label: 'Up to four cities, in the State of my present or permanent address' },
+            { value: 'SIX', label: 'Six cities, to improve my chances' },
+            { value: 'OTHER_STATE', label: 'A city in another State, where my relatives live' },
+            { value: 'ABROAD_ONLY', label: 'My address is abroad: only cities outside India' }
+          ],
+          noteFromNotice: 'Appendix II lists 310 examination cities; the last nine (Manama, Kuwait City, Kathmandu, Muscat, Doha, Riyadh, Dubai, Abu Dhabi and Sharjah) are outside India.'
+        },
+        {
+          id: 'medium',
+          label: 'Medium of the question paper',
+          kind: 'SELECT',
+          defaultValue: 'CHOSEN_NOW',
+          options: [
+            { value: 'CHOSEN_NOW', label: 'Chosen now, from the thirteen languages offered at my centres' },
+            { value: 'DECIDE_LATER', label: 'I will choose on the examination day' }
+          ]
+        }
+      ]
+    },
+    {
+      moduleNumber: 3,
+      cardName: 'Step 3 — Fee Payment',
+      title: 'Pay the fee and print the Confirmation Page',
+      introduction:
+        'Pay the fee for this session online. The Confirmation Page is generated only after a successful payment; if the bank says a payment failed, pay again before the deadline, and if it says the payment went through, call the NTA helpline to regenerate the page.',
+      noticeReference: 'Information Bulletin pp.5–7, Important Dates and para 2; pp.9–10, Step 3; notices of 30.10.2026 and 27.11.2026',
+      fields: [
+        {
+          id: 'category',
+          label: 'Category',
+          kind: 'SELECT',
+          defaultValue: 'GENERAL',
+          options: [
+            { value: 'GENERAL', label: 'General' },
+            { value: 'EWS_OBC', label: 'Gen-EWS / OBC (NCL)' },
+            { value: 'SC_ST_PWD', label: 'SC / ST / PwD / PwBD' },
+            { value: 'THIRD_GENDER', label: 'Third Gender' }
+          ]
+        },
+        {
+          id: 'gender',
+          label: 'Gender',
+          kind: 'RADIO',
+          defaultValue: 'MALE',
+          options: [
+            { value: 'MALE', label: 'Male' },
+            { value: 'FEMALE', label: 'Female' },
+            { value: 'THIRD', label: 'Third Gender' }
+          ]
+        },
+        {
+          id: 'papers',
+          label: 'Papers',
+          kind: 'RADIO',
+          defaultValue: 'ONE',
+          options: [
+            { value: 'ONE', label: 'One paper: Paper 1, or Paper 2A, or Paper 2B' },
+            { value: 'TWO_OR_MORE', label: 'Two or more: Paper 1 with 2A and/or 2B, or 2A with 2B' }
+          ]
+        },
+        {
+          id: 'fee',
+          label: 'Fee paid (centres in India)',
+          kind: 'SELECT',
+          defaultValue: 'RS_1000',
+          options: [
+            { value: 'RS_1000', label: '₹1,000' },
+            { value: 'RS_900', label: '₹900' },
+            { value: 'RS_800', label: '₹800' },
+            { value: 'RS_500', label: '₹500' },
+            { value: 'RS_2000', label: '₹2,000' },
+            { value: 'RS_1600', label: '₹1,600' }
+          ],
+          noteFromNotice: 'For centres outside India the fee is ₹2,500 to ₹10,000 by category, gender and papers. Processing charges and GST are extra, and an application in the late-fee window costs ₹500 more for every category (para 2).'
+        },
+        {
+          id: 'paymentMode',
+          label: 'How you pay',
+          kind: 'SELECT',
+          defaultValue: 'ONLINE',
+          options: [
+            { value: 'ONLINE', label: 'Net Banking, Credit Card, Debit Card or UPI' },
+            { value: 'CHALLAN', label: 'Bank challan or demand draft' }
+          ]
+        },
+        {
+          id: 'paymentDate',
+          label: 'Date you complete the form and pay (Session 1)',
+          kind: 'DATE',
+          defaultValue: '2026-11-15',
+          noteFromNotice: 'Session 1: 24 October to 22 November 2026, up to 11:50 PM; with the ₹500 late fee, 23 to 26 November 2026, up to 11:50 PM.'
+        },
+        {
+          id: 'freshForm',
+          label: 'If you find a mistake after paying',
+          kind: 'SELECT',
+          defaultValue: 'CORRECTION_WINDOW',
+          options: [
+            { value: 'CORRECTION_WINDOW', label: 'Use the one-time correction window (27–29 November 2026) for a field it opens' },
+            { value: 'EMAIL', label: 'Email NTA the correction' },
+            { value: 'FRESH_REFUND', label: 'Submit a fresh form and expect the first fee to be refunded or carried over' },
+            { value: 'APPEAR_TWICE', label: 'Submit a fresh form, keep both Application Numbers and sit the session under each' }
+          ],
+          noteFromNotice: 'NTA’s notice of 30.10.2026 allows a fresh form for Session 1; the last form with a successful payment and a Confirmation Page is the valid one.'
+        },
+        {
+          id: 'correctionPlan',
+          label: 'In the correction window you plan to change',
+          kind: 'SELECT',
+          defaultValue: 'NONE',
+          options: [
+            { value: 'NONE', label: 'Nothing — every field is right' },
+            { value: 'DOB_CATEGORY', label: 'My date of birth and my category' },
+            { value: 'NAME_AND_FATHER', label: 'My own name and my father’s name' },
+            { value: 'MOBILE_PHOTO', label: 'My mobile number, e-mail address and photograph' }
+          ]
+        }
+      ]
+    }
+  ],
+  traps: [
+    {
+      id: 'jee27-trap-passed-2024',
+      rule: { kind: 'VALUE_IN', fieldId: 'qualifyingYear', values: ['PASSED_2024_OR_EARLIER'] },
+      severity: 'CRITICAL',
+      title: 'Class XII passed in 2024 or before: not eligible for JEE (Main) - 2027',
+      problem: 'Only candidates who passed Class XII (or equivalent) in 2025 or 2026, or are appearing in 2027, may appear.',
+      whyItMatters: 'There is no age limit, but there is a limit on the year of passing, and the passing year is the year the result was first declared “pass”.',
+      rememberRule: 'JEE (Main) - 2027: Class XII passed in 2025 / 2026, or appearing in 2027.',
+      officialClause: jee27P_year.excerptText!,
+      noticeReference: 'Information Bulletin p.22, para 3.3'
+    },
+    {
+      id: 'jee27-trap-improvement-appearing',
+      rule: { kind: 'VALUE_IN', fieldId: 'improvementStatus', values: ['APPEARING'] },
+      severity: 'WARNING',
+      title: 'A candidate re-appearing only for improvement chooses “Passed”',
+      problem: 'NTA’s FAQ answers this case directly: someone giving an improvement or re-appearing examination in one or more subjects chooses “Passed”, not “Appearing”.',
+      whyItMatters: 'An improvement attempt is not a first attempt; the passing year stays the year you first passed (para 3.3).',
+      rememberRule: 'Improvement or re-appearing: choose “Passed”, with your first passing year.',
+      officialClause: jee27P_faqImprovement.excerptText!,
+      noticeReference: 'FAQs for JEE (Main) - 2027, FAQ 17; Information Bulletin p.22, para 3.3'
+    },
+    {
+      id: 'jee27-trap-parent-login',
+      rule: { kind: 'VALUE_IN', fieldId: 'signIn', values: ['PARENT'] },
+      severity: 'WARNING',
+      title: 'Register with your own DigiLocker / MeriPehchaan login',
+      problem: 'NTA advises candidates to log in with their own credentials, and to do a DigiLocker re-KYC first so the latest details are fetched.',
+      whyItMatters: 'A parent’s login brings a parent’s identity into a form that is checked against your biometrics at later stages.',
+      rememberRule: 'Your own DigiLocker / JanParichay / e-Pramaan login; re-KYC first.',
+      officialClause: jee27P_advOwnLogin.excerptText!,
+      noticeReference: 'Public Notice of 28.10.2026, para 2 (i)–(ii); FAQ 4'
+    },
+    {
+      id: 'jee27-trap-name-aadhaar',
+      rule: { kind: 'VALUE_IN', fieldId: 'nameAsOn', values: ['AADHAAR'] },
+      severity: 'CRITICAL',
+      title: 'Name and date of birth as on the Class 10 certificate',
+      problem: 'Your name and date of birth in the form must be the same as on your Class 10 certificate / marks-sheet, even where your Aadhaar spells them differently.',
+      whyItMatters: 'The score card is generated in the name on the Class 10 certificate (Note 11.3.1); FAQ 22 says a mismatch with Aadhaar does not affect candidature if you enter the Class 10 name.',
+      rememberRule: 'Name and date of birth: exactly as on the Class 10 certificate.',
+      officialClause: jee27P_advName.excerptText!,
+      noticeReference: 'Public Notice of 28.10.2026, para 2 (iii); FAQ 22; Information Bulletin p.37, Note 11.3.1'
+    },
+    {
+      id: 'jee27-trap-session2-automatic',
+      rule: { kind: 'VALUE_IN', fieldId: 'session2', values: ['AUTOMATIC'] },
+      severity: 'CRITICAL',
+      title: 'Session 1 does not register you for Session 2',
+      problem: 'Session 2 is applied for separately: log in with the same Application Number and pay its fee in Session 2’s window.',
+      whyItMatters: 'A candidate who never paid Session 2’s fee is not a Session 2 candidate.',
+      rememberRule: 'Each session: its own application and fee, one Application Number.',
+      officialClause: jee27P_session2Apply.excerptText!,
+      noticeReference: 'Information Bulletin p.7, para 2 (i)–(ii); FAQ 13'
+    },
+    {
+      id: 'jee27-trap-scan-only',
+      rule: { kind: 'VALUE_IN', fieldId: 'livePhoto', values: ['SCAN_ONLY'] },
+      severity: 'CRITICAL',
+      title: 'The live photograph is required as well as the scanned one',
+      problem: 'The form captures a live photograph through your camera (or by scanning the QR code with a phone), and you also upload a recent scanned photograph.',
+      whyItMatters: 'Both are part of the form, and NTA reserves the right to verify your details and photographs.',
+      rememberRule: 'Live photograph and scanned photograph — both.',
+      officialClause: jee27P_livePhoto.excerptText!,
+      noticeReference: 'Information Bulletin pp.8–9, Step 2 and Note'
+    },
+    {
+      id: 'jee27-trap-photo-file',
+      rule: { kind: 'VALUE_IN', fieldId: 'photoFile', values: ['JPG_BIG', 'PNG'] },
+      severity: 'CRITICAL',
+      title: 'The photograph must be JPG/JPEG, 10 kB to 200 kB',
+      problem: 'A 450 kB file or a PNG does not meet the bulletin’s specification.',
+      whyItMatters: 'The photograph is one of the fields NTA did not open for correction in the 27–29 November 2026 window.',
+      rememberRule: 'Photograph: JPG/JPEG, 10–200 kB. Signature: JPG/JPEG, 10–100 kB. Class 10 certificate: PDF, 50–300 kB.',
+      officialClause: jee27P_uploads.excerptText!,
+      noticeReference: 'Information Bulletin p.8, Step 2'
+    },
+    {
+      id: 'jee27-trap-signature-file',
+      rule: { kind: 'VALUE_IN', fieldId: 'signatureFile', values: ['JPG_BIG'] },
+      severity: 'CRITICAL',
+      title: 'The signature file must be 10 kB to 100 kB',
+      problem: 'A 180 kB signature file is over the limit.',
+      whyItMatters: 'The bulletin gives the range; an upload outside it is not to its specification.',
+      rememberRule: 'Signature: JPG/JPEG, 10–100 kB.',
+      officialClause: jee27P_uploads.excerptText!,
+      noticeReference: 'Information Bulletin p.8, Step 2'
+    },
+    {
+      id: 'jee27-trap-class10-file',
+      rule: { kind: 'VALUE_IN', fieldId: 'class10File', values: ['JPG'] },
+      severity: 'CRITICAL',
+      title: 'The Class 10 certificate is uploaded as a PDF',
+      problem: 'The bulletin asks for a PDF between 50 kB and 300 kB, not an image.',
+      whyItMatters: 'Your score card is generated in the name on this certificate.',
+      rememberRule: 'Class 10 certificate / marks-sheet: PDF, 50–300 kB.',
+      officialClause: jee27P_uploads.excerptText!,
+      noticeReference: 'Information Bulletin p.8, Step 2'
+    },
+    {
+      id: 'jee27-trap-cities-count',
+      rule: { kind: 'VALUE_IN', fieldId: 'cities', values: ['SIX'] },
+      severity: 'WARNING',
+      title: 'At most four examination cities',
+      problem: 'You may choose a maximum of four cities, in order of priority.',
+      whyItMatters: 'NTA may still allot a different city, and the allotted centre cannot be changed (FAQ 36).',
+      rememberRule: 'Up to four cities, in your present or permanent address State.',
+      officialClause: jee27P_cities.excerptText!,
+      noticeReference: 'Information Bulletin p.27, Chapter 5'
+    },
+    {
+      id: 'jee27-trap-cities-state',
+      rule: { kind: 'VALUE_IN', fieldId: 'cities', values: ['OTHER_STATE'] },
+      severity: 'WARNING',
+      title: 'Cities are limited to your present or permanent address State',
+      problem: 'A city in a State where you have neither address is outside the choice the form offers (other States are offered only where your own have fewer than four cities).',
+      whyItMatters: 'Choice of centre cities is limited to the State of permanent or present address.',
+      rememberRule: 'Choose your own city or a neighbouring one in your address State.',
+      officialClause: jee27P_cities.excerptText!,
+      noticeReference: 'Information Bulletin p.27, Chapter 5'
+    },
+    {
+      id: 'jee27-trap-cities-abroad',
+      rule: { kind: 'VALUE_IN', fieldId: 'cities', values: ['ABROAD_ONLY'] },
+      severity: 'CRITICAL',
+      title: 'With an address abroad, at least one city must be in India',
+      problem: 'A candidate whose present or permanent address (or both) is outside India must still choose at least one city in India.',
+      whyItMatters: 'There are only nine examination cities outside India, and NTA may allot a centre other than your choice.',
+      rememberRule: 'Address abroad: at least one Indian city among your four.',
+      officialClause: jee27P_citiesAbroad.excerptText!,
+      noticeReference: 'Information Bulletin p.27, Chapter 5; p.55, Appendix II'
+    },
+    {
+      id: 'jee27-trap-medium-later',
+      rule: { kind: 'VALUE_IN', fieldId: 'medium', values: ['DECIDE_LATER'] },
+      severity: 'CRITICAL',
+      title: 'The medium of the question paper is fixed in the form',
+      problem: 'The language you opt for cannot be changed after the correction window closes, and in the examination you must choose the same medium you registered.',
+      whyItMatters: 'The paper is in English and the language you opted for; English prevails in any difference.',
+      rememberRule: 'Choose the medium now; the correction window was the last chance to change it.',
+      officialClause: jee27P_mediumFixed.excerptText!,
+      noticeReference: 'Information Bulletin p.15, Note 2.2'
+    },
+    {
+      id: 'jee27-trap-fee-general-male',
+      rule: { kind: 'VALUE_IN_ALL', conditions: [
+        { fieldId: 'category', values: ['GENERAL'] }, { fieldId: 'gender', values: ['MALE'] },
+        { fieldId: 'papers', values: ['ONE'] }, { fieldId: 'fee', values: ['RS_900', 'RS_800', 'RS_500'] }
+      ] },
+      severity: 'CRITICAL',
+      title: 'A General male candidate’s one-paper fee is ₹1,000',
+      problem: 'For centres in India, General male: ₹1,000; Gen-EWS / OBC (NCL) male: ₹900; women of General, Gen-EWS and OBC (NCL): ₹800; SC / ST / PwD / PwBD and Third Gender: ₹500.',
+      whyItMatters: 'The Confirmation Page is generated only after the prescribed fee is paid.',
+      rememberRule: 'Read your row of the fee table: category, gender, papers, centre in or outside India.',
+      officialClause: jee27P_fee.excerptText!,
+      noticeReference: 'Information Bulletin p.6, para 2'
+    },
+    {
+      id: 'jee27-trap-fee-two-papers',
+      rule: { kind: 'VALUE_IN_ALL', conditions: [
+        { fieldId: 'papers', values: ['TWO_OR_MORE'] }, { fieldId: 'fee', values: ['RS_1000', 'RS_900', 'RS_800', 'RS_500'] }
+      ] },
+      severity: 'CRITICAL',
+      title: 'Two or more papers cost more than one',
+      problem: 'In India, General / Gen-EWS / OBC (NCL): ₹2,000 (male) or ₹1,600 (female); SC / ST / PwD / PwBD and Third Gender: ₹1,000.',
+      whyItMatters: 'A one-paper fee does not register you for a second paper.',
+      rememberRule: 'Two or more papers: ₹2,000 / ₹1,600, or ₹1,000 for SC / ST / PwD / PwBD and Third Gender.',
+      officialClause: jee27P_feeTwo.excerptText!,
+      noticeReference: 'Information Bulletin p.6, para 2'
+    },
+    {
+      id: 'jee27-trap-offline-payment',
+      rule: { kind: 'VALUE_IN', fieldId: 'paymentMode', values: ['CHALLAN'] },
+      severity: 'CRITICAL',
+      title: 'The fee is paid online only',
+      problem: 'Net Banking, Credit Card, Debit Card or UPI — nothing else.',
+      whyItMatters: 'There is no challan or demand-draft route; processing charges and GST are added by the bank or gateway.',
+      rememberRule: 'Online only: Net Banking, card or UPI.',
+      officialClause: jee27P_feeMode.excerptText!,
+      noticeReference: 'Information Bulletin p.7, para 2 (iv)'
+    },
+    {
+      id: 'jee27-trap-s1-window',
+      rule: { kind: 'DATE_OUTSIDE', fieldId: 'paymentDate', earliest: '2026-10-24', latest: '2026-11-26' },
+      severity: 'CRITICAL',
+      title: 'Outside Session 1’s window, even with the late fee',
+      problem: 'Session 1’s form ran from 24 October to 22 November 2026, and with the ₹500 late fee until 26 November 2026, up to 11:50 PM each day.',
+      whyItMatters: 'A form without a successful fee payment has no Confirmation Page. Session 2 has its own window.',
+      rememberRule: 'Session 1: 24 October – 22 November 2026; late fee to 26 November; 11:50 PM.',
+      officialClause: jee27P_s1Window.excerptText!,
+      noticeReference: 'Information Bulletin p.5, Important Dates'
+    },
+    {
+      id: 'jee27-trap-s1-late-fee',
+      rule: { kind: 'DATE_OUTSIDE', fieldId: 'paymentDate', earliest: '2026-10-24', latest: '2026-11-22' },
+      severity: 'WARNING',
+      title: 'After 22 November 2026, only with the ₹500 late fee',
+      problem: 'Applications from 23 to 26 November 2026 carry an additional late fee of ₹500 over the category fee; after 26 November there is no window at all.',
+      whyItMatters: 'The late fee is the same for every category, whatever your examination fee.',
+      rememberRule: 'Pay by 22 November to avoid the ₹500 late fee.',
+      officialClause: jee27P_lateFee.excerptText!,
+      noticeReference: 'Information Bulletin pp.5–6, Important Dates and para 2'
+    },
+    {
+      id: 'jee27-trap-email-correction',
+      rule: { kind: 'VALUE_IN', fieldId: 'freshForm', values: ['EMAIL'] },
+      severity: 'WARNING',
+      title: 'NTA does not take corrections by email',
+      problem: 'Corrections sent by post, fax, WhatsApp, email or by hand are not entertained.',
+      whyItMatters: 'Only the one-time correction window, for the fields it opens, or a fresh form (notice of 30.10.2026) changes what NTA holds.',
+      rememberRule: 'Check every field before paying; use only NTA’s correction window.',
+      officialClause: jee27P_noPostCorrections.excerptText!,
+      noticeReference: 'Information Bulletin p.7; p.11, General Instruction (ii)'
+    },
+    {
+      id: 'jee27-trap-fresh-refund',
+      rule: { kind: 'VALUE_IN', fieldId: 'freshForm', values: ['FRESH_REFUND'] },
+      severity: 'WARNING',
+      title: 'A fresh form means a fresh fee — the first is not refunded or adjusted',
+      problem: 'NTA allowed a fresh Session 1 form, but the fee paid on the earlier form is neither refunded nor adjusted; to amend a few details, NTA points you to the correction window instead.',
+      whyItMatters: 'Only the last form with a successful payment and a Confirmation Page is valid, and everything — photograph, signature, documents — is entered again.',
+      rememberRule: 'A few wrong details: correction window. A fresh form: a new Application Number and a new fee.',
+      officialClause: jee27P_clarFee.excerptText!,
+      noticeReference: 'Public Notice of 30.10.2026 (Fee; Valid application)'
+    },
+    {
+      id: 'jee27-trap-appear-twice',
+      rule: { kind: 'VALUE_IN', fieldId: 'freshForm', values: ['APPEAR_TWICE'] },
+      severity: 'CRITICAL',
+      title: 'Appearing under two Application Numbers is unfair means',
+      problem: 'Holding a second Application Number is not unfair means; appearing, or trying to appear, under more than one is.',
+      whyItMatters: 'Unfair means can cancel the result and debar a candidate for up to three years (para 9.2).',
+      rememberRule: 'One session, one sitting, one Application Number.',
+      officialClause: jee27P_clarUfm.excerptText!,
+      noticeReference: 'Public Notice of 30.10.2026 (One attempt per session); Information Bulletin p.12, (xi)'
+    },
+    {
+      id: 'jee27-trap-correction-name',
+      rule: { kind: 'VALUE_IN', fieldId: 'correctionPlan', values: ['NAME_AND_FATHER'] },
+      severity: 'CRITICAL',
+      title: 'Only one of your name, father’s name or mother’s name can be corrected',
+      problem: 'The correction window opened candidate name, father’s name and mother’s name as alternatives: any ONE of them.',
+      whyItMatters: 'It is a one-time facility; once the corrections are submitted the form is frozen.',
+      rememberRule: 'Names: one of the three. Date of birth, gender, category, signature, medium, paper and city: all may change.',
+      officialClause: jee27P_corrAnyOne.excerptText!,
+      noticeReference: 'Public Notice of 27.11.2026, Annexure – 1'
+    },
+    {
+      id: 'jee27-trap-correction-locked',
+      rule: { kind: 'VALUE_IN', fieldId: 'correctionPlan', values: ['MOBILE_PHOTO'] },
+      severity: 'CRITICAL',
+      title: 'Mobile number, e-mail, address and photograph were not opened for correction',
+      problem: 'The correction window did not allow a change of mobile number, e-mail address, permanent or present address, emergency contact or the photograph.',
+      whyItMatters: 'NTA’s messages reach only the mobile number and e-mail in the form, and no further correction is given after the window.',
+      rememberRule: 'Get the contact details and the photograph right the first time.',
+      officialClause: jee27P_corrNotAllowed.excerptText!,
+      noticeReference: 'Public Notice of 27.11.2026, Annexure – 1'
+    }
+  ]
+};
+
+const jee27PaperNode = (id: string, code: string, name: string, order: number, questions: number, marks: number, provenance: DataProvenance,
+  children: ExamPatternNode[], extra: Partial<ExamPatternNode> = {}): ExamPatternNode => ({
+  id, level: 'PAPER', levelLabel: 'Paper', name, code, order, status: 'VERIFIED', questions, marks, durationMinutes: 180,
+  negativeMarking: '−1 for each incorrect answer (Section A and Section B)', negativeMarkPerWrong: 1, marksPerQuestion: 4,
+  durationVariants: [{ minutes: 240, asPrinted: '04 hours', appliesTo: 'PwD / PwBD candidates eligible for a scribe' }],
+  provenance, children, ...extra
+});
+const jee27MathsPart = (id: string, name: string, provenance: DataProvenance): ExamPatternNode => ({
+  id, level: 'SUBJECT', levelLabel: 'Subject', name, order: 1, status: 'VERIFIED', questions: 25, marks: 100, marksPerQuestion: 4,
+  negativeMarking: '−1 for each incorrect answer', negativeMarkPerWrong: 1, provenance,
+  children: [
+    { id: id + '-a', level: 'SECTION', levelLabel: 'Section', name: 'Section A', order: 1, status: 'VERIFIED', questions: 20, questionType: 'Multiple Choice Questions', provenance },
+    { id: id + '-b', level: 'SECTION', levelLabel: 'Section', name: 'Section B', order: 2, status: 'VERIFIED', questions: 5, questionType: 'Numerical value, entered as an integer on the on-screen keypad (rounded off to the nearest integer)', provenance: jee27P_rounding }
+  ]
+});
+
+/** The 2027 syllabus, compared page by page with 2026's on 2026-12-04: all 17 pages carry the same words, the year
+ *  in the running footer aside (text layer), and the formulae the text layer drops read the same on the page
+ *  images. So the topics and the tree keep 2026's structure and words, and every node is cited again, to the
+ *  2027 document and the page its words are printed on. A node of 2026 that cites anything but the syllabus
+ *  carries no citation here rather than a borrowed one. */
+const jee27Recite = (p?: DataProvenance): DataProvenance | undefined =>
+  p && p.officialUrl === JEE_SOURCES.SYL.url
+    ? jee27(p.id.replace('-jee-', '-jee27-'), 'SYL', p.pageNumber ?? 0, p.clauseNumber ?? '', p.excerptText ?? '')
+    : undefined;
+const jee27P_syllabusDoc = jee27('prov-jee27-syllabus-doc', 'SYL', 1, 'Syllabus for JEE Main Paper 1',
+  'Syllabus for JEE Main Paper 1 (B.E./B.Tech.)- Mathematics, Physics and Chemistry');
+const JEE27_SYLLABUS_TOPICS: SyllabusTopic[] = JEE_SYLLABUS_TOPICS.map(t => ({
+  ...t,
+  id: t.id.replace('syl-jee-', 'syl-jee27-'),
+  officialProvenance: jee27Recite(t.officialProvenance) ?? jee27P_syllabusDoc
+}));
+const jee27TreeNode = (n: ExamSyllabusNode): ExamSyllabusNode => {
+  const { provenance, children, ...rest } = n;
+  const cited = jee27Recite(provenance);
+  return {
+    ...rest,
+    id: n.id.replace('jee-', 'jee27-'),
+    ...(cited ? { provenance: cited } : {}),
+    ...(children ? { children: children.map(jee27TreeNode) } : {})
+  };
+};
+const JEE27_SYLLABUS_TREE: ExamSyllabusNode[] = JEE_SYLLABUS_TREE.map(jee27TreeNode);
+
+/** The previous cycle's papers, as NTA's JEE (Main) website lists them under its “Question Papers” menu on
+ *  2026-12-04. They are 2026's papers, titled so, never presented as 2027's. */
+const JEE27_PREVIOUS_PAPERS: ResourceItem[] = JEE_MAIN_2026_EXAM.resources
+  .filter(r => r.role === 'QUESTION_PAPER')
+  .map(r => ({
+    ...r,
+    id: r.id.replace('res-jee-', 'res-jee27-prev-'),
+    title: `${r.title} (previous year’s paper)`,
+    description: `${(r.provenance?.excerptText ?? r.title)}: a JEE (Main) 2026 paper, listed on 2026-12-04 under the “Question Papers” menu of NTA’s JEE (Main) website. It is the previous cycle’s paper, not a 2027 one; GovOS links to NTA’s own file and has not transcribed it.`,
+    recommendedFor: 'Sitting one full shift of Paper 1 under the 3-hour clock; the 2027 pattern (75 questions, 300 marks, +4 / −1) is the same as the one this paper was set to.',
+    linkVerifiedDate: JEE27_CHECK,
+    provenance: jee27(`prov-jee27-prev-${r.id.replace('res-jee-qp-', '')}`, 'SITE', 0, 'Question Papers menu', r.provenance?.excerptText ?? r.title)
+  }));
+
+/** The learning library: every learning entry of the 2026 record still applies to 2027 (books, lessons and practice
+ *  tools, none of them tied to a cycle). Each link was opened again on 2026-12-04 (HTTP 200, final address the one
+ *  requested) and each YouTube channel's name read again from its own page; the subscriber counts in the
+ *  descriptions are the 2026-10-06 readings and say so. Roles, labels and provenance are unchanged. */
+const JEE27_LIBRARY: ResourceItem[] = JEE_MAIN_2026_EXAM.resources
+  .filter(r => r.role === 'STUDY_MATERIAL' || r.role === 'LECTURE_VIDEO' || r.role === 'PRACTICE_TOOL')
+  .map(r => ({
+    ...r,
+    id: r.id.replace('res-jee-', 'res-jee27-'),
+    linkVerifiedDate: JEE27_CHECK,
+    ...(r.provenance ? { provenance: { ...r.provenance, id: r.provenance.id.replace('-jee-', '-jee27-') } } : {})
+  }));
+
+export const JEE_MAIN_2027_EXAM: Exam = {
+  id: JEE27_EXAM_ID,
+  code: 'JEE_MAIN_2027',
+  title: 'JEE (Main) 2027 — Joint Entrance Examination (Main)',
+  authorityName: JEE_AUTHORITY,
+  officialDomain: JEE_SITE,
+  crucialEligibilityDate: '',
+  minimumQualification: 'CLASS_12',
+  careerFields: ['Engineering & Technology'],
+  examNature: 'ADMISSION_TEST',
+  isGoldenJourney: false,
+  isDemoData: false,
+  overviewDescription:
+    'The National Testing Agency’s entrance examination for undergraduate engineering (Paper 1, B.E./B.Tech.) at NITs, IIITs, other centrally funded and State-recognised institutions, and for B.Arch. (Paper 2A) and B.Planning (Paper 2B); Paper 1 is also the qualifying test for JEE (Advanced). JEE (Main) 2027 is held in two sessions: Session 1 on 20, 21, 22, 23, 24 and 28 January 2027 and Session 2 on 2 to 7 April 2027. Session 1’s applications closed on 26 November 2026 (with the late fee); Session 2’s window is scheduled for 5 January to 3 February 2027. Candidates are ranked on NTA scores (percentiles), not on raw marks, and the better of a candidate’s two sessions counts. No 2027 result has been declared.',
+  posts: [],
+  dates: [
+    { id: 'date-jee27-s1-open', type: 'APPLICATION_OPEN', label: 'Session 1 — online application opens', dateTimeStr: '2026-10-24 00:00:00', timezone: 'Asia/Kolkata (IST)', isTentative: false, status: 'AVAILABLE', provenance: jee27P_s1Window, stageLabel: 'Session 1 (January 2027)' },
+    { id: 'date-jee27-s1-close', type: 'APPLICATION_CLOSE', label: 'Session 1 — last date for the online application and the fee (up to 11:50 PM)', dateTimeStr: '2026-11-22 23:50:00', timezone: 'Asia/Kolkata (IST)', isTentative: false, status: 'AVAILABLE', provenance: jee27P_s1Fee, stageLabel: 'Session 1 (January 2027)' },
+    { id: 'date-jee27-s1-late', type: 'OTHER', label: 'Session 1 — application with the ₹500 late fee (up to 11:50 PM)', dateTimeStr: '2026-11-26 23:50:00', timezone: 'Asia/Kolkata (IST)', isTentative: false, status: 'AVAILABLE', provenance: jee27P_s1Late, displayWhen: '23 to 26 November 2026 (up to 11:50 PM)', stageLabel: 'Session 1 (January 2027)' },
+    { id: 'date-jee27-s1-correction', type: 'CORRECTION_WINDOW', label: 'Session 1 — correction in particulars of the application form (up to 11:50 PM)', dateTimeStr: '2026-11-29 23:50:00', timezone: 'Asia/Kolkata (IST)', isTentative: false, status: 'AVAILABLE', provenance: jee27P_s1Correction, displayWhen: '27 to 29 November 2026 (up to 11:50 PM)', stageLabel: 'Session 1 (January 2027)' },
+    { id: 'date-jee27-s1-city', type: 'OTHER', label: 'Session 1 — City Intimation Slip', dateTimeStr: '2026-12-30 00:00:00', timezone: 'Asia/Kolkata (IST)', isTentative: false, status: 'AVAILABLE', provenance: jee27P_s1City, stageLabel: 'Session 1 (January 2027)' },
+    { id: 'date-jee27-s1-admit', type: 'ADMIT_CARD', label: 'Session 1 — admit cards downloadable from the NTA website', dateTimeStr: '2027-01-13 00:00:00', timezone: 'Asia/Kolkata (IST)', isTentative: false, status: 'AVAILABLE', provenance: jee27P_s1Admit, stageLabel: 'Session 1 (January 2027)' },
+    { id: 'date-jee27-s1-exam', type: 'EXAM_TIER1', label: 'Session 1 — examination (your own date and shift are on your admit card)', dateTimeStr: '2027-01-28 18:00:00', timezone: 'Asia/Kolkata (IST)', isTentative: false, status: 'AVAILABLE', provenance: jee27P_s1Exam, displayWhen: '20, 21, 22, 23, 24 and 28 January 2027', stageLabel: 'Session 1 (January 2027)' },
+    { id: 'date-jee27-s2-open', type: 'APPLICATION_OPEN', label: 'Session 2 — online application opens (tentative schedule; NTA opens it by a separate public notice)', dateTimeStr: '2027-01-05 00:00:00', timezone: 'Asia/Kolkata (IST)', isTentative: true, status: 'AVAILABLE', provenance: jee27P_s2Window, stageLabel: 'Session 2 (April 2027)' },
+    { id: 'date-jee27-s2-close', type: 'APPLICATION_CLOSE', label: 'Session 2 — last date for the online application and the fee (up to 11:50 PM; tentative schedule)', dateTimeStr: '2027-02-03 23:50:00', timezone: 'Asia/Kolkata (IST)', isTentative: true, status: 'AVAILABLE', provenance: jee27P_s2Fee, stageLabel: 'Session 2 (April 2027)' },
+    { id: 'date-jee27-s2-late', type: 'OTHER', label: 'Session 2 — application with the ₹500 late fee (up to 11:50 PM; tentative schedule)', dateTimeStr: '2027-02-07 23:50:00', timezone: 'Asia/Kolkata (IST)', isTentative: true, status: 'AVAILABLE', provenance: jee27P_s2Late, displayWhen: '04 to 07 February 2027 (up to 11:50 PM)', stageLabel: 'Session 2 (April 2027)' },
+    { id: 'date-jee27-s2-correction', type: 'CORRECTION_WINDOW', label: 'Session 2 — correction in particulars of the application form (up to 11:50 PM; tentative schedule)', dateTimeStr: '2027-02-10 23:50:00', timezone: 'Asia/Kolkata (IST)', isTentative: true, status: 'AVAILABLE', provenance: jee27P_s2Correction, displayWhen: '08 to 10 February 2027 (up to 11:50 PM)', stageLabel: 'Session 2 (April 2027)' },
+    { id: 'date-jee27-s2-city', type: 'OTHER', label: 'Session 2 — City Intimation Slip', dateTimeStr: '2027-03-12 00:00:00', timezone: 'Asia/Kolkata (IST)', isTentative: false, status: 'AVAILABLE', provenance: jee27P_s2City, stageLabel: 'Session 2 (April 2027)' },
+    { id: 'date-jee27-s2-admit', type: 'ADMIT_CARD', label: 'Session 2 — admit cards downloadable from the NTA website', dateTimeStr: '2027-03-25 00:00:00', timezone: 'Asia/Kolkata (IST)', isTentative: false, status: 'AVAILABLE', provenance: jee27P_s2Admit, stageLabel: 'Session 2 (April 2027)' },
+    { id: 'date-jee27-s2-exam', type: 'EXAM_TIER1', label: 'Session 2 — examination (your own date and shift are on your admit card)', dateTimeStr: '2027-04-07 18:00:00', timezone: 'Asia/Kolkata (IST)', isTentative: false, status: 'AVAILABLE', provenance: jee27P_s2Exam, displayWhen: '2, 3, 4, 5, 6 and 7 April 2027', stageLabel: 'Session 2 (April 2027)' },
+    { id: 'date-jee27-docs-until', type: 'OTHER', label: 'Confirmation Page, Admit Card and Scorecard no longer available after', dateTimeStr: '2027-07-31 23:59:00', timezone: 'Asia/Kolkata (IST)', isTentative: false, status: 'AVAILABLE', provenance: jee27P_keepDocs, displayWhen: '31 July 2027' }
+  ],
+  globalRuleGroup: {
+    id: 'rg-jee27-global',
+    operator: 'AND',
+    rules: [
+      { id: 'rule-jee27-qualifying-exam', ruleType: 'DEGREE_REQUIRED', operator: 'IN', ruleValue: ['Class XII (10+2) or equivalent'],
+        statedAs: 'The final Examination of the 10+2 system, conducted by any recognized Central/ State Board, or one of the equivalent examinations listed in para 3.2', category: 'GENERAL', provenance: jee27P_qe },
+      { id: 'rule-jee27-appearing', ruleType: 'APPEARING_ALLOWED', operator: '=', ruleValue: 'Class XII (10+2) or equivalent',
+        statedAs: 'Those candidates who are appearing in the Class XII / Equivalent Examination in 2027, are eligible to appear in JEE (Main) - 2027.', category: 'GENERAL', provenance: jee27P_year },
+      { id: 'rule-jee27-year', ruleType: 'STATED_CONDITION', operator: '=', ruleValue: 'Class XII passed in 2025 or 2026, or appearing in 2027',
+        statedAs: 'Candidates who passed the Class XII / Equivalent Examination in 2024 or before are not eligible to appear in JEE (Main) - 2027.', category: 'GENERAL', provenance: jee27P_year }
+    ]
+  },
+  stages: [
+    {
+      id: 'stage-jee27-main',
+      stageNumber: 1,
+      stageName: 'JEE (Main) — Paper 1 (B.E./B.Tech.), Paper 2A (B.Arch.) or Paper 2B (B.Planning)',
+      tier: 'JEE (Main)',
+      durationMinutes: 180,
+      totalQuestions: 75,
+      totalMarks: 300,
+      negativeMarking: '−1 for each incorrect answer, in Section A (MCQ) and Section B (numerical value) alike; +4 for each correct answer',
+      mode: 'Computer Based Test (Paper 2A’s Drawing Test on an A4 drawing sheet, pen and paper); two shifts a day, 9.00 AM–12.00 noon and 3.00–6.00 PM (IST)',
+      qualifyingNature: 'Held in two sessions (January and April 2027); a candidate may sit one or both, and the better of the two total NTA scores counts. The figures shown are Paper 1’s (75 questions, 300 marks, 3 hours). Paper 2A: 77 questions, 400 marks; Paper 2B: 100 questions, 400 marks; 2A and 2B together: 3 hours 30 minutes. Merit is on NTA scores (percentiles), not raw marks.',
+      sections: [
+        { sectionName: 'Paper 1 · Mathematics', modules: ['Section A: 20 MCQs', 'Section B: 5 numerical-value questions'], questions: 25, marks: 100, durationMinutes: 0, negativeMarking: '−1' },
+        { sectionName: 'Paper 1 · Physics', modules: ['Section A: 20 MCQs', 'Section B: 5 numerical-value questions'], questions: 25, marks: 100, durationMinutes: 0, negativeMarking: '−1' },
+        { sectionName: 'Paper 1 · Chemistry', modules: ['Section A: 20 MCQs', 'Section B: 5 numerical-value questions'], questions: 25, marks: 100, durationMinutes: 0, negativeMarking: '−1' },
+        { sectionName: 'Paper 2A · Part I Mathematics', modules: ['Section A: 20 MCQs', 'Section B: 5 numerical-value questions'], questions: 25, marks: 100, durationMinutes: 0, negativeMarking: '−1' },
+        { sectionName: 'Paper 2A · Part II Aptitude Test', modules: ['MCQs'], questions: 50, marks: 200, durationMinutes: 0, negativeMarking: '−1' },
+        { sectionName: 'Paper 2A · Part III Drawing Test', modules: ['Two questions on an A4 drawing sheet, pen and paper'], questions: 2, marks: 100, durationMinutes: 0, negativeMarking: 'None' },
+        { sectionName: 'Paper 2B · Part I Mathematics', modules: ['Section A: 20 MCQs', 'Section B: 5 numerical-value questions'], questions: 25, marks: 100, durationMinutes: 0, negativeMarking: '−1' },
+        { sectionName: 'Paper 2B · Part II Aptitude Test', modules: ['MCQs'], questions: 50, marks: 200, durationMinutes: 0, negativeMarking: '−1' },
+        { sectionName: 'Paper 2B · Part III Planning-Based Questions', modules: ['MCQs'], questions: 25, marks: 100, durationMinutes: 0, negativeMarking: '−1' }
+      ],
+      unstatedFields: ['sections.durationMinutes'],
+      provenance: jee27P_p1
+    }
+  ],
+  patternTree: [
+    {
+      id: 'jee27-main', level: 'STAGE', levelLabel: 'Examination', name: 'JEE (Main) – 2027, two sessions (January and April 2027)', order: 1, status: 'VERIFIED',
+      mode: 'Computer Based Test; Paper 2A’s Drawing Test in pen and paper', questionType: 'MCQs and numerical-value questions',
+      languages: ['English', 'Hindi', 'Assamese', 'Bengali', 'Gujarati', 'Kannada', 'Malayalam', 'Marathi', 'Odia', 'Punjabi', 'Tamil', 'Telugu', 'Urdu'],
+      note: 'A candidate sits Paper 1, Paper 2A or Paper 2B (or more than one) in either session or both; the better of the two total NTA scores counts. Merit is on NTA scores (percentiles) merged across all shifts of both sessions.',
+      provenance: jee27P_sessions,
+      children: [
+        jee27PaperNode('jee27-paper-1', 'Paper 1', 'Paper 1 (B.E./B.Tech.)', 1, 75, 300, jee27P_p1, [
+          jee27MathsPart('jee27-p1-maths', 'Mathematics', jee27P_p1),
+          { ...jee27MathsPart('jee27-p1-physics', 'Physics', jee27P_p1), order: 2 },
+          { ...jee27MathsPart('jee27-p1-chemistry', 'Chemistry', jee27P_p1), order: 3 }
+        ], { questionType: 'MCQs (Section A) and numerical-value questions (Section B), equal weightage to the three subjects' }),
+        jee27PaperNode('jee27-paper-2a', 'Paper 2A', 'Paper 2A (B.Arch.)', 2, 77, 400, jee27P_p2a, [
+          jee27MathsPart('jee27-p2a-maths', 'Part I: Mathematics', jee27P_p2a),
+          { id: 'jee27-p2a-aptitude', level: 'SUBJECT', levelLabel: 'Part', name: 'Part II: Aptitude Test', order: 2, status: 'VERIFIED', questions: 50, marks: 200, marksPerQuestion: 4, negativeMarkPerWrong: 1, questionType: 'MCQs', provenance: jee27P_p2a },
+          { id: 'jee27-p2a-drawing', level: 'SUBJECT', levelLabel: 'Part', name: 'Part III: Drawing Test', order: 3, status: 'VERIFIED', questions: 2, marks: 100, negativeMarking: 'None', negativeMarkPerWrong: 0, mode: 'Pen and paper, on an A4 drawing sheet', note: 'Two questions are evaluated out of 100 marks; the marks after digital evaluation are added to the total (para 11.3). Bring your own geometry box, pencils, erasers and colour pencils or crayons; water colours are not allowed (para 8.14).', provenance: jee27P_drawing }
+        ], { mode: 'Parts I–II Computer Based Test; Part III pen and paper' }),
+        jee27PaperNode('jee27-paper-2b', 'Paper 2B', 'Paper 2B (B.Planning)', 3, 100, 400, jee27P_p2b, [
+          jee27MathsPart('jee27-p2b-maths', 'Part I: Mathematics', jee27P_p2b),
+          { id: 'jee27-p2b-aptitude', level: 'SUBJECT', levelLabel: 'Part', name: 'Part II: Aptitude Test', order: 2, status: 'VERIFIED', questions: 50, marks: 200, marksPerQuestion: 4, negativeMarkPerWrong: 1, questionType: 'MCQs', provenance: jee27P_p2b },
+          { id: 'jee27-p2b-planning', level: 'SUBJECT', levelLabel: 'Part', name: 'Part III: Planning-Based Questions', order: 3, status: 'VERIFIED', questions: 25, marks: 100, marksPerQuestion: 4, negativeMarkPerWrong: 1, questionType: 'MCQs', provenance: jee27P_p2b }
+        ], { durationVariants: [
+          { minutes: 240, asPrinted: '04 hours', appliesTo: 'PwD / PwBD candidates eligible for a scribe' },
+          { minutes: 210, asPrinted: '03 hours 30 minutes', appliesTo: 'Paper 2A and Paper 2B both' },
+          { minutes: 280, asPrinted: '04 hours 40 minutes', appliesTo: 'Paper 2A and Paper 2B both, PwD / PwBD candidates eligible for a scribe' }
+        ] })
+      ]
+    }
+  ],
+  admitCardEvents: [
+    {
+      id: 'exam-jee-main-2027-s1-city', examId: JEE27_EXAM_ID, kind: 'CITY_INTIMATION', officialLabel: 'City Intimation Slip', sourceLabel: 'City Intimation Slip — Session 1 (January 2027)',
+      status: 'VERIFIED', cycle: '2027', stageLabel: 'Session 1 (January 2027)', releasedAt: '2026-12-30', releasePrecision: 'DAY', releaseNote: 'printed “30 December 2026”',
+      portalUrl: JEE_SITE, portalNote: 'NTA’s JEE (Main) website, where the slip and the admit card are downloaded with your own login. GovOS cannot see your login.',
+      note: 'A city intimation slip tells you the city of your examination; it is not the admit card.', provenance: jee27P_s1City
+    },
+    {
+      id: 'exam-jee-main-2027-s1-admit', examId: JEE27_EXAM_ID, kind: 'ADMIT_CARD', officialLabel: 'e-Admit Card', sourceLabel: 'Downloading Admit Cards from the NTA website — Session 1',
+      status: 'VERIFIED', cycle: '2027', stageLabel: 'Session 1 (January 2027)', releasedAt: '2027-01-13', releasePrecision: 'DAY', releaseNote: 'printed “13 January 2027”',
+      examDateNote: 'Session 1 is held on 20, 21, 22, 23, 24 and 28 January 2027 (bulletin p.5); your own date, shift and city are on your admit card.',
+      availableUntil: '2027-07-31', portalUrl: JEE_SITE, portalNote: 'Downloaded from the NTA website with your own login; it is not sent by post. GovOS cannot see your login.',
+      instructions: [
+        'Download it from the NTA website; it is not sent by post, and no duplicate is issued at the examination centre.',
+        'Print at least four hard copies; bring a clear A4 printout with its Self Declaration (Undertaking) filled in.',
+        'If you cannot download it, call the NTA Help Line 011-40759000 / 69227700 between 10:00 AM and 5:00 PM, or write to jeemain@nta.ac.in.',
+        'If a particular, the photograph or the signature on it is wrong, call the Help Line and appear with the admit card you downloaded; NTA corrects the record later.',
+        'Do not alter or mutilate it; keep it in good condition for later reference.'
+      ],
+      provenance: jee27P_admitDates
+    },
+    {
+      id: 'exam-jee-main-2027-s2-city', examId: JEE27_EXAM_ID, kind: 'CITY_INTIMATION', officialLabel: 'City Intimation Slip', sourceLabel: 'City Intimation Slip — Session 2 (April 2027)',
+      status: 'VERIFIED', cycle: '2027', stageLabel: 'Session 2 (April 2027)', releasedAt: '2027-03-12', releasePrecision: 'DAY', releaseNote: 'printed “12 March 2027”',
+      portalUrl: JEE_SITE, portalNote: 'NTA’s JEE (Main) website, with your own login. GovOS cannot see your login.',
+      note: 'A city intimation slip tells you the city of your examination; it is not the admit card.', provenance: jee27P_s2City
+    },
+    {
+      id: 'exam-jee-main-2027-s2-admit', examId: JEE27_EXAM_ID, kind: 'ADMIT_CARD', officialLabel: 'e-Admit Card', sourceLabel: 'Downloading Admit Cards from the NTA website — Session 2',
+      status: 'VERIFIED', cycle: '2027', stageLabel: 'Session 2 (April 2027)', releasedAt: '2027-03-25', releasePrecision: 'DAY', releaseNote: 'printed “25 March 2027”',
+      examDateNote: 'Session 2 is held on 2, 3, 4, 5, 6 and 7 April 2027 (bulletin p.5); your own date, shift and city are on your admit card.',
+      availableUntil: '2027-07-31', portalUrl: JEE_SITE, portalNote: 'Downloaded from the NTA website with your own login; it is not sent by post. GovOS cannot see your login.',
+      provenance: jee27P_admitDates
+    }
+  ],
+  resultDeclarations: [],
+  syllabus: JEE27_SYLLABUS_TOPICS,
+  syllabusTree: JEE27_SYLLABUS_TREE,
+  practiceQuestions: [],
+  corrigendums: [
+    {
+      id: 'corr-jee27-01',
+      title: 'A fresh Session 1 application form is allowed; only appearing under two Application Numbers is unfair means',
+      noticeNumber: 'NTA Public Notice dated 30.10.2026',
+      publishedDate: '2026-10-30',
+      effectiveDate: '2026-10-30',
+      summary: 'The Information Bulletin says that under no circumstances may a candidate fill more than one Application Form, and that one who does is treated as UFM. NTA’s notice of 30.10.2026 allows a fresh Session 1 form, even after an Application Number was generated or the fee paid: the last form with a successful fee payment and a Confirmation Page is the valid one, everything is entered and uploaded again, the earlier fee is neither refunded nor adjusted, and the fresh form had to be completed by 22 November 2026 (26 November with the late fee). Appearing, or trying to appear, under more than one Application Number is unfair means; merely holding more than one is not.',
+      pdfUrl: JEE27_SOURCES.CLAR.url,
+      status: 'ACTIVE',
+      diffSummary: 'More than one Application Form: treated as UFM (bulletin p.7) → a fresh Session 1 form allowed; UFM only for appearing under more than one Application Number (notice of 30.10.2026).',
+      provenance: jee27P_clarFresh
+    }
+  ],
+  cutoffsHistory: [],
+  resources: [
+    ...JEE27_PREVIOUS_PAPERS,
+    {
+      id: 'res-jee27-notice', title: 'Public Notice, 24.10.2026 — online application for JEE (Main) 2027 (Session 1)', subject: 'Official Gazette', author: JEE_AUTHORITY,
+      type: 'OFFICIAL_PDF', resourceFormat: 'DIRECT_PDF', role: 'NOTIFICATION', url: JEE27_SOURCES.NOTICE.url, directPdfUrl: JEE27_SOURCES.NOTICE.url,
+      description: 'NTA’s notice inviting applications for Session 1: the two sessions, the Session 1 dates, the papers, shifts and the thirteen languages.',
+      recommendedFor: 'The notice that opened the 2027 cycle.', officialTag: 'NTA PUBLIC NOTICE', linkVerifiedDate: JEE27_CHECK, provenance: jee27P_twoSessions
+    },
+    {
+      id: 'res-jee27-clarification', title: 'Public Notice, 30.10.2026 — a fresh Session 1 application form allowed', subject: 'Official Gazette', author: JEE_AUTHORITY,
+      type: 'OFFICIAL_PDF', resourceFormat: 'DIRECT_PDF', role: 'CORRIGENDUM', url: JEE27_SOURCES.CLAR.url, directPdfUrl: JEE27_SOURCES.CLAR.url,
+      description: 'NTA’s clarification that a candidate may submit a fresh Session 1 form; the last paid form is valid, the earlier fee is not refunded, and appearing under two Application Numbers is unfair means.',
+      recommendedFor: 'Anyone who made a mistake in a Session 1 form.', officialTag: 'NTA PUBLIC NOTICE', linkVerifiedDate: JEE27_CHECK, provenance: jee27P_clarFresh
+    },
+    {
+      id: 'res-jee27-advisory', title: 'Public Notice, 28.10.2026 — advisory on the registration process', subject: 'Official Gazette', author: JEE_AUTHORITY,
+      type: 'OFFICIAL_PDF', resourceFormat: 'DIRECT_PDF', role: 'APPLICATION_GUIDE', url: JEE27_SOURCES.ADV.url, directPdfUrl: JEE27_SOURCES.ADV.url,
+      description: 'NTA’s advice for registering: your own DigiLocker / JanParichay / e-Pramaan login, a DigiLocker re-KYC first, and your name and date of birth as on the Class 10 certificate.',
+      recommendedFor: 'Reading before you register.', officialTag: 'NTA PUBLIC NOTICE', linkVerifiedDate: JEE27_CHECK, provenance: jee27P_advOwnLogin
+    },
+    {
+      id: 'res-jee27-correction', title: 'Public Notice, 27.11.2026 — correction in particulars, Session 1 (PDF, scanned)', subject: 'Official Gazette', author: JEE_AUTHORITY,
+      type: 'OFFICIAL_PDF', resourceFormat: 'DIRECT_PDF', role: 'APPLICATION_GUIDE', url: JEE27_SOURCES.CORR.url, directPdfUrl: JEE27_SOURCES.CORR.url,
+      description: 'The one-time correction window of 27–29 November 2026 and, in its Annexure, which fields could be changed, which only one of, and which not at all.',
+      recommendedFor: 'Knowing what a correction window opens, and what it does not.', officialTag: 'NTA PUBLIC NOTICE', linkVerifiedDate: JEE27_CHECK, provenance: jee27P_corrOneTime
+    },
+    {
+      id: 'res-jee27-syllabus', title: 'Syllabus for JEE (Main) - 2027 (official PDF)', subject: 'Official Gazette', author: JEE_AUTHORITY,
+      type: 'OFFICIAL_PDF', resourceFormat: 'DIRECT_PDF', role: 'SYLLABUS', url: JEE27_SOURCES.SYL.url, directPdfUrl: JEE27_SOURCES.SYL.url,
+      description: 'NTA’s 17-page syllabus: Paper 1 (Mathematics 14 units, Physics 20, Chemistry 20), Paper 2A (Mathematics, Aptitude, Drawing) and Paper 2B (Mathematics, Aptitude, Planning).',
+      recommendedFor: 'The list to study from — every topic in section 06 is read from it.', officialTag: 'OFFICIAL SYLLABUS (PDF)', linkVerifiedDate: JEE27_CHECK, provenance: jee27P_syllabus
+    },
+    {
+      id: 'res-jee27-exam-day', title: 'Information Bulletin – 2027, chapters 6–10 — admit card, schedule, instructions, unfair means and barred items', subject: 'Official Gazette', author: JEE_AUTHORITY,
+      type: 'OFFICIAL_PDF', resourceFormat: 'DIRECT_PDF', role: 'EXAM_DAY_INSTRUCTIONS', url: JEE27_SOURCES.IB.url, directPdfUrl: JEE27_SOURCES.IB.url,
+      description: 'The bulletin’s own exam-day rules (printed pp. 28–35): the reporting and gate times, what to carry, what is barred, rough sheets, and what counts as unfair means.',
+      recommendedFor: 'Reading before the examination day.', officialTag: 'OFFICIAL BULLETIN (PDF)', linkVerifiedDate: JEE27_CHECK, provenance: jee27P_report
+    },
+    {
+      id: 'res-jee27-faq', title: 'FAQs for JEE (Main) - 2027 (PDF)', subject: 'Official Gazette', author: JEE_AUTHORITY,
+      type: 'OFFICIAL_PDF', resourceFormat: 'DIRECT_PDF', role: 'EXAM_GUIDE', url: JEE27_SOURCES.FAQ.url, directPdfUrl: JEE27_SOURCES.FAQ.url,
+      description: 'NTA’s 48 answers on registration, sessions, eligibility, the scribe facility, cities, the medium, fees and the admit card.',
+      recommendedFor: 'Checking a question against NTA’s own answer.', officialTag: 'NTA FAQ (PDF)', linkVerifiedDate: JEE27_CHECK, provenance: jee27P_faqSeparate
+    },
+    {
+      id: 'res-jee27-apply', title: 'JEE (Main) — NTA: application, city slip, admit card and results', subject: 'Official Gazette', author: JEE_AUTHORITY,
+      type: 'OFFICIAL_PORTAL', resourceFormat: 'OFFICIAL_PORTAL', role: 'APPLICATION_PORTAL', url: JEE_SITE,
+      description: 'NTA’s JEE (Main) website, where the application is made and the city intimation slip, admit card and score card are downloaded with the candidate’s own login.',
+      recommendedFor: 'Applying, and every download, in each session.', officialTag: 'OFFICIAL WEBSITE', linkVerifiedDate: JEE27_CHECK, provenance: jee27P_admit
+    },
+    // ---- learning library carried over from JEE_MAIN_2026_EXAM: linked, never stored; re-checked 2026-12-04
+    ...JEE27_LIBRARY
+  ],
+  faqs: [
+    { id: 'faq-jee27-01', question: 'Is there an age limit for JEE (Main) 2027?',
+      answer: 'No. There is no age limit for appearing; candidates who passed Class XII (or equivalent) in 2025 or 2026, or are appearing in 2027, may appear whatever their age. The institute you seek admission to may have its own age criteria.',
+      officialClause: 'Information Bulletin p.21, para 3.1', provenance: jee27P_age },
+    { id: 'faq-jee27-02', question: 'I passed Class XII in 2024. Can I appear in JEE (Main) 2027?',
+      answer: 'No. Candidates who passed Class XII (or equivalent) in 2024 or before are not eligible for JEE (Main) - 2027. The passing year is the year your result was first declared “pass”; an improvement attempt does not count as a first attempt.',
+      officialClause: 'Information Bulletin p.22, para 3.3', provenance: jee27P_year },
+    { id: 'faq-jee27-03', question: 'I am re-appearing in Class XII only to improve my marks. Do I choose “Passed” or “Appearing”?',
+      answer: '“Passed”. NTA’s FAQ answers this directly, and your passing year stays the year you first passed.',
+      officialClause: 'FAQ 17; Information Bulletin p.22, para 3.3', provenance: jee27P_faqImprovement },
+    { id: 'faq-jee27-04', question: 'How many sessions are there, and do I apply separately for each?',
+      answer: 'Two: Session 1 (January 2027) and Session 2 (April 2027). You apply and pay for each separately, using the same Application Number. You may sit one session or both; if you sit both, the better of your two total NTA scores counts.',
+      officialClause: 'FAQ 13 and 15; Information Bulletin p.7, para 2 (i); p.13, para 1.2', provenance: jee27P_faqSeparate },
+    { id: 'faq-jee27-05', question: 'I did not apply for Session 1. Can I still apply for Session 2?',
+      answer: 'Yes. You can register when the Session 2 form is open — 5 January to 3 February 2027 in the bulletin’s tentative schedule, to be opened by a separate NTA public notice.',
+      officialClause: 'FAQ 14; Information Bulletin p.5 and p.7, para (iii)', provenance: jee27P_faqSession2Only },
+    { id: 'faq-jee27-06', question: 'Is there negative marking?',
+      answer: 'Yes. Every correct answer earns +4 and every incorrect answer −1, in Section A (MCQs) and Section B (numerical value) alike; an unanswered question earns 0. Paper 2A’s Drawing Test has no negative marking.',
+      officialClause: 'Information Bulletin pp.16–19, para 2.4', provenance: jee27P_marking },
+    { id: 'faq-jee27-07', question: 'Can I use a calculator in the examination?',
+      answer: 'No. The use of calculators in any form is not permitted in JEE (Main).',
+      officialClause: 'FAQ 16', provenance: jee27P_faqCalc },
+    { id: 'faq-jee27-08', question: 'What is a percentile (NTA score), and is it my percentage of marks?',
+      answer: 'Your NTA score is a percentile: the percentage of candidates in your shift who scored the same as you or lower — not your percentage of marks. The topper of every shift gets 100. It is calculated to 7 decimal places, and the total’s percentile is not an average of the subject percentiles.',
+      officialClause: 'Information Bulletin p.62, Appendix IV', provenance: jee27P_percentile },
+    { id: 'faq-jee27-09', question: 'Who can take JEE (Advanced) 2027?',
+      answer: 'Candidates among the top 2,50,000 successful candidates (all categories) in the B.E./B.Tech. paper of JEE (Main) - 2027. JEE (Advanced) has its own website, jeeadv.ac.in, for its other conditions. The category you enter in the JEE (Main) form is the one used for JEE (Advanced).',
+      officialClause: 'Information Bulletin p.39, para 11.6.2; p.23, para 4.1 Note', provenance: jee27P_advanced },
+    { id: 'faq-jee27-10', question: 'I made a mistake in my Session 1 form. Can I fill a fresh one?',
+      answer: 'NTA’s notice of 30.10.2026 allowed a fresh Session 1 form until 22 November 2026 (26 November with the late fee). The last form with a successful payment and a Confirmation Page is the valid one; the earlier fee is neither refunded nor adjusted. Appearing under more than one Application Number is unfair means. For a few details, NTA pointed candidates to the correction window of 27–29 November 2026.',
+      officialClause: 'Public Notice of 30.10.2026', provenance: jee27P_clarValid },
+    { id: 'faq-jee27-11', question: 'What could be changed in the Session 1 correction window?',
+      answer: 'Class 10 and Class 12 details, the State code of eligibility, the examination cities, date of birth, gender, category, sub-category / PwBD (if not verified by the UDID portal), signature, medium and the choice of paper; and any one of your name, father’s name or mother’s name. Mobile number, e-mail, address, emergency contact and photograph could not be changed. Any extra fee was charged; nothing was refunded. It was a one-time facility.',
+      officialClause: 'Public Notice of 27.11.2026, Annexure – 1', provenance: jee27P_corrAll },
+    { id: 'faq-jee27-12', question: 'Can I change my examination city or centre after allotment?',
+      answer: 'No. The allotted examination centre cannot be changed in any case; the date, shift and slot are allotted randomly by computer.',
+      officialClause: 'FAQ 36 and 32', provenance: jee27P_faqCentre },
+    { id: 'faq-jee27-13', question: 'Can my result be re-evaluated?',
+      answer: 'No. There is no re-evaluation or re-checking of the result. Before the result you can challenge the provisional answer key, at ₹200 per question, non-refundable.',
+      officialClause: 'Information Bulletin p.38, para 11.4; p.36, para 11.1', provenance: jee27P_noReeval },
+    { id: 'faq-jee27-14', question: 'Do I upload my category certificate?',
+      answer: 'No. You enter its certificate number, date of issue and issuing authority; if you have only applied for it, the acknowledgement number, date and authority. The certificate is checked at admission.',
+      officialClause: 'FAQ 30', provenance: jee27P_faqCategory },
+    { id: 'faq-jee27-15', question: 'Can I carry water into the examination hall?',
+      answer: 'Yes, in a transparent bottle. A diabetic candidate (as declared in the form) may also carry sugar tablets or whole fruit. Rough sheets and a ballpoint pen are given at the centre.',
+      officialClause: 'Information Bulletin pp.30–31, paras 8.8, 8.16 and 8.17', provenance: jee27P_water },
+    { id: 'faq-jee27-16', question: 'Can I cancel my application after submitting it?',
+      answer: 'No. Once submitted successfully, the online application cannot be cancelled or withdrawn.',
+      officialClause: 'FAQ 34', provenance: jee27P_faqCancel }
+  ],
+  applicationGuide: {
+    officialPortal: JEE_SITE,
+    simulator: JEE27_APPLICATION_SIMULATOR,
+    otrSteps: [
+      {
+        stepNumber: 1,
+        title: 'Read the bulletin and check that you may appear',
+        portalUrl: JEE_SITE,
+        instructions: [
+          'There is no age limit; Class XII (or equivalent) passed in 2025 or 2026, or appearing in 2027.',
+          'Decide which paper(s): Paper 1 for B.E./B.Tech., Paper 2A for B.Arch., Paper 2B for B.Planning.'
+        ],
+        mandatoryFields: [],
+        commonMistakesToAvoid: ['Applying with Class XII passed in 2024 or before — not eligible for the 2027 cycle.'],
+        provenance: jee27P_year
+      },
+      {
+        stepNumber: 2,
+        title: 'Register through MeriPehchaan and note the Application Number',
+        portalUrl: JEE_SITE,
+        instructions: [
+          'Sign in with your own DigiLocker / JanParichay / e-Pramaan (MeriPehchaan) login, after a DigiLocker re-KYC.',
+          'Enter your name and date of birth exactly as on your Class 10 certificate / marks-sheet.',
+          'Create a password (8 to 13 characters, with an upper-case and a lower-case letter, a number and a special character) and note the system-generated Application Number; it is used for both sessions.'
+        ],
+        mandatoryFields: ['Personal details', 'Password'],
+        commonMistakesToAvoid: ['Registering with a parent’s DigiLocker login.', 'Entering the name as on Aadhaar where it differs from the Class 10 certificate.'],
+        provenance: jee27P_meriPehchaan
+      },
+      {
+        stepNumber: 3,
+        title: 'Fill the Application Form and upload the images',
+        portalUrl: JEE_SITE,
+        instructions: [
+          'Choose the paper(s), up to four examination cities in the State of your present or permanent address (with an address abroad, at least one city in India), and the medium of the question paper.',
+          'Capture a live photograph (webcam, or the QR code on a phone), and upload the scanned photograph (JPG/JPEG, 10–200 kB), signature (JPG/JPEG, 10–100 kB) and Class 10 certificate (PDF, 50–300 kB).',
+          'Where they apply: the disability / UDID certificate, the certificate of physical limitation to write, and a non-Indian passport for a foreign national or OCI (each PDF, 50–300 kB).'
+        ],
+        mandatoryFields: ['Paper(s)', 'Examination cities (up to four)', 'Medium of question paper', 'Educational qualification', 'Live photograph', 'Scanned photograph', 'Signature', 'Class 10 certificate'],
+        commonMistakesToAvoid: [
+          'Uploading someone else’s photograph, signature or certificate: treated as unfair means.',
+          'A wrong mobile number, e-mail or photograph: the Session 1 correction window did not open them.'
+        ],
+        provenance: jee27P_uploads
+      },
+      {
+        stepNumber: 4,
+        title: 'Pay the fee online and keep the Confirmation Page',
+        portalUrl: JEE_SITE,
+        instructions: [
+          'Pay by Net Banking, Credit Card, Debit Card or UPI. Processing charges and GST are extra; in the late-fee window, ₹500 more.',
+          'The Confirmation Page is generated only after a successful payment. If the bank says the payment failed, pay again before the deadline; if it says it succeeded, call the NTA helpline to regenerate the page. Duplicate payments are refunded after reconciliation.',
+          'For Session 2, log in with the same Application Number and pay Session 2’s fee in its own window.'
+        ],
+        mandatoryFields: ['Fee payment'],
+        commonMistakesToAvoid: ['Treating a payment with no Confirmation Page as complete.', 'Assuming Session 1 registration covers Session 2.'],
+        provenance: jee27P_payRetry
+      }
+    ],
+    photoRules: {
+      documentType: 'Photograph',
+      dimensions: 'Not printed in the bulletin',
+      fileFormat: 'JPG/JPEG',
+      fileSize: 'Between 10 kB and 200 kB',
+      rules: [
+        'A recent passport-size photograph, in colour, with 80% of the face (including ears, without a mask) visible against a white background.',
+        'A live photograph is also captured when you fill the form — by webcam, or by scanning the QR code with a phone — against a white background with proper lighting; it can be retaken.'
+      ],
+      sampleDescription: 'A recent colour photograph, face uncovered and ears visible, on a white background.',
+      provenance: jee27P_livePhoto
+    },
+    signatureRules: {
+      documentType: 'Signature',
+      dimensions: 'Not printed in the bulletin',
+      fileFormat: 'JPG/JPEG',
+      fileSize: 'Between 10 kB and 100 kB',
+      rules: ['Your own signature, clearly legible.'],
+      sampleDescription: 'The candidate’s own signature, scanned clearly.',
+      provenance: jee27P_uploads
+    },
+    certificateRules: [],
+    rejectionPitfalls: [
+      { pitfall: 'Appearing under more than one Application Number', consequence: 'Unfair means: the result is cancelled and the candidate may be debarred for up to three years.', prevention: 'A fresh form replaces the old one; sit each session once, under the valid Application Number.' },
+      { pitfall: 'Someone else’s photograph, signature or certificate uploaded', consequence: 'Treated as unfair means.', prevention: 'Upload only your own, correctly.' },
+      { pitfall: 'Fee paid but no Confirmation Page generated', consequence: 'The candidature is confirmed only on a successful fee transaction.', prevention: 'Check with the bank; pay again if it failed, or call the NTA helpline if it went through.' },
+      { pitfall: 'Corrections sent by post, fax, WhatsApp, email or by hand', consequence: 'Not entertained.', prevention: 'Check every field before paying; use only NTA’s one-time correction window.' }
+    ],
+    requiredDocuments: [
+      { id: 'doc-jee27-photo', name: 'Scanned photograph', required: true, specifications: ['JPG/JPEG', '10 kB to 200 kB', 'Colour, 80% face visible including ears, without a mask, white background'], provenance: jee27P_uploads },
+      { id: 'doc-jee27-signature', name: 'Scanned signature', required: true, specifications: ['JPG/JPEG', '10 kB to 100 kB'], provenance: jee27P_uploads },
+      { id: 'doc-jee27-class10', name: 'Class 10 or equivalent certificate / marks-sheet', required: true, specifications: ['PDF', '50 kB to 300 kB'], provenance: jee27P_uploads },
+      { id: 'doc-jee27-udid', name: 'Disability / UDID certificate (PwD / PwBD candidates)', required: false, specifications: ['PDF', '50 kB to 300 kB'], provenance: jee27P_udid },
+      { id: 'doc-jee27-passport', name: 'Non-Indian passport (foreign nationals, including OCI)', required: false, specifications: ['PDF', '50 kB to 300 kB'], provenance: jee27P_passport }
+    ],
+    fee: {
+      amounts: ['1000', '900', '800', '500', '2000', '1600'],
+      rules: [
+        { scope: 'One paper, centres in India — General, male', amount: '₹1,000', isExempt: false },
+        { scope: 'One paper, centres in India — Gen-EWS / OBC (NCL), male', amount: '₹900', isExempt: false },
+        { scope: 'One paper, centres in India — General, Gen-EWS or OBC (NCL), female', amount: '₹800', isExempt: false },
+        { scope: 'One paper, centres in India — SC / ST / PwD / PwBD, and Third Gender', amount: '₹500', isExempt: false },
+        { scope: 'Two or more papers, centres in India — General / Gen-EWS / OBC (NCL), male', amount: '₹2,000', isExempt: false },
+        { scope: 'Two or more papers, centres in India — General / Gen-EWS / OBC (NCL), female', amount: '₹1,600', isExempt: false },
+        { scope: 'Two or more papers, centres in India — SC / ST / PwD / PwBD, and Third Gender', amount: '₹1,000', isExempt: false },
+        { scope: 'Centres outside India', amount: '₹2,500 to ₹10,000, by category, gender and papers', isExempt: false },
+        { scope: 'Application in the late-fee window, every category', amount: '₹500 in addition to the examination fee', isExempt: false }
+      ],
+      acceptedModes: ['Net Banking', 'Credit Card', 'Debit Card', 'UPI'],
+      exemptions: [],
+      statedAs: jee27P_fee.excerptText,
+      provenance: jee27P_fee
+    }
+  },
+  roadmapTracks: [],
+  examDayChecklist: [
+    { id: 'ed-jee27-report', category: 'TIMING', title: 'Report two hours before the start', description: 'Entry, frisking, biometric registration and document checks run 7.00–8.30 AM for the morning shift and 1.00–2.30 PM for the afternoon one. A candidate who reaches after the gate closes is not let in.', isMandatory: true, provenance: jee27P_report },
+    { id: 'ed-jee27-gates', category: 'TIMING', title: 'Gates close 30 minutes before the examination', description: 'Forcing entry or arguing with the staff after the gate closes is treated as unfair means.', isMandatory: true, provenance: jee27P_gates },
+    { id: 'ed-jee27-admit', category: 'DOCUMENTS', title: 'Admit card with its Self Declaration', description: 'A clear A4 printout of the admit card downloaded from the NTA website, with the Self Declaration (Undertaking) filled in. Without it you are not allowed to sit the examination.', isMandatory: true, provenance: jee27P_carry },
+    { id: 'ed-jee27-photos', category: 'DOCUMENTS', title: 'Two passport-size photographs', description: 'The same photograph you uploaded, two copies: one for the admit card and one for the attendance sheet.', isMandatory: true, provenance: jee27P_photos },
+    { id: 'ed-jee27-photo-id', category: 'DOCUMENTS', title: 'One original photo ID', description: 'Original, valid and non-expired: school identity card, PAN card, driving licence, voter ID, passport, Aadhaar (or e-Aadhaar) with photograph, Class 12 board admit card with photograph, ration card with photograph, or bank passbook with photograph.', isMandatory: true, provenance: jee27P_photoId },
+    { id: 'ed-jee27-pwd', category: 'DOCUMENTS', title: 'Disability certificate, for a scribe or compensatory time', description: 'The UDID / disability certificate, or the certificate of limitation in writing (Annexure I or II); only candidates who submit it get a scribe and / or 20 minutes per hour of compensatory time.', isMandatory: false, provenance: jee27P_pwdCert },
+    { id: 'ed-jee27-water', category: 'ITEMS_ALLOWED', title: 'Water in a transparent bottle', description: 'Allowed for every candidate. A diabetic candidate (as declared in the form) may also carry sugar tablets or whole fruit such as a banana, apple or orange.', isMandatory: false, provenance: jee27P_water },
+    { id: 'ed-jee27-pen', category: 'ITEMS_ALLOWED', title: 'Pen and rough sheets are given at the centre', description: 'Rough work is done only on the rough sheets provided; write your name and roll number on each and hand them back to the invigilator.', isMandatory: true, provenance: jee27P_penGiven },
+    { id: 'ed-jee27-drawing', category: 'ITEMS_ALLOWED', title: 'Paper 2A Drawing Test: your own geometry box, pencils and colours', description: 'Bring your own geometry box set, pencils, erasers and colour pencils or crayons. Water colours are not allowed on the drawing sheet.', isMandatory: false, provenance: jee27P_drawingKit },
+    { id: 'ed-jee27-prohibited', category: 'ITEMS_PROHIBITED', title: 'No bag, paper, food, phone, calculator, watch, goggles or smart glasses', description: 'Instruments, geometry or pencil box, handbag, purse, any paper or stationery, eatables (except as allowed for diabetics), mobile phone, earphone, calculator, log tables, camera, ordinary and smart watches, goggles, smart glasses, any metallic item or electronic gadget are not allowed.', isMandatory: true, provenance: jee27P_prohibited },
+    { id: 'ed-jee27-kara', category: 'ITEMS_ALLOWED', title: 'Sikh candidates may wear Kara and Kirpan', description: 'Candidates wearing articles of faith or customary dress should report at least two hours early for frisking.', isMandatory: false, provenance: jee27P_kara },
+    { id: 'ed-jee27-seat', category: 'CENTRE_INSTRUCTIONS', title: 'Sit only at the computer allotted to you', description: 'A computer node is allotted randomly at the registration window; changing seats may cancel your candidature.', isMandatory: true, provenance: jee27P_seat },
+    { id: 'ed-jee27-subject', category: 'CENTRE_INSTRUCTIONS', title: 'Check the paper on screen is the one you opted for', description: 'If the question paper on the computer is not your opted subject, tell the invigilator at once.', isMandatory: true, provenance: jee27P_subject },
+    { id: 'ed-jee27-no-leave', category: 'TIMING', title: 'You cannot leave before the test ends', description: 'Candidates are not allowed to leave the centre before the test concludes.', isMandatory: true, provenance: jee27P_faqLeave },
+    { id: 'ed-jee27-no-retest', category: 'TIMING', title: 'There is no re-test', description: 'If you cannot appear on your date for any reason, NTA holds no re-test.', isMandatory: true, provenance: jee27P_noRetest },
+    { id: 'ed-jee27-ufm', category: 'CENTRE_INSTRUCTIONS', title: 'Unfair means can debar you for up to three years', description: 'Including possession of a barred item, impersonation, appearing in more than one shift or under more than one Application Number, or tampering with the admit card; the result is cancelled and criminal action may follow.', isMandatory: true, provenance: jee27P_debar }
+  ],
+  eligibilityHighlights: [
+    { title: 'No age limit', body: 'There is no age limit for appearing in JEE (Main) - 2027; the institute you seek admission to may have its own (Information Bulletin para 3.1).', provenance: jee27P_age },
+    { title: 'Year of Class XII', body: 'Class XII (or equivalent) passed in 2025 or 2026, or appearing in 2027. Passed in 2024 or before: not eligible. The passing year is the year the result was first declared “pass”; an improvement attempt does not change it (para 3.3).', provenance: jee27P_year },
+    { title: 'Qualifying examinations', body: 'The final examination of the 10+2 system of a recognised Central or State board (CBSE, CISCE, etc.), or one of the equivalents listed: a two-year Intermediate / Pre-University course, NDA’s Joint Services Wing, NIOS Senior Secondary with five subjects, an AIU-recognised equivalent, HSC Vocational, a three-year AICTE / State-board diploma, GCE A level, the Cambridge HSC or IB Diploma, BOSSE Sikkim (para 3.2).', provenance: jee27P_qe },
+    { title: 'State code of eligibility', body: 'The State from which you passed (or are appearing in) Class XII — not your native place or residence; for an improvement attempt, the State where you first passed (para 3.4).', provenance: jee27P_stateCode },
+    { title: 'After JEE (Main)', body: 'JEE (Advanced) - 2027: the top 2,50,000 successful candidates of the B.E./B.Tech. paper (para 11.6.2). Admission to NITs, IIITs and CFTIs is through JoSAA / CSAB on the Common Rank List; institutes may have their own eligibility criteria (para 11.6).', provenance: jee27P_advanced }
+  ],
+  officialLinks: [
+    { title: 'JEE (Main) — NTA', url: JEE_SITE, note: 'The application, the city intimation slip, the admit card, answer keys, question papers, results and every public notice.' },
+    { title: 'National Testing Agency', url: 'https://nta.ac.in', note: 'NTA’s own website; the bulletin names it for score and rank cards too.' },
+    { title: 'Information Bulletin – 2027 (PDF, 93 pages)', url: JEE27_SOURCES.IB.url, note: 'Dates, fee, how to apply, the scheme and pattern of each paper, eligibility, reservations, cities, exam-day rules, NTA scores and admission.', provenance: jee27P_about },
+    { title: 'Public Notice, 24.10.2026 — Session 1 applications (PDF)', url: JEE27_SOURCES.NOTICE.url, note: 'The notice that opened the 2027 cycle.', provenance: jee27P_twoSessions },
+    { title: 'Syllabus for JEE (Main) - 2027 (PDF)', url: JEE27_SOURCES.SYL.url, note: 'Paper 1, Paper 2A and Paper 2B.', provenance: jee27P_syllabus },
+    { title: 'FAQs for JEE (Main) - 2027 (PDF)', url: JEE27_SOURCES.FAQ.url, note: 'NTA’s 48 answers.', provenance: jee27P_faqSeparate },
+    { title: 'Public Notice, 28.10.2026 — registration advisory (PDF)', url: JEE27_SOURCES.ADV.url, note: 'Your own DigiLocker login, re-KYC, and your name as on the Class 10 certificate.', provenance: jee27P_advName },
+    { title: 'Public Notice, 30.10.2026 — fresh application form (PDF)', url: JEE27_SOURCES.CLAR.url, note: 'See Corrigenda.', provenance: jee27P_clarFresh },
+    { title: 'Public Notice, 27.11.2026 — correction in particulars (PDF, scanned)', url: JEE27_SOURCES.CORR.url, note: 'The fields the Session 1 correction window opened; Session 1 in 09 cities outside India.', provenance: jee27P_corrOutside },
+    { title: 'JoSAA — Joint Seat Allocation Authority', url: 'https://josaa.nic.in/', note: 'Named by the bulletin for seat allocation; run by JoSAA, not by NTA.' },
+    { title: 'CSAB — Central Seat Allocation Board', url: 'https://csab.nic.in/', note: 'Named by the bulletin for seat allocation; run by CSAB, not by NTA.' },
+    { title: 'JEE (Advanced)', url: 'https://jeeadv.ac.in/', note: 'Named by the bulletin for JEE (Advanced) - 2027; run by the IITs, not by NTA.' }
+  ],
+  syllabusSourceNote: 'NTA’s Syllabus for JEE (Main) - 2027 (Paper 1: Mathematics, Physics and Chemistry; Paper 2A: Mathematics, Aptitude and Drawing; Paper 2B: Mathematics, Aptitude and Planning). It reads page for page as 2026’s did; formulae the PDF’s text layer lost were read from its page images'
+};
+
+
 export const ALL_EXAMS: Exam[] = [
   SSC_CGL_EXAM,
   UPSC_CSE_EXAM,
@@ -25012,7 +27188,8 @@ export const ALL_EXAMS: Exam[] = [
   APPSC_GROUP1_EXAM,
   APPSC_GROUP2_EXAM,
   TG_TET_INSERVICE_2026_II_EXAM,
-  JEE_MAIN_2026_EXAM
+  JEE_MAIN_2026_EXAM,
+  JEE_MAIN_2027_EXAM
 ];
 
 

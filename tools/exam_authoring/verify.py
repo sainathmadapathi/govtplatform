@@ -1,6 +1,6 @@
 """The checks that must pass before anything reaches `data.ts`.
 
-The isolation rule in CLAUDE.md is absolute: no exam's information may interfere with
+The isolation rule in docs/DESIGN.md is absolute: no exam's information may interfere with
 another's. A pipeline that writes records automatically is the most likely place to break
 it, so the checks here run on every extraction and a failure stops emission rather than
 producing a record someone has to notice is wrong.

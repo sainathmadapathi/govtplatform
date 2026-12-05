@@ -5,7 +5,7 @@ turns them into text that still knows where it came from: every page of every PD
 table of every HTML page keeps its URL, so an extractor downstream can cite a document and a
 page number rather than asserting a fact from nowhere.
 
-Study material is never stored in the repo (see CLAUDE.md). The cache below holds only what
+Study material is never stored in the repo (see docs/DESIGN.md). The cache below holds only what
 is needed to run an extraction twice without hammering a government host, lives in a
 gitignored directory, and can be deleted at any time.
 """
@@ -29,7 +29,7 @@ _UA = {
     'Accept-Language': 'en-IN,en;q=0.9',
 }
 
-# Government hosts are intermittent from Indian networks (CLAUDE.md). A single timeout is
+# Government hosts are intermittent from Indian networks (docs/DESIGN.md). A single timeout is
 # not proof a document is missing, so every fetch retries before it gives up, and the
 # failure is recorded rather than silently treated as "no such document".
 _RETRIES = 3

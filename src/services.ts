@@ -53,7 +53,6 @@ import {
   SyllabusWatch,
   ResourceHealthSync,
   SscNoticeFeed,
-  ExamCategoryTag,
   ExamRecommendation,
   UserInteractionEvent,
   UserInteractionType,
@@ -64,8 +63,6 @@ import {
   MultiTierResultEntry,
   AgeRelaxationEntry,
   ExamFactOverlay,
-  ExamFactOverlayKind,
-  ExamOverlayScope,
   DiscoveryProfile,
   DiscoveryProfileField,
   DiscoveryRule,
@@ -267,25 +264,6 @@ export function getCategoryAgeRelaxation(
 // ==========================================================================
 // eligibilityEngine.ts
 // ==========================================================================
-export function normalizeDegree(value: string): string {
-  const normalized = (value || '').toLowerCase().trim();
-  if (normalized.includes('b.tech') || normalized.includes('b.e') || normalized.includes('engineering')) {
-    return 'bachelor';
-  }
-  if (
-    normalized.includes('b.sc') ||
-    normalized.includes('b.a') ||
-    normalized.includes('b.com') ||
-    normalized.includes('bba') ||
-    normalized.includes('bca') ||
-    normalized.includes('bachelor') ||
-    normalized.includes('graduation') ||
-    normalized.includes('degree')
-  ) {
-    return 'bachelor';
-  }
-  return normalized;
-}
 
 // ---- Educational qualification, read from the record's own rules ----
 // The engine used to require a Bachelor's degree of every post (a Class 12 post would reject a Class 12
@@ -444,6 +422,10 @@ export function evaluatePostEligibility(
     reasons.push(!crucialDate
       ? `Age not evaluated: the record states no date on which age is reckoned`
       : `Age not evaluated: the record carries no upper age limit for ${post.postName}`);
+  } else if (Number.isNaN(new Date(profile.dateOfBirth).getTime())) {
+    // No date of birth is no age, not age 0: every post used to read "Underage: 0 yrs".
+    ageStatus = 'UNKNOWN';
+    reasons.push('Age not evaluated: enter your date of birth');
   } else if (age < post.minAge) {
     ageStatus = 'UNDERAGE';
     reasons.push(`Underage: ${age} yrs is below minimum requirement of ${post.minAge} yrs`);
@@ -814,6 +796,9 @@ export function readStoredJson<T>(key: string, isValid: (v: unknown) => boolean,
 
 const isPlainObject = (v: unknown): v is Record<string, any> => !!v && typeof v === 'object' && !Array.isArray(v);
 
+/** Fired on window when the browser refuses to store a change (storage full, blocked or private mode). */
+export const STORAGE_REFUSED_EVENT = 'govos:storage-refused';
+
 /** Write one localStorage value; false (and the previous value intact) when the browser refuses it. */
 export function writeStored(key: string, value: string): boolean {
   try {
@@ -821,6 +806,8 @@ export function writeStored(key: string, value: string): boolean {
     return true;
   } catch (e) {
     console.warn(`[GovOS] ${key} could not be saved in this browser:`, e);
+    // The shell shows one notice for any refused save, so a change that did not stick is never shown as made.
+    if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') window.dispatchEvent(new CustomEvent(STORAGE_REFUSED_EVENT, { detail: { key } }));
     return false;
   }
 }
@@ -974,7 +961,7 @@ class StorageService {
 
   setDailyStudyHours(hours: number): void {
     try {
-      localStorage.setItem(STORAGE_KEYS.DAILY_HOURS, String(hours));
+      writeStored(STORAGE_KEYS.DAILY_HOURS, String(hours));
     } catch (e) {
       console.warn('LocalStorage save error:', e);
     }
@@ -982,8 +969,7 @@ class StorageService {
 
   setTargetPost(postId: string): void {
     try {
-      localStorage.setItem(STORAGE_KEYS.TARGET_POST, postId);
-      this.syncProfileToSQLite({ target_post_id: postId });
+      if (writeStored(STORAGE_KEYS.TARGET_POST, postId)) this.syncProfileToSQLite({ target_post_id: postId });
     } catch (e) {
       console.warn('LocalStorage error:', e);
     }
@@ -1000,8 +986,7 @@ class StorageService {
     const current = this.getCompletedModules();
     current[moduleId] = isCompleted;
     try {
-      localStorage.setItem(STORAGE_KEYS.COMPLETED_MODULES, JSON.stringify(current));
-      this.syncProgressToSQLite(moduleId, isCompleted);
+      if (writeStored(STORAGE_KEYS.COMPLETED_MODULES, JSON.stringify(current))) this.syncProgressToSQLite(moduleId, isCompleted);
     } catch (e) {
       console.warn('LocalStorage save error:', e);
     }
@@ -1102,12 +1087,8 @@ class StorageService {
     return [];
   }
 
-  setTrackedExams(examIds: string[]): void {
-    try {
-      localStorage.setItem(STORAGE_KEYS.TRACKED_EXAMS, JSON.stringify(examIds));
-    } catch (e) {
-      console.warn('LocalStorage save error for tracked exams:', e);
-    }
+  setTrackedExams(examIds: string[]): boolean {
+    return writeStored(STORAGE_KEYS.TRACKED_EXAMS, JSON.stringify(examIds));
   }
 
   isTracked(examId: string): boolean {
@@ -1123,7 +1104,9 @@ class StorageService {
     } else {
       updated = [...current, examId];
     }
-    this.setTrackedExams(updated);
+    // A change the browser refused is not made: the button used to read "Tracking", the server was told, and the
+    // next start reconciled the server back to the unchanged local list -- the track lost on both sides unseen.
+    if (!this.setTrackedExams(updated)) return current;
 
     // Sync to SQLite
     try {
@@ -1167,7 +1150,6 @@ class StorageService {
   toggleBookmarkExam(examId: string): string[] {
     const current = this.getBookmarkedExams();
     let updated: string[];
-    const isNowBookmarked = !current.includes(examId);
     if (current.includes(examId)) {
       updated = current.filter(id => id !== examId);
     } else {
@@ -1177,12 +1159,8 @@ class StorageService {
         examId: examId
       });
     }
-    try {
-      localStorage.setItem(STORAGE_KEYS.BOOKMARKS, JSON.stringify(updated));
-    } catch (e) {
-      console.warn('LocalStorage save error for bookmarked exams:', e);
-    }
-    return updated;
+    // A bookmark the browser refused is not shown as made.
+    return writeStored(STORAGE_KEYS.BOOKMARKS, JSON.stringify(updated)) ? updated : current;
   }
 
   /**
@@ -1251,9 +1229,10 @@ class StorageService {
     return { ...DEFAULT_NOTIFICATION_PREFERENCES };
   }
 
-  async saveNotificationPreferences(prefs: NotificationPreference): Promise<void> {
+  /** False when this browser refused the save; nothing is then sent to the server either. */
+  async saveNotificationPreferences(prefs: NotificationPreference): Promise<boolean> {
+    if (!writeStored(STORAGE_KEYS.NOTIFICATION_PREFERENCES, JSON.stringify(prefs))) return false;
     try {
-      localStorage.setItem(STORAGE_KEYS.NOTIFICATION_PREFERENCES, JSON.stringify(prefs));
       await fetch('/api/sqlite/notifications/preferences', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -1262,6 +1241,7 @@ class StorageService {
     } catch (e) {
       console.warn('Preferences save/sync error:', e);
     }
+    return true;
   }
 
   /**
@@ -1358,10 +1338,9 @@ class StorageService {
     currentNotifs.forEach(n => existingMap.set(n.id, n));
 
     // Determine active delivery channels
+    // Only the bell delivers a reminder: nothing in GovOS sends email, WhatsApp or a push for one. Each card used to
+    // read "Sent via" every channel the candidate had switched on.
     const channels: NotificationChannel[] = ['IN_APP'];
-    if (prefs.channels.browserPush) channels.push('PUSH');
-    if (prefs.channels.email && prefs.contactInfo.email) channels.push('EMAIL');
-    if (prefs.channels.whatsapp && prefs.contactInfo.whatsappVerified) channels.push('WHATSAPP');
 
     const generated: CandidateNotification[] = [];
 
@@ -1597,7 +1576,8 @@ class StorageService {
       // A corrupt store used to throw here, so the tick showed on screen and was never kept.
       const all = readStoredJson<Record<string, any>>(STORAGE_KEYS.COMPLETED_TOPICS, isPlainObject, {});
       all[examId] = next;
-      localStorage.setItem(STORAGE_KEYS.COMPLETED_TOPICS, JSON.stringify(all));
+      // A tick the browser refused is not shown, and not sent to the server either.
+      if (!writeStored(STORAGE_KEYS.COMPLETED_TOPICS, JSON.stringify(all))) return current;
       // Reuse the study_progress table so topic ticks survive a browser reset too.
       this.syncProgressToSQLite(`topic:${examId}:${topicId}`, next[topicId]);
     } catch (e) {
@@ -1621,8 +1601,7 @@ class StorageService {
     try {
       const all = readStoredJson<Record<string, any>>(STORAGE_KEYS.STUDY_PLAN, isPlainObject, {});
       all[examId] = prefs;
-      localStorage.setItem(STORAGE_KEYS.STUDY_PLAN, JSON.stringify(all));
-      return true;
+      return writeStored(STORAGE_KEYS.STUDY_PLAN, JSON.stringify(all));
     } catch (e) {
       console.warn('LocalStorage save error for the study plan:', e);
       return false;
@@ -1650,7 +1629,7 @@ class StorageService {
       // A corrupt store used to throw here, so the tick showed on screen and was never kept.
       const all = readStoredJson<Record<string, any>>(STORAGE_KEYS.ROADMAP_GOALS, isPlainObject, {});
       all[examId] = next;
-      localStorage.setItem(STORAGE_KEYS.ROADMAP_GOALS, JSON.stringify(all));
+      if (!writeStored(STORAGE_KEYS.ROADMAP_GOALS, JSON.stringify(all))) return current;
       this.syncProgressToSQLite(`goal:${examId}:${goalKey}`, next[goalKey]);
     } catch (e) {
       console.warn('LocalStorage save error for roadmap goals:', e);
@@ -1673,12 +1652,8 @@ class StorageService {
     return [];
   }
 
-  private setPendingReports(reports: any[]): void {
-    try {
-      localStorage.setItem(STORAGE_KEYS.PENDING_REPORTS, JSON.stringify(reports.slice(0, 50)));
-    } catch (e) {
-      console.warn('LocalStorage save error for pending reports:', e);
-    }
+  private setPendingReports(reports: any[]): boolean {
+    return writeStored(STORAGE_KEYS.PENDING_REPORTS, JSON.stringify(reports.slice(0, 50)));
   }
 
   /**
@@ -1686,7 +1661,7 @@ class StorageService {
    * Falls back to a local queue when the server is unreachable, so the report is
    * never silently discarded.
    */
-  async submitReport(report: { entityType: string; entityId: string; description: string }): Promise<{ delivered: boolean }> {
+  async submitReport(report: { entityType: string; entityId: string; description: string }): Promise<{ delivered: boolean; queued?: boolean }> {
     const payload = { ...report, createdAt: new Date().toISOString() };
     try {
       const res = await fetch('/api/reports', {
@@ -1700,8 +1675,8 @@ class StorageService {
     } catch {
       // fall through to local queue
     }
-    this.setPendingReports([payload, ...this.getPendingReports()]);
-    return { delivered: false };
+    // Queued only if this browser kept it: "will sync shortly" was shown even when the queue could not be written.
+    return { delivered: false, queued: this.setPendingReports([payload, ...this.getPendingReports()]) };
   }
 
   /** Retries any reports queued while the server was unreachable. */
@@ -1748,7 +1723,7 @@ class StorageService {
 
   private setBookmarkedResourceIds(ids: string[]): void {
     try {
-      localStorage.setItem(STORAGE_KEYS.BOOKMARKS, JSON.stringify(ids));
+      writeStored(STORAGE_KEYS.BOOKMARKS, JSON.stringify(ids));
     } catch (e) {
       console.warn('LocalStorage save error for bookmarks:', e);
     }
@@ -2012,15 +1987,11 @@ class StorageService {
   }
 
   saveProfile(profile: UserProfile): void {
-    try {
-      localStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(profile));
-      this.syncProfileToSQLite({
-        category: profile.category,
-        qualification: profile.degree
-      });
-    } catch (e) {
-      console.warn('LocalStorage save error for profile:', e);
-    }
+    if (!writeStored(STORAGE_KEYS.PROFILE, JSON.stringify(profile))) return;
+    this.syncProfileToSQLite({
+      category: profile.category,
+      qualification: profile.degree
+    });
   }
 
   getPersonalizedRecommendations(allExams: Exam[], profile?: UserProfile, referenceTime?: number): ExamRecommendation[] {
@@ -2415,6 +2386,34 @@ export const adminHeaders = (): Record<string, string> => {
 
 const jsonHeaders = (): Record<string, string> => ({ 'Content-Type': 'application/json', ...adminHeaders() });
 
+/** The candidates' error reports, as the Trust Panel reviews them. */
+export const reportsService = {
+  /** The queue; null when the server could not be read (never an empty queue in its place). */
+  async list(): Promise<any[] | null> {
+    try {
+      const res = await fetch('/api/reports');
+      if (!res.ok) return null;
+      const data = await res.json();
+      return Array.isArray(data.reports) ? data.reports : [];
+    } catch {
+      return null;
+    }
+  },
+  /** Null when the server recorded the new status; otherwise why it did not. */
+  async setStatus(id: number, status: 'RESOLVED' | 'REJECTED'): Promise<string | null> {
+    try {
+      const res = await fetch(`/api/reports/${id}/status`, { method: 'POST', headers: jsonHeaders(), body: JSON.stringify({ status }) });
+      if (res.ok) return null;
+      const body = await res.json().catch(() => ({}));
+      return res.status === 403 || res.status === 401
+        ? 'The server needs the admin token for this (set it in the Trust Panel).'
+        : `The server refused it (${body.error || `HTTP ${res.status}`}).`;
+    } catch {
+      return 'The GovOS server could not be reached.';
+    }
+  },
+};
+
 async function researchOutcome<T>(res: Response): Promise<ResearchOutcome<T>> {
   let body: any = null;
   try {
@@ -2806,7 +2805,6 @@ export function applySyllabusRevisions(exam: Exam, revisions: SyllabusRevision[]
   if (mine.length === 0) return exam;
 
   let topics: SyllabusTopic[] = [...exam.syllabus];
-  const seedProvenance = exam.syllabus[0]?.officialProvenance;
 
   const provenanceFor = (r: SyllabusRevision): DataProvenance => ({
     id: `prov-${r.id}`,
@@ -2988,15 +2986,17 @@ export const resourceLiveService = {
     return null;
   },
 
-  /** UPSC's What's New list, mapped to the same shape as SSC's board; items are dated by first sighting. */
+  /** UPSC's live board (each active examination's page), mapped to the same shape as SSC's board; an item
+   *  carries UPSC's own upload date, or the day GovOS first saw it where UPSC printed none. */
   async upscNotices(scope: 'cse' | 'all' = 'cse', limit: number = 8): Promise<SscNoticeFeed | null> {
     try {
       const res = await fetch(`/api/resources/live/upsc-notices?scope=${scope}&limit=${limit}`);
       if (!res.ok) return null;
       const data = await res.json();
       return {
-        items: (data.items || []).map((i: { id: string; headline: string; firstSeen: string; url: string; kind: string }) => ({
-          id: i.id, headline: i.headline, createdAt: i.firstSeen, isCgl: false,
+        items: (data.items || []).map((i: { id: string; headline: string; firstSeen: string; publishedDate?: string | null; url: string; kind: string }) => ({
+          id: i.id, headline: i.headline, createdAt: i.publishedDate || i.firstSeen, isCgl: false,
+          dateIsFirstSeen: !i.publishedDate,
           files: [{ name: i.kind || 'Open', url: i.url, sizeKb: 0 }]
         })),
         total: data.total || 0,
@@ -3004,7 +3004,7 @@ export const resourceLiveService = {
         fetchedAt: data.fetchedAt || null,
         stale: !!data.stale,
         error: data.error || null,
-        source: data.source || 'https://www.upsc.gov.in/whats-new',
+        source: data.source || 'https://www.upsc.gov.in/active-examinations/',
         intervalHours: data.intervalHours || 6
       };
     } catch {
@@ -3175,11 +3175,21 @@ export function deriveCandidateStage(exam: Exam, now: Date = new Date()): Candid
   return 'BEFORE_NOTIFICATION';
 }
 
+/**
+ * Calendar days from `now` to `at`, counted between the two local dates, so a deadline on the 11th is 7 days away
+ * for all of the 4th whatever the hour. Every countdown uses this one rule: My Exams rounded up and the timeline
+ * rounded to nearest, so one deadline read "7 days" on one page and "6 days" on the next.
+ */
+export function calendarDaysBetween(now: number, at: number): number {
+  const day = (t: number) => { const d = new Date(t); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()); };
+  return Math.round((day(at) - day(now)) / 86400000);
+}
+
 /** Whole days until applications close; negative once past. Null when the date is unknown. */
 export function daysToApplicationClose(exam: Exam, now: Date = new Date()): number | null {
   const close = liveDate(exam, 'APPLICATION_CLOSE');
   if (!close) return null;
-  return Math.round((close.getTime() - now.getTime()) / 86400000);
+  return calendarDaysBetween(now.getTime(), close.getTime());
 };
 
 /**
