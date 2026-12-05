@@ -1261,6 +1261,11 @@
    "tech": "Record<string, string> of 15 entries: three legacy ids (post-cbi-si, post-tax-asst, post-auditor) and twelve equivalent posts mapped to an authored path (ASO variants to post-aso-css, preventive officer/examiner to post-excise, NIA SI to post-si-cbi, statistical investigator to post-jso, etc.).",
    "hash": "816fe0e5a0a9"
   },
+  "src/data.ts::LIVE_NOTICE_BOARDS": {
+   "text": "The list of exams that have a live official notice board GovOS reads: SSC CGL 2026 (SSC's notice board) and UPSC Civil Services 2026 (UPSC's examination pages). Adding a board for another exam is adding a line here.",
+   "tech": "Readonly<Record<examId, LiveNoticeBoard>>: 'exam-ssc-cgl-2026' -> {board 'SSC_NOTICE_BOARD', scope 'cgl', scopeLabel 'CGL'}; 'exam-upsc-cse-2026' -> {board 'UPSC_EXAMINATION_PAGES', scope 'cse', scopeLabel 'Civil Services'}. scope is the server reader's filter (/api/resources/live/ssc-notices or upsc-notices).",
+   "hash": "69d72a9738f2"
+  },
   "src/data.ts::MODULE_TIER1_ENGLISH": {
    "text": "The study-plan block for SSC CGL Tier-1 English Comprehension: 25 questions, 50 marks, minus half a mark per wrong answer, with suggested topics.",
    "tech": "Exported StudyModuleRequirement 'mod-t1-eng', TIER_1, clause 'Section 13.1.4', 25 Qs / 50 marks / -0.50; GovOS topic list and tip; provenance sscGazetteProvenance.",
@@ -1349,7 +1354,7 @@
   "src/data.ts::PRACTICE_BANK_EXAM_ID": {
    "text": "Names the one exam (SSC CGL 2026) that GovOS's own practice question bank, shift papers and drills are written for.",
    "tech": "Exported string 'exam-ssc-cgl-2026'; `PracticeEngine` offers its papers, sectionals and drills only for this exam id.",
-   "hash": "620b1d3c1a86"
+   "hash": "152378084d32"
   },
   "src/data.ts::PaperMarking": {
    "text": "How a practice paper is scored: marks for a right answer, marks taken off for a wrong one, and the rule that says so.",
@@ -4922,9 +4927,9 @@
    "hash": "bf7075c53d99"
   },
   "src/main.tsx::App": {
-   "text": "The whole GovOS app in one place: it decides which screen is showing (home, an exam's page, compare, timeline, Ask AI, Trust Panel and so on), remembers which exam the candidate is working on, and holds the pop-up windows that every screen shares (evidence, report-an-error, notifications, notification settings, the resource reader). Every 'go to' button in the app ends up here. It also loads the candidate's tracked exams, alert settings and alerts when the app opens, rebuilds the alerts once the server's exams arrive, and keeps the exam's syllabus up to date with any changes a verifier has approved.",
-   "tech": "Root React component (no router): a single activeTab state switches the main views, and navigate() is the one navigation entry point passed to Header, ExamFinder, AIAssistant etc. It holds selectedExam (restored from storageService.getCurrentExamId()), merges authored ALL_EXAMS with registry exams into examUniverse, and derives liveExam = applyExamOverlays(applySyllabusRevisions(selectedExam, revisions), overlays), which every exam-scoped view receives. An effect on examUniverse regenerates notifications once registry exams have loaded. It mounts ClubIntro, PageWipe, Header, the unresolved-exam banner (data-exam-notice='unresolved'), ExamDetailView keyed by selectedExam.id (which turns to its own part 09 for practice), the safety-net PLANNER/PRACTICE/RESOURCES renders, and the global modals (EvidencePanel overlay, report modal, NotificationCenterModal, NotificationPreferencesModal, ResourceReaderModal).",
-   "hash": "2dc44a40cbe6"
+   "text": "The whole GovOS app in one place: it decides which screen is showing (home, an exam's page, compare, timeline, Ask AI, Trust Panel and so on), remembers which exam the candidate is working on, and holds the pop-up windows that every screen shares (evidence, report-an-error, notifications, notification settings, the resource reader). Every 'go to' button in the app ends up here. It also loads the candidate's tracked exams, alert settings and alerts when the app opens, rebuilds the alerts once the server's exams arrive, keeps the exam's syllabus up to date with any changes a verifier has approved, warns once when the browser refuses to save a change, and lets the Escape key close the window on top.",
+   "tech": "Root React component (no router): a single activeTab state switches the main views, and navigate() is the one navigation entry point passed to Header, ExamFinder, AIAssistant etc. It holds selectedExam (restored from storageService.getCurrentExamId()), merges authored ALL_EXAMS with registry exams into examUniverse, and derives liveExam = applyExamOverlays(applySyllabusRevisions(selectedExam, revisions), overlays), which every exam-scoped view receives; revisions and overlays are re-read when the exam changes or the EXAM_DETAIL tab is entered (keyed on activeTab === 'EXAM_DETAIL', not every tab). An effect on examUniverse regenerates notifications once registry exams have loaded. A window listener for STORAGE_REFUSED_EVENT sets examNotice; a keydown listener closes on Escape, in order, the evidence panel, report modal, resource reader, preferences modal, then notification centre. It mounts ClubIntro, PageWipe, Header, the notice banner (data-exam-notice='unresolved'), ExamDetailView keyed by selectedExam.id with initialSection and sectionRequest (which turns to its own part 09 for practice), the safety-net PLANNER/PRACTICE/RESOURCES renders, and the global modals (EvidencePanel overlay and report modal as role='dialog', NotificationCenterModal, NotificationPreferencesModal, ResourceReaderModal). The report modal's backdrop closes it only while the description is empty.",
+   "hash": "62bc8a4f6e8a"
   },
   "src/main.tsx::App > EXAM_SCOPED_TABS": {
    "text": "A small lookup that sends the old 'Practice', 'Resources' and 'Study Roadmap' screens to the matching part of the exam's page, since those features now live inside each exam.",
@@ -4937,9 +4942,9 @@
    "hash": "3cf4c1445e1f"
   },
   "src/main.tsx::App > examNotice": {
-   "text": "A warning message shown at the top of the page when a link, alert or the saved session points at an exam GovOS does not have. GovOS shows this message instead of opening a different exam.",
-   "tech": "useState<string | null>. Set by the registry effect (saved exam missing or server FAILED), navigate() (assistantDestination returned null) and handleNotificationAction (notificationDestination returned null). Rendered as a role='alert' banner with data-exam-notice='unresolved' and a Dismiss button that clears it.",
-   "hash": "ef8f83b3b977"
+   "text": "A warning message shown at the top of the page when a link, alert or the saved session points at an exam GovOS does not have, or when the browser refused to save the candidate's last change. GovOS shows this message instead of opening a different exam or pretending the change was kept.",
+   "tech": "useState<string | null>. Set by the registry effect (saved exam missing or server FAILED), navigate() (assistantDestination returned null), handleNotificationAction (notificationDestination returned null) and a window listener for STORAGE_REFUSED_EVENT (fixed text: the change is not kept and will be gone on reload). Rendered as a role='alert' banner with data-exam-notice='unresolved' and a Dismiss button that clears it.",
+   "hash": "4b81e08296ae"
   },
   "src/main.tsx::App > examOverlays": {
    "text": "Official corrections to the current exam's facts that are stored on the server and laid over the exam's built-in record.",
@@ -4969,7 +4974,7 @@
   "src/main.tsx::App > handleDispatchTestAlert": {
    "text": "Adds a sample alert to the top of the alerts list, so the candidate can see what an alert looks like from the settings window.",
    "tech": "(testNotif): prepends it to storageService.getNotifications(), persists with storageService.saveNotifications(updated) and sets notifications.",
-   "hash": "bb3f6a8b8c2b"
+   "hash": "51fab103a2ca"
   },
   "src/main.tsx::App > handleMarkNotificationAsRead": {
    "text": "Marks one alert as read.",
@@ -4987,14 +4992,14 @@
    "hash": "84143e759e78"
   },
   "src/main.tsx::App > handleOpenReport": {
-   "text": "Opens the 'report incorrect information' window for a particular item, with an empty form.",
-   "tech": "(entityType, entityId): sets reportModalData {open: true, entityType, entityId}, reportSubmitted false and reportDescription ''. Passed to ExamDetailView as onOpenReportModal.",
-   "hash": "c415c3b4f3f1"
+   "text": "Opens the 'report incorrect information' window for a particular item, with an empty form. If a previous report's window was about to close itself, that countdown is cancelled so it cannot close the new one.",
+   "tech": "(entityType, entityId): clears any pending reportCloseTimer, then sets reportModalData {open: true, entityType, entityId}, reportSubmitted false and reportDescription ''. Passed to ExamDetailView as onOpenReportModal.",
+   "hash": "1e73d9d125e8"
   },
   "src/main.tsx::App > handleSavePreferences": {
-   "text": "Saves the candidate's alert settings and rebuilds the alerts to follow them, for every exam GovOS holds, including those loaded from the server.",
-   "tech": "async (newPrefs): awaits storageService.saveNotificationPreferences, sets notificationPreferences, then sets notifications from generatePersonalizedNotificationsForTrackedExams(examUniverse).",
-   "hash": "d425ae2f2fc7"
+   "text": "Saves the candidate's alert settings and rebuilds the alerts to follow them, for every exam GovOS holds, including those loaded from the server. If the browser refuses the save, nothing changes and the settings window is told so.",
+   "tech": "async (newPrefs) => Promise<boolean>: returns false when storageService.saveNotificationPreferences resolves false; otherwise sets notificationPreferences, sets notifications from generatePersonalizedNotificationsForTrackedExams(examUniverse) and returns true.",
+   "hash": "87459f8301fc"
   },
   "src/main.tsx::App > handleSelectExam": {
    "text": "Opens an exam's page at its Overview, remembers it as the current exam, and notes the visit so recommendations can learn from it.",
@@ -5002,9 +5007,9 @@
    "hash": "1d444159801e"
   },
   "src/main.tsx::App > handleSendReport": {
-   "text": "Sends the candidate's error report once (ignoring repeat clicks), shows whether it reached the server or was saved for later, and closes the window after about two seconds.",
-   "tech": "async: returns if no reportModalData or reportSendingRef is set; calls storageService.submitReport({entityType, entityId, description}) under the ref guard; sets reportDelivered from result.delivered and reportSubmitted true; setTimeout 2200 ms clears reportModalData.",
-   "hash": "3bb87dd51dc7"
+   "text": "Sends the candidate's error report once (ignoring repeat clicks) and shows whether it reached the server, was saved on this device for later, or could be neither sent nor kept. In the first two cases the window closes after about two seconds; in the last it stays open with the candidate's text so they can copy it.",
+   "tech": "async: returns if no reportModalData or reportSendingRef is set; calls storageService.submitReport({entityType, entityId, description}) under the ref guard; sets reportDelivered from result.delivered, reportQueued from result.queued !== false and reportSubmitted true. Returns without a timer when !delivered && queued === false; otherwise stores a 2200 ms setTimeout in reportCloseTimer that clears the ref and reportModalData.",
+   "hash": "baf842487324"
   },
   "src/main.tsx::App > handleToggleTrackExam": {
    "text": "Starts or stops tracking an exam, then rebuilds the candidate's alerts so they match what is now tracked, including exams loaded from the server.",
@@ -5027,9 +5032,9 @@
    "hash": "b72d4bbf719a"
   },
   "src/main.tsx::App > navigate": {
-   "text": "The single 'go to' function used by every button, assistant answer and alert. It opens the exam the request is about (or refuses and shows a warning if GovOS does not hold it), switches to the right screen and part of the page, and scrolls back to the top.",
-   "tech": "navigate(tab, section?, examId?): resolves assistantDestination({tab, section, examId}, selectedExam, examUniverse); on null it console.warns and sets examNotice and returns. If the destination exam differs it sets selectedExam and storageService.setCurrentExamId. Tabs in EXAM_SCOPED_TABS become EXAM_DETAIL with examSection = section || mapped number; other tabs set examSection only if a section is given, then setActiveTab(tab). Ends with window.scrollTo({top: 0, behavior: 'smooth'}).",
-   "hash": "30744f1213e0"
+   "text": "The single 'go to' function used by every button, assistant answer and alert. It opens the exam the request is about (or refuses and shows a warning if GovOS does not hold it), switches to the right screen and part of the page, and scrolls back to the top. Asking again for a part already requested still opens it, even after the candidate has moved elsewhere on the page.",
+   "tech": "navigate(tab, section?, examId?): resolves assistantDestination({tab, section, examId}, selectedExam, examUniverse); on null it console.warns and sets examNotice and returns. If the destination exam differs it sets selectedExam and storageService.setCurrentExamId. Tabs in EXAM_SCOPED_TABS become EXAM_DETAIL with examSection = section || mapped number and bump sectionRequest; other tabs set examSection (and bump sectionRequest) only if a section is given, then setActiveTab(tab). Ends with window.scrollTo({top: 0, behavior: 'smooth'}).",
+   "hash": "2acf0d8e958e"
   },
   "src/main.tsx::App > notificationPreferences": {
    "text": "The candidate's choices about which alerts they want and when.",
@@ -5051,9 +5056,14 @@
    "tech": "useState<Exam[]>([]), filled by the registry effect from examRegistryService.loadWithStatus(); combined with ALL_EXAMS into examUniverse.",
    "hash": "7ad2c5045fc5"
   },
+  "src/main.tsx::App > reportCloseTimer": {
+   "text": "The countdown that closes the report window two seconds after a report is sent or saved. Opening a new report cancels it, so an old countdown never closes the new window.",
+   "tech": "useRef<ReturnType<typeof setTimeout> | null>(null); set by handleSendReport (2200 ms, nulls itself when it fires), cleared and nulled by handleOpenReport.",
+   "hash": "386df92c14f4"
+  },
   "src/main.tsx::App > reportDelivered": {
-   "text": "Whether the last error report actually reached the server. If not, the window says the report is saved on this device and will be sent later.",
-   "tech": "useState<boolean>(true); set from submitReport's result.delivered; switches the confirmation icon colour and text between 'Report Submitted to Admin Queue' and 'Report Saved — Will Sync Shortly'.",
+   "text": "Whether the last error report actually reached the server. If not, the window says the report is saved on this device and will be sent later, or, when the browser could not keep it either, that it was not sent.",
+   "tech": "useState<boolean>(true); set from submitReport's result.delivered. With reportQueued it picks the confirmation: 'Report Submitted to Admin Queue', 'Report Saved — Will Sync Shortly', or 'Report Not Sent' (neither delivered nor queued; the dialog then stays open showing the typed text).",
    "hash": "34125fa8b496"
   },
   "src/main.tsx::App > reportDescription": {
@@ -5065,6 +5075,11 @@
    "text": "Details of the 'report incorrect information' window: whether it is open and which item on the page is being reported.",
    "tech": "useState<{open, entityType, entityId} | null>(null). Set by handleOpenReport; non-null renders the report modal; cleared by Cancel, the X, an overlay click, or 2.2 s after a send.",
    "hash": "2bef65d1f506"
+  },
+  "src/main.tsx::App > reportQueued": {
+   "text": "Whether an error report that could not reach the server was at least kept on this device. If it was not, the window says 'Report Not Sent', shows the candidate's text so they can copy it, and stays open.",
+   "tech": "useState<boolean>(true); set from submitReport's result.queued !== false. With reportDelivered false it picks between 'Report Saved — Will Sync Shortly' and 'Report Not Sent' (which quotes reportDescription).",
+   "hash": "01f17881adae"
   },
   "src/main.tsx::App > reportSendingRef": {
    "text": "A guard that stops a report from being sent twice if the button is clicked again while it is still sending.",
@@ -5080,6 +5095,11 @@
    "text": "The study resource (a PDF or video) currently open in the reader window, or nothing if the reader is closed.",
    "tech": "useState<ResourceItem | null>(null). Set by the RESOURCES safety-net tab's onOpenResource; when non-null, ResourceReaderModal is rendered and onClose resets it to null.",
    "hash": "2d195c5a9bce"
+  },
+  "src/main.tsx::App > sectionRequest": {
+   "text": "A counter that goes up every time something asks to open a particular part of the exam page. It lets a second request for the same part still open it after the candidate has moved to another part.",
+   "tech": "useState(0); incremented by navigate() whenever it sets examSection (exam-scoped tabs always, other tabs when a section is given). Passed to ExamDetailView as sectionRequest, whose effect on [initialSection, sectionRequest] re-applies initialSection.",
+   "hash": "1ee9fc3a3598"
   },
   "src/main.tsx::App > selectedExam": {
    "text": "The exam the candidate is working inside. Every exam-specific screen reads it. It is restored from last time, and falls back to SSC CGL when nothing was saved.",
@@ -5104,7 +5124,7 @@
   "src/main.tsx::App > unreadCount": {
    "text": "How many alerts the candidate has not read yet; shown as the number on the bell.",
    "tech": "Derived value (not a handler): notifications.filter(n => !n.isRead).length, passed to Header, which caps the badge display at '9+'.",
-   "hash": "269aa9e23d26"
+   "hash": "bd5c15ae89d0"
   },
   "src/main.tsx::App > useEffect": {
    "text": "Five background jobs the app runs. When the app opens it switches on the gentle card reveal and smooth mouse-wheel scrolling, asks the server for any extra exams it holds (and, if the exam the candidate last opened is missing, says so instead of opening another one), and loads the candidate's tracked exams, alert settings and alerts. Whenever the exam or screen changes, it re-reads verifier-approved syllabus changes and official fact corrections for that exam.",
@@ -5246,6 +5266,11 @@
    "tech": "Constant map of localStorage keys: CURRENT_EXAM 'govos_current_exam_id', TARGET_POST 'govos_target_post_id', DAILY_HOURS 'govos_daily_study_hours', RESULT_ENTRY 'govos_result_entry', COMPLETED_MODULES, MOCK_ATTEMPTS, PROFILE 'govos_candidate_profile', BOOKMARKS 'govos_bookmarked_resources', TRACKED_EXAMS, NOTIFICATION_PREFERENCES, NOTIFICATIONS 'govos_candidate_notifications', COMPLETED_TOPICS 'govos_completed_syllabus_topics', ROADMAP_GOALS, PENDING_REPORTS, USER_INTERACTIONS 'govos_user_interactions'. + STUDY_PLAN: 'govos_study_plan'.",
    "hash": "171eb020b377"
   },
+  "src/services.ts::STORAGE_REFUSED_EVENT": {
+   "text": "The name of the signal GovOS raises when the browser refuses to save a change (storage full, blocked or private mode), so the app can warn the candidate once instead of acting as if the change was kept.",
+   "tech": "Exported const 'govos:storage-refused'. Dispatched on window by writeStored as a CustomEvent with detail {key}; App listens for it and sets examNotice.",
+   "hash": "06db47628b46"
+  },
   "src/services.ts::SYNC_BATCH_BUDGET_BYTES": {
    "text": "The target size of each batch when sending saved attempts to the server: 4 megabytes, so a long history goes in several small uploads.",
    "tech": "Exported constant 4 * 1024 * 1024: default batch budget in planAttemptSyncBatches, measured on the serialised JSON.",
@@ -5257,9 +5282,9 @@
    "hash": "2b330e12e7f4"
   },
   "src/services.ts::StorageService": {
-   "text": "The single place where GovOS remembers what a candidate has done: their chosen post, current exam, tracked and bookmarked exams, practice test attempts, ticked syllabus topics, roadmap goals, alerts, saved resources, profile and recent activity. It writes everything to the browser first (so the app works offline) and then sends a copy to the GovOS server's database when it can. It also builds the candidate's date-based alerts and hands scorecard uploads to the server to be read. It also keeps each exam’s study-plan choices.",
-   "tech": "Class (exported only as the singleton `storageService`) over localStorage keys, with fire-and-forget fetches to `/api/sqlite/*`; userId is fixed to 'default-candidate'. Covers target post, current exam id, result entries, `parseResultDocument` (base64 POST to `/api/results/parse`, mapping 413/non-JSON/offline to typed failures), completed modules, mock attempts (`saveMockAttempt` returns `{local,id}`, `getMockAttempts(examId)` filters by exam, `loadMockAttemptsFromSQLite`), tracked/bookmarked exams, notification preferences and `generatePersonalizedNotificationsForTrackedExams`, completed topics and roadmap goals per exam, queued error reports (`submitReport`/`flushPendingReports`), resource bookmarks, `verifyResourceLinks`, a single-flight `syncAllToSQLite` that batches attempts and reports failed ids, interaction events, the profile, `getPersonalizedRecommendations` (delegates to `computePersonalizedRecommendations`) and `checkSQLiteHealth`. + getStudyPlanPrefs / setStudyPlanPrefs.",
-   "hash": "c84d6788353a"
+   "text": "The single place where GovOS remembers what a candidate has done: their chosen post, current exam, tracked and bookmarked exams, practice test attempts, ticked syllabus topics, roadmap goals, alerts, saved resources, profile and recent activity. It writes everything to the browser first (so the app works offline) and then sends a copy to the GovOS server's database when it can. It also builds the candidate's date-based alerts and hands scorecard uploads to the server to be read. It also keeps each exam’s study-plan choices. Most saves go through one helper that tells the app when the browser refused to keep a change.",
+   "tech": "Class (exported only as the singleton `storageService`) over localStorage keys, with fire-and-forget fetches to `/api/sqlite/*`; userId is fixed to 'default-candidate'. Most setters write through writeStored (which dispatches STORAGE_REFUSED_EVENT on a refusal); setTrackedExams, setPendingReports and saveNotificationPreferences report the result, and toggleTrackExam, toggleCompletedTopic, toggleRoadmapGoal, toggleBookmarkExam, setTargetPost, setCompletedModule, saveProfile and saveNotificationPreferences skip their server sync (and the toggles return the previous state) when refused. Covers target post, current exam id, result entries, `parseResultDocument` (base64 POST to `/api/results/parse`, mapping 413/non-JSON/offline to typed failures), completed modules, mock attempts (`saveMockAttempt` returns `{local,id}`, `getMockAttempts(examId)` filters by exam, `loadMockAttemptsFromSQLite`), tracked/bookmarked exams, notification preferences and `generatePersonalizedNotificationsForTrackedExams`, completed topics and roadmap goals per exam, queued error reports (`submitReport`/`flushPendingReports`), resource bookmarks, `verifyResourceLinks`, a single-flight `syncAllToSQLite` that batches attempts and reports failed ids, interaction events, the profile, `getPersonalizedRecommendations` (delegates to `computePersonalizedRecommendations`), `checkSQLiteHealth`, and getStudyPlanPrefs / setStudyPlanPrefs.",
+   "hash": "173fb0b611da"
   },
   "src/services.ts::StorageService.checkSQLiteHealth": {
    "text": "Asks the GovOS server whether its database is available, and reports 'offline' if the server does not answer.",
@@ -5282,9 +5307,9 @@
    "hash": "348d4c6585a8"
   },
   "src/services.ts::StorageService.generatePersonalizedNotificationsForTrackedExams": {
-   "text": "Builds the candidate's alert list from the dates of the exams they follow: applications opening, deadline countdowns, correction windows, admit cards, exam dates, answer keys and results. Each alert appears only while it is actually true right now, and nothing says an event has happened unless its exact, confirmed date has passed.",
-   "tech": "For each tracked exam (getTrackedExams) and each non-SUPERSEDED date with a parseable dateTimeStr, it emits alerts gated by prefs.eventSubscriptions and reminderSchedule: APPLICATION_OPEN, CORRECTION_WINDOW, ADMIT_CARD, ANSWER_KEY and RESULT only when firm (no displayWhen, not tentative) and past; APPLICATION_CLOSE reminders only for exact dates inside their windows (7d: 7 to 3 days before, 3d: 3 to 1, 1d: last 24 h, lastday: from midnight to the close); EXAM_TIER1 from any time until a day after the date, with a displayWhen-aware message. Ids are stable (notif-<examId>-<kind>, a second same-kind date gets a -YYYY-MM-DD suffix); isRead carries over and a stored createdAt is kept only if it lies inside the alert's window and is not in the future, otherwise stamped with local wall-clock time. Existing 'notif-test-' alerts are kept; the list is sorted unread first, then CRITICAL>HIGH>NORMAL, then newest, saved to 'govos_candidate_notifications', POSTed fire-and-forget to /api/sqlite/notifications {notifications}, and returned. Delivered channels are IN_APP plus PUSH/EMAIL/WHATSAPP where enabled and contact details allow.",
-   "hash": "c7d47d05235c"
+   "text": "Builds the candidate's alert list from the dates of the exams they follow: applications opening, deadline countdowns, correction windows, admit cards, exam dates, answer keys and results. Each alert appears only while it is actually true right now, and nothing says an event has happened unless its exact, confirmed date has passed. Every alert is delivered only in the app's bell: GovOS sends no email, WhatsApp or push message for a reminder.",
+   "tech": "For each tracked exam (getTrackedExams) and each non-SUPERSEDED date with a parseable dateTimeStr, it emits alerts gated by prefs.eventSubscriptions and reminderSchedule: APPLICATION_OPEN, CORRECTION_WINDOW, ADMIT_CARD, ANSWER_KEY and RESULT only when firm (no displayWhen, not tentative) and past; APPLICATION_CLOSE reminders only for exact dates inside their windows (7d: 7 to 3 days before, 3d: 3 to 1, 1d: last 24 h, lastday: from midnight to the close); EXAM_TIER1 from any time until a day after the date, with a displayWhen-aware message. Ids are stable (notif-<examId>-<kind>, a second same-kind date gets a -YYYY-MM-DD suffix); isRead carries over and a stored createdAt is kept only if it lies inside the alert's window and is not in the future, otherwise stamped with local wall-clock time. Existing 'notif-test-' alerts are kept; the list is sorted unread first, then CRITICAL>HIGH>NORMAL, then newest, saved to 'govos_candidate_notifications', POSTed fire-and-forget to /api/sqlite/notifications {notifications}, and returned. channelsDelivered is always ['IN_APP'], whatever channels the preferences enable.",
+   "hash": "fc47c56ede06"
   },
   "src/services.ts::StorageService.getBookmarkedExams": {
    "text": "Lists the exams the candidate has bookmarked.",
@@ -5324,7 +5349,7 @@
   "src/services.ts::StorageService.getNotificationPreferences": {
    "text": "Reads the candidate's alert settings (which channels, which events, how far ahead to remind), filling any missing setting with the default.",
    "tech": "Parses localStorage 'govos_notification_preferences' and deep-merges it over DEFAULT_NOTIFICATION_PREFERENCES for channels, contactInfo, eventSubscriptions and reminderSchedule. Returns a copy of the defaults when nothing is stored or parsing fails (logged).",
-   "hash": "f900f22643b2"
+   "hash": "c29626a50c58"
   },
   "src/services.ts::StorageService.getNotifications": {
    "text": "Lists the alerts currently held for the candidate in this browser.",
@@ -5447,9 +5472,9 @@
    "hash": "2c0122c0df56"
   },
   "src/services.ts::StorageService.saveNotificationPreferences": {
-   "text": "Saves the candidate's alert settings in the browser and sends a copy to the server.",
-   "tech": "Writes prefs JSON to 'govos_notification_preferences', then awaits POST /api/sqlite/notifications/preferences with the prefs as the body. Any storage or network error is caught and logged; returns void.",
-   "hash": "9ca0db497fde"
+   "text": "Saves the candidate's alert settings in the browser and sends a copy to the server. It answers whether the browser kept them; if it did not, nothing is sent to the server either.",
+   "tech": "async (prefs) => Promise<boolean>: writeStored('govos_notification_preferences', JSON) and returns false (no server call) when refused; otherwise awaits POST /api/sqlite/notifications/preferences with the prefs as the body (a network error is caught and logged) and returns true.",
+   "hash": "fceb79055cd0"
   },
   "src/services.ts::StorageService.saveNotifications": {
    "text": "Saves the candidate's list of alerts in this browser.",
@@ -5457,19 +5482,19 @@
    "hash": "9cb774a3778b"
   },
   "src/services.ts::StorageService.saveProfile": {
-   "text": "Saves the candidate's profile in the browser and sends their category and qualification to the server as a copy.",
-   "tech": "Writes the full profile JSON to 'govos_candidate_profile', then fire-and-forget calls syncProfileToSQLite({category: profile.category, qualification: profile.degree}) (POST /api/sqlite/profile). Storage errors are logged and skip the sync.",
-   "hash": "a5138cf3b6fb"
+   "text": "Saves the candidate's profile in the browser and sends their category and qualification to the server as a copy. If the browser refuses the save, nothing is sent.",
+   "tech": "Returns void. writeStored('govos_candidate_profile', JSON of the full profile); returns early on a refusal (STORAGE_REFUSED_EVENT is dispatched by writeStored). Otherwise fire-and-forget calls syncProfileToSQLite({category: profile.category, qualification: profile.degree}) (POST /api/sqlite/profile).",
+   "hash": "87a44aade934"
   },
   "src/services.ts::StorageService.setBookmarkedResourceIds": {
-   "text": "Saves the list of resources the candidate has saved for later.",
-   "tech": "Private. Writes ids as JSON to 'govos_bookmarked_resources'; errors are caught and logged.",
-   "hash": "fbfd296694d7"
+   "text": "Saves the list of resources the candidate has saved for later. If the browser refuses, the app is told so it can warn the candidate.",
+   "tech": "Private, returns void. writeStored('govos_bookmarked_resources', JSON of ids); the boolean result is not used (a refusal dispatches STORAGE_REFUSED_EVENT).",
+   "hash": "fa5ae38697fa"
   },
   "src/services.ts::StorageService.setCompletedModule": {
-   "text": "Marks one study module as done or not done, saves it in the browser and sends a copy to the server.",
-   "tech": "Reads getCompletedModules(), sets current[moduleId] = isCompleted, writes JSON to localStorage 'govos_completed_modules' and fire-and-forget calls syncProgressToSQLite (POST /api/sqlite/progress {module_id, is_completed}). Returns the updated map even if the write threw (error logged, sync skipped).",
-   "hash": "f883e8004e8f"
+   "text": "Marks one study module as done or not done, saves it in the browser and sends a copy to the server. If the browser refuses the save, the server is not told.",
+   "tech": "Reads getCompletedModules(), sets current[moduleId] = isCompleted, writes JSON to 'govos_completed_modules' via writeStored and, only if that succeeded, fire-and-forget calls syncProgressToSQLite (POST /api/sqlite/progress {module_id, is_completed}). Returns the updated map either way.",
+   "hash": "574358809be2"
   },
   "src/services.ts::StorageService.setCurrentExamId": {
    "text": "Saves which exam the candidate is now looking at, so the next visit starts there.",
@@ -5477,14 +5502,14 @@
    "hash": "240555246c7c"
   },
   "src/services.ts::StorageService.setDailyStudyHours": {
-   "text": "Saves the number of hours a day the candidate says they can study.",
-   "tech": "Writes String(hours) to localStorage 'govos_daily_study_hours'; a storage error is caught and logged. No validation and no server call.",
-   "hash": "b2fe118ca528"
+   "text": "Saves the number of hours a day the candidate says they can study. If the browser refuses, the app is told so it can warn the candidate.",
+   "tech": "Writes String(hours) to 'govos_daily_study_hours' via writeStored (a refusal dispatches STORAGE_REFUSED_EVENT; the result is not returned). No validation and no server call.",
+   "hash": "2560b4286c68"
   },
   "src/services.ts::StorageService.setPendingReports": {
-   "text": "Saves the queue of error reports still waiting to be sent, keeping at most 50.",
-   "tech": "Private. Writes reports.slice(0, 50) as JSON to 'govos_pending_reports'; errors are caught and logged.",
-   "hash": "8a3d5d3c79da"
+   "text": "Saves the queue of error reports still waiting to be sent, keeping at most 50, and says whether the browser kept it.",
+   "tech": "Private (reports) => boolean: writeStored('govos_pending_reports', JSON of reports.slice(0, 50)); false when the browser refused.",
+   "hash": "e487daa3eecb"
   },
   "src/services.ts::StorageService.setResultEntry": {
    "text": "Saves (or clears) the candidate's entered result for one exam in this browser, and reports whether the save actually worked.",
@@ -5492,24 +5517,24 @@
    "hash": "069cc9402fc8"
   },
   "src/services.ts::StorageService.setStudyPlanPrefs": {
-   "text": "Saves the candidate’s study-plan choices for one exam, so the plan opens the same way next time.",
-   "tech": "(examId, prefs) → boolean: writes govos_study_plan[examId]; false (and a warning) when the browser refuses the write.",
-   "hash": "76d2ee4cdb80"
+   "text": "Saves the candidate's study-plan choices (length, hours, track, subjects left out) for one exam in this browser. Answers whether the browser kept them.",
+   "tech": "Reads the 'govos_study_plan' map with readStoredJson, sets all[examId] = prefs and returns writeStored's result: false when the browser refused the write (writeStored then fires STORAGE_REFUSED_EVENT) or building the value threw.",
+   "hash": "5130a6b7305a"
   },
   "src/services.ts::StorageService.setTargetPost": {
-   "text": "Saves the job post the candidate wants to aim for, in the browser and also as a copy on the GovOS server.",
-   "tech": "Writes postId to localStorage 'govos_target_post_id', then calls syncProfileToSQLite({target_post_id}) (fire-and-forget POST /api/sqlite/profile, partial update). Storage errors are caught and logged; if setItem throws, the server sync is skipped.",
-   "hash": "5ef709828770"
+   "text": "Saves the job post the candidate wants to aim for, in the browser and also as a copy on the GovOS server. If the browser refuses the save, the server is not told.",
+   "tech": "Writes postId to 'govos_target_post_id' via writeStored and, only if that succeeded, calls syncProfileToSQLite({target_post_id}) (fire-and-forget POST /api/sqlite/profile, partial update). Returns void.",
+   "hash": "b612ae28e419"
   },
   "src/services.ts::StorageService.setTrackedExams": {
-   "text": "Saves the list of exams the candidate follows in this browser.",
-   "tech": "Writes JSON of examIds to localStorage 'govos_tracked_exams'; storage errors are caught and logged. No server call.",
-   "hash": "1a7e12a804e9"
+   "text": "Saves the list of exams the candidate follows in this browser, and says whether the browser kept it.",
+   "tech": "(examIds) => boolean: writeStored('govos_tracked_exams', JSON of examIds); false when refused (STORAGE_REFUSED_EVENT dispatched). No server call.",
+   "hash": "9ff3b565a471"
   },
   "src/services.ts::StorageService.submitReport": {
-   "text": "Sends a candidate's report that some data looks wrong to the GovOS review queue. If the server cannot be reached, the report is kept in the browser to send later, so it is never lost.",
-   "tech": "POSTs {entityType, entityId, description, createdAt: ISO now} to /api/reports. Returns {delivered: true} on an OK reply; on a non-OK reply or network error it prepends the payload to the pending queue (setPendingReports, capped at 50) and returns {delivered: false}.",
-   "hash": "159e8d05efea"
+   "text": "Sends a candidate's report that some data looks wrong to the GovOS review queue. If the server cannot be reached, the report is kept in the browser to send later; if the browser refuses to keep it as well, it says so instead of claiming it was saved.",
+   "tech": "POSTs {entityType, entityId, description, createdAt: ISO now} to /api/reports. Returns {delivered: true} on an OK reply; on a non-OK reply or network error it prepends the payload to the pending queue (setPendingReports, capped at 50) and returns {delivered: false, queued} where queued is that write's result.",
+   "hash": "efed89c9f27a"
   },
   "src/services.ts::StorageService.syncAllToSQLite": {
    "text": "Copies everything the candidate has saved in the browser to the server. If a copy is already running, a second request waits for that one instead of sending everything twice.",
@@ -5537,9 +5562,9 @@
    "hash": "1c29f98f50ad"
   },
   "src/services.ts::StorageService.toggleBookmarkExam": {
-   "text": "Adds or removes an exam from the candidate's bookmarks in this browser; adding one also counts as a signal for recommendations.",
-   "tech": "Toggles examId in the list from getBookmarkedExams() and writes it to localStorage 'govos_bookmarked_resources' (shared with resource bookmarks). On add it calls recordInteraction({type: 'BOOKMARK', examId}). No bookmark-specific server call. Returns the updated list; write errors are logged.",
-   "hash": "f5aa63917d72"
+   "text": "Adds or removes an exam from the candidate's bookmarks in this browser; adding one also counts as a signal for recommendations. If the browser refuses the save, nothing changes on screen and the app warns the candidate.",
+   "tech": "Toggles examId in the list from getBookmarkedExams() and writes it via writeStored to 'govos_bookmarked_resources' (shared with resource bookmarks). On add it calls recordInteraction({type: 'BOOKMARK', examId}) before the write. No bookmark-specific server call. Returns the updated list, or the unchanged list when the write was refused.",
+   "hash": "f38cbbefd66b"
   },
   "src/services.ts::StorageService.toggleCompletedModule": {
    "text": "Flips one study module between done and not done.",
@@ -5547,9 +5572,9 @@
    "hash": "0314f579dc16"
   },
   "src/services.ts::StorageService.toggleCompletedTopic": {
-   "text": "Ticks or unticks one syllabus topic for one exam, saves it in the browser and sends a copy to the server.",
-   "tech": "Flips topicId in getCompletedTopics(examId), writes the whole per-exam map back to 'govos_completed_syllabus_topics', and fire-and-forget calls syncProgressToSQLite with module id 'topic:<examId>:<topicId>' (POST /api/sqlite/progress). Returns the new map; a write error is logged and skips the sync.",
-   "hash": "c74519bf9774"
+   "text": "Ticks or unticks one syllabus topic for one exam, saves it in the browser and sends a copy to the server. If the browser refuses the save, the tick is not shown, nothing is sent, and the app warns the candidate.",
+   "tech": "Flips topicId in getCompletedTopics(examId) and writes the whole per-exam map back to 'govos_completed_syllabus_topics' via writeStored (a corrupt store is set aside by readStoredJson first). Only when the write succeeds does it fire-and-forget syncProgressToSQLite with module id 'topic:<examId>:<topicId>'. Returns the new map, or the previous one when refused.",
+   "hash": "f7a68bfcafa0"
   },
   "src/services.ts::StorageService.toggleResourceBookmark": {
    "text": "Saves or unsaves a study resource for later, in the browser and as a copy on the server.",
@@ -5557,14 +5582,14 @@
    "hash": "d99ff692414c"
   },
   "src/services.ts::StorageService.toggleRoadmapGoal": {
-   "text": "Ticks or unticks one roadmap goal for one exam, saves it in the browser and sends a copy to the server.",
-   "tech": "Flips goalKey in getRoadmapGoals(examId), writes the per-exam map back to 'govos_roadmap_goals', and fire-and-forget calls syncProgressToSQLite with module id 'goal:<examId>:<goalKey>' (POST /api/sqlite/progress). Returns the new map; write errors are logged.",
-   "hash": "9a9e659220d9"
+   "text": "Ticks or unticks one weekly goal on an exam's study roadmap, saves it in the browser and sends a copy to the server. If the browser refuses the save, the tick is not shown, nothing is sent, and the app warns the candidate.",
+   "tech": "Flips goalKey in getRoadmapGoals(examId) and writes the per-exam map to 'govos_roadmap_goals' via writeStored. Only when the write succeeds does it fire-and-forget syncProgressToSQLite('goal:<examId>:<goalKey>'). Returns the new map, or the previous one when refused.",
+   "hash": "5749bfa24159"
   },
   "src/services.ts::StorageService.toggleTrackExam": {
-   "text": "Starts or stops following an exam: updates the browser's list, tells the server, and, when the candidate starts following, records that as a signal for exam recommendations.",
-   "tech": "Adds or removes examId in 'govos_tracked_exams' via setTrackedExams, then awaits POST /api/sqlite/tracked-exams {exam_id, is_tracked} (network errors swallowed). On a new track it calls recordInteraction({type: 'FOLLOW', examId}). Returns the updated id list.",
-   "hash": "0eb1b27ea824"
+   "text": "Starts or stops following an exam: updates the browser's list, tells the server, and, when the candidate starts following, records that as a signal for exam recommendations. If the browser refuses the change, nothing is changed: the server is not told and the list stays as it was.",
+   "tech": "Adds or removes examId and saves via setTrackedExams; on a refusal it returns the unchanged list with no server call or interaction. Otherwise awaits POST /api/sqlite/tracked-exams {exam_id, is_tracked} (network errors swallowed), calls recordInteraction({type: 'FOLLOW', examId}) on a new track, and returns the updated id list.",
+   "hash": "b0981fc3df12"
   },
   "src/services.ts::StorageService.verifyResourceLinks": {
    "text": "Asks the GovOS server to check whether a list of web links still open, because the browser cannot test other websites directly.",
@@ -5619,7 +5644,7 @@
   "src/services.ts::applySyllabusRevisions": {
    "text": "Takes an exam's official syllabus and lays the verifier's recorded changes on top of it, in the order they were made: adding new topics, editing existing ones, or removing retired ones. Every changed topic is marked as still under verification and cites only the notice the change named. If there are no changes for this exam, the exam is returned untouched.",
    "tech": "Pure `(exam, revisions) => Exam`. Filters revisions by `examId === exam.id`; returns the same object when none. RETIRE removes the topic by `topicId`; AMEND merges only the supplied fields; ADD appends a topic with defaults (subject 'General Awareness', tier 'BOTH', name 'Untitled topic', weights 0). Each changed topic gets `revision` metadata and a new provenance (title = noticeTitle or 'Verifier note (no notice cited)', URL/published date only from the revision, verifiedDate = appliedAt day, EXPLANATION / UNDER_VERIFICATION). Returns `{...exam, syllabus}`.",
-   "hash": "349dcd31afcc"
+   "hash": "94cf4f6f7e15"
   },
   "src/services.ts::attemptSyncPayload": {
    "text": "Prepares one practice attempt for sending to the server, putting the answers and the paper in one place only, so the paper is not sent twice.",
@@ -5645,6 +5670,11 @@
    "text": "Works out how much an old action still counts, from 1 (just now) falling by half every 'half-life' period. An action with no valid time counts for nothing.",
    "tech": "`(timestamp, type?, customHalfLife?, referenceTime?) => number`: returns 2^(-elapsedHours / halfLife), with halfLife = customHalfLife, else the type's `INTERACTION_HALF_LIVES_HOURS`, else 48. Returns 0 for a missing, NaN or non-positive timestamp; elapsed time is clamped at 0; `referenceTime` defaults to `Date.now()`.",
    "hash": "641cfad0366a"
+  },
+  "src/services.ts::calendarDaysBetween": {
+   "text": "Counts the days between two moments by their calendar dates, ignoring the hour, so a deadline on the 11th is 7 days away for the whole of the 4th. Every countdown in GovOS uses this one rule, so the same deadline never shows different numbers on different pages.",
+   "tech": "Exported (now: number, at: number) => number: converts each timestamp's local year/month/day to Date.UTC and returns Math.round of the difference / 86400000 (negative when at is on an earlier date). Used by daysToApplicationClose, nextMilestoneOf, relativeWhen and studyPlanDefaultDays.",
+   "hash": "b821265c3903"
   },
   "src/services.ts::canonicalExamId": {
    "text": "Gives the current id for an exam, translating the one known old id into the new one, so attempts can be matched to the right exam.",
@@ -5752,14 +5782,14 @@
    "hash": "132c24a369fd"
   },
   "src/services.ts::daysToApplicationClose": {
-   "text": "Counts the whole days left until applications close for an exam, going negative once the date has passed, or nothing when the date is unknown.",
-   "tech": "`(exam, now = new Date()) => number | null`: rounds (close - now) / 86400000 using the APPLICATION_CLOSE `liveDate`; null when absent.",
-   "hash": "64abf38b76ed"
+   "text": "Counts the calendar days left until applications close for an exam, going negative once the date has passed, or nothing when the date is unknown. It counts by dates, not hours, so the number matches every other countdown in GovOS.",
+   "tech": "`(exam, now = new Date()) => number | null`: calendarDaysBetween(now, close) using the APPLICATION_CLOSE `liveDate`; null when absent.",
+   "hash": "2a1ef34f0abb"
   },
   "src/services.ts::deriveCandidateStage": {
    "text": "Works out where a candidate is in an exam's cycle today, using the exam's own dates: before the notice, applications open, applications closed, waiting for the exam, or after the exam. This lets the assistant answer 'what should I do next?'.",
    "tech": "`(exam, now = new Date()) => CandidateStage`: reads APPLICATION_OPEN, APPLICATION_CLOSE and EXAM_TIER1 via `liveDate`; returns POST_EXAM after tier1, PRE_EXAM (or APPLICATION_CLOSED with no tier1 date) after close, APPLICATION_OPEN on or after open, else BEFORE_NOTIFICATION.",
-   "hash": "135c0517f6d1"
+   "hash": "ced52be3b97f"
   },
   "src/services.ts::discoverExams": {
    "text": "Answers 'which government exams could I consider, and why?' for a student, across every exam GovOS holds, in the order given, with no ranking. The same inputs always give the same answer; it reads nothing else.",
@@ -5817,9 +5847,9 @@
    "hash": "ca9df47a9b83"
   },
   "src/services.ts::evaluatePostEligibility": {
-   "text": "Checks whether a candidate can apply for one post. It checks their age on the exam's reference date against the post's limits (adding any verified relaxation for their category), their education against the notice's rules, and any physical or colour-blindness requirement. It returns a verdict with plain reasons for each check, and says 'not evaluated' where the record lacks a date or an age limit.",
-   "tech": "Exported (post, profile, crucialDate, exam?) => PostVerdict. Age via calculateAge when crucialDate is set; relaxation via findAgeRelaxation/getCategoryAgeRelaxation; maxPermissibleAge = post.maxAge + relaxation. ageStatus UNKNOWN when no crucialDate or post.maxAge <= 0, UNDERAGE below minAge, EXCEEDED above the max (reason states whether a published relaxation was applied). qualStatus from evaluateQualification. physicalStatus RESTRICTED when post.physicalRequired and profile.physicalFitnessDeclared === false, or colorBlindnessAllowed === false and profile.colorBlind. eligible requires all three OK; reasons joined with ' • '; officialClause = post.provenance.clauseNumber or 'the notice'.",
-   "hash": "2a9ac437c149"
+   "text": "Checks whether a candidate can apply for one post. It checks their age on the exam's reference date against the post's limits (adding any verified relaxation for their category), their education against the notice's rules, and any physical or colour-blindness requirement. It returns a verdict with plain reasons for each check, and says 'not evaluated' where the record lacks a date or an age limit, or the candidate has not entered a date of birth.",
+   "tech": "Exported (post, profile, crucialDate, exam?) => PostVerdict. Age via calculateAge when crucialDate is set; relaxation via findAgeRelaxation/getCategoryAgeRelaxation; maxPermissibleAge = post.maxAge + relaxation. ageStatus UNKNOWN when no crucialDate or post.maxAge <= 0, or when profile.dateOfBirth does not parse ('Age not evaluated: enter your date of birth'); else UNDERAGE below minAge, EXCEEDED above the max (reason states whether a published relaxation was applied). qualStatus from evaluateQualification. physicalStatus RESTRICTED when post.physicalRequired and profile.physicalFitnessDeclared === false, or colorBlindnessAllowed === false and profile.colorBlind. eligible requires all three OK; reasons joined with ' • '; officialClause = post.provenance.clauseNumber or 'the notice'.",
+   "hash": "1a49e6359717"
   },
   "src/services.ts::evaluateQualification": {
    "text": "Gives the education verdict for one post, using the post's own rules if it has any, otherwise the exam-wide rules. If the record states no education rule at all, it says the qualification could not be evaluated rather than assuming a degree is needed.",
@@ -5904,7 +5934,7 @@
   "src/services.ts::getCategoryAgeRelaxation": {
    "text": "Gives the number of extra years to add to an exam's upper age limit for the candidate's category. It only counts a figure the notice states plainly and that GovOS has verified; otherwise it adds nothing.",
    "tech": "Exported (exam, category, postId?) => number. Calls findAgeRelaxation; returns entry.years (or 0) only when entry.status === 'VERIFIED', else 0.",
-   "hash": "a353e2589769"
+   "hash": "1dd6c1c289a0"
   },
   "src/services.ts::getExamAffinitySimilarity": {
    "text": "Gives a score from 0 to 1 for how alike two exams are, so interest in one can suggest the other. It adds points when they share a conducting body, are both civil-service or state commission exams, share career fields, need the same qualification, or are both fast computer-based aptitude exams (staff selection or banking).",
@@ -5929,7 +5959,7 @@
   "src/services.ts::isPlainObject": {
    "text": "Checks that a value is an ordinary object (not empty, not a list).",
    "tech": "Type guard (v) => v is Record<string, any>: truthy, typeof 'object' and not an array.",
-   "hash": "225b7ee205f2"
+   "hash": "6e5a37924469"
   },
   "src/services.ts::isTerminal": {
    "text": "Tells whether a Claude job has finished, whether it succeeded, failed or was cancelled.",
@@ -5943,8 +5973,8 @@
   },
   "src/services.ts::jsonHeaders": {
    "text": "The standard request headers for sending data to the server: 'this is JSON', plus the admin token if one was entered.",
-   "tech": "Module-private `() => Record<string,string>` returning `{ 'Content-Type': 'application/json', ...adminHeaders() }`; used by POSTs in claudeService, researchService, syllabusLiveService, sourceDiscoveryService, resourceLiveService and examOverlayService.",
-   "hash": "84a9cbf6c9e1"
+   "tech": "Module-private `() => Record<string,string>` returning `{ 'Content-Type': 'application/json', ...adminHeaders() }`; used by POSTs in reportsService, claudeService, researchService, syllabusLiveService, sourceDiscoveryService, resourceLiveService and examOverlayService.",
+   "hash": "d2f69d11c1aa"
   },
   "src/services.ts::liveDate": {
    "text": "Finds the current date of a given kind of event in an exam (for example the application closing date), preferring one that has not been replaced by a later notice.",
@@ -5955,11 +5985,6 @@
    "text": "Picks the cut-off row that belongs to the candidate's own category, and only that one. It matches the exact label first, then the same category under another name ('UR' and 'General' are the same), preferring a row for that category alone over a shared one. If it cannot be sure, it reports that instead of borrowing another category's figure.",
    "tech": "Exported (rows: CutoffEntry[], category) => CutoffMatch. NO_CUTOFFS if rows is empty; NO_CATEGORY if category is blank. Exact normalised label: one → MATCHED/EXACT_LABEL, several → AMBIGUOUS. Otherwise the category must map to exactly one code via categoryCodesOf, else NO_ROW_FOR_CATEGORY; rows naming that code are filtered, preferring rows naming only that code; one → MATCHED/SAME_CATEGORY, several → AMBIGUOUS, none → NO_ROW_FOR_CATEGORY. 'recorded' lists the distinct row categories.",
    "hash": "c59c298dbab5"
-  },
-  "src/services.ts::normalizeDegree": {
-   "text": "Simplifies a typed degree name: anything that looks like a bachelor's degree (B.Tech, B.Sc, B.A, B.Com, BBA, BCA, 'graduation', 'degree' and so on) becomes 'bachelor'. Anything else is returned in lower case.",
-   "tech": "Exported (value) => string: lower-cases and trims; returns 'bachelor' when the text includes b.tech, b.e, engineering, b.sc, b.a, b.com, bba, bca, bachelor, graduation or degree (substring checks); otherwise the normalised text.",
-   "hash": "ac514c062ea8"
   },
   "src/services.ts::parseExamDate": {
    "text": "Turns a date written in an exam record, such as '2026-06-22 23:00:00', into a real date, or nothing if it cannot be read.",
@@ -6000,6 +6025,21 @@
    "text": "A counter that makes sure only the most recent fetch of the exam list is kept, so a slow older fetch cannot overwrite a newer one.",
    "tech": "Module-level number incremented at the start of every `loadWithStatus()`; a reply whose captured generation is no longer current is reported SUPERSEDED and not written to the cache.",
    "hash": "dc39537ba766"
+  },
+  "src/services.ts::reportsService": {
+   "text": "The Trust Panel's link to the candidates' error reports on the server: it reads the queue and records a checker's decision. A failed read is reported as a failure, never as an empty queue.",
+   "tech": "Exported object with list() and setStatus(id, status); used by AdminVerificationPanel.",
+   "hash": "90b3e69e69f8"
+  },
+  "src/services.ts::reportsService.list": {
+   "text": "Reads the queue of error reports from the server, or reports that the server could not be read.",
+   "tech": "async () => Promise<any[] | null>: GET /api/reports; returns data.reports when it is an array, [] when the reply has none; null on a non-OK status or network error.",
+   "hash": "e300b000098e"
+  },
+  "src/services.ts::reportsService.setStatus": {
+   "text": "Marks one error report as resolved or rejected on the server, and if that did not happen, says why in plain words (the admin token is needed, the server refused, or it could not be reached).",
+   "tech": "async (id: number, status: 'RESOLVED' | 'REJECTED') => Promise<string | null>: POST /api/reports/<id>/status {status} with jsonHeaders(). null on OK; on 401/403 a message to set the admin token in the Trust Panel; other non-OK replies give 'The server refused it (<body.error or HTTP status>).'; a network error gives 'The GovOS server could not be reached.'",
+   "hash": "122977b492ae"
   },
   "src/services.ts::researchOutcome": {
    "text": "Turns the server's reply to a research request into a simple success-or-failure result, with a readable error message, setup hints, and a flag saying Claude is unavailable when that is why it failed.",
@@ -6149,7 +6189,7 @@
   "src/services.ts::statedWhen": {
    "text": "Turns a stored exam date into the text a candidate should see: the authority's own wording if it gave only a month or a range, otherwise the day. A time is added only when asked and only if one was really read; a blank midnight time is never shown.",
    "tech": "Exported (d: {dateTimeStr, displayWhen}, withTime = false) => string. Returns d.displayWhen if set; otherwise splits dateTimeStr on a space and returns the day, appending the time only when withTime is true, a time exists and it is not 00:00 or 00:00:00. (The listed span also covers the module's type import block.)",
-   "hash": "1b3c4677433c"
+   "hash": "98acd911f80d"
   },
   "src/services.ts::storageService": {
    "text": "The one shared copy of GovOS's storage helper that every screen uses to read and save the candidate's data.",
@@ -6202,9 +6242,9 @@
    "hash": "c3e5a663a01b"
   },
   "src/services.ts::writeStored": {
-   "text": "Saves one item in the browser and reports whether it worked, for example returning false when the browser's storage is full, leaving the old value in place.",
-   "tech": "Exported (key, value: string) => boolean: localStorage.setItem in try/catch; on failure logs a console warning and returns false.",
-   "hash": "d8be8dfe75ab"
+   "text": "Saves one item in the browser and reports whether it worked, for example returning false when the browser's storage is full, leaving the old value in place. When a save is refused it also tells the app, which shows the candidate one warning that the change was not kept.",
+   "tech": "Exported (key, value: string) => boolean: localStorage.setItem in try/catch; on failure logs a console warning, dispatches a CustomEvent STORAGE_REFUSED_EVENT with detail {key} on window (when a window exists) and returns false.",
+   "hash": "8f83f36058e9"
   },
   "src/types.ts::AdmitCardDetails": {
    "text": "The older, single-card summary of an exam's admit card: availability, release date, portal, login details needed, instructions, whether a city slip exists, and regional portals.",
@@ -6263,8 +6303,8 @@
   },
   "src/types.ts::CandidateNotification": {
    "text": "One alert shown to the candidate: which exam and event, the title and message, how it was delivered, what tapping it opens, its priority, when it was created and scheduled, and whether it has been read.",
-   "tech": "Interface {id (stable deterministic key), examId, examCode, examTitle, eventType, title, message, channelsDelivered[], actionType ('EXAM_DETAIL' | 'APPLICATION_GUIDE' | 'CALENDAR' | 'TIMELINE' | 'ADMIT_CARD' | 'RESULT'), actionPayload? (e.g. {section}), priority ('CRITICAL' | 'HIGH' | 'NORMAL'), createdAt, scheduledDateStr?, isRead}. Stored under govos_candidate_notifications.",
-   "hash": "8d71cbd5f792"
+   "tech": "Interface {id (stable deterministic key), examId ('' for the test alert, which is about no exam), examCode, examTitle, eventType, title, message, channelsDelivered[] (generated reminders carry only IN_APP; a test alert adds PUSH only when a desktop notification was actually shown), actionType ('EXAM_DETAIL' | 'APPLICATION_GUIDE' | 'CALENDAR' | 'TIMELINE' | 'ADMIT_CARD' | 'RESULT'), actionPayload? (e.g. {section}), priority ('CRITICAL' | 'HIGH' | 'NORMAL'), createdAt, scheduledDateStr?, isRead}. Stored under govos_candidate_notifications.",
+   "hash": "d53ac59ff529"
   },
   "src/types.ts::CandidateStage": {
    "text": "Where the candidate is in the exam's cycle, worked out from the exam's own dates: before the notice, applications open, applications closed, before the exam, or after it.",
@@ -6566,6 +6606,11 @@
    "tech": "Interface {chapterTitle, contentMarkdown}; used in ResourceItem.inAppHandbookContent.chapters.",
    "hash": "7dd5575e3620"
   },
+  "src/types.ts::LiveNoticeBoard": {
+   "text": "Describes one exam's live notice board: which authority board GovOS's server reads, the filter it applies for that exam, and the exam's name in that filter's terms.",
+   "tech": "Interface {board: 'SSC_NOTICE_BOARD' | 'UPSC_EXAMINATION_PAGES' (the server's reader), scope: 'cgl' | 'cse' (its filter for the exam), scopeLabel: string (shown in the heading, chip and empty states)}.",
+   "hash": "26bf18dbbfc6"
+  },
   "src/types.ts::LiveResourceStatus": {
    "text": "A summary of the live refresh system: when SSC's board was last fetched, when link checks last ran, how many links are tracked and pending, and the refresh intervals.",
    "tech": "Interface {sscFetchedAt, healthLastRun, healthTracked, healthPending, feedIntervalHours, healthIntervalHours}. GET /api/resources/live/status.",
@@ -6769,7 +6814,7 @@
   "src/types.ts::SourceHealthLog": {
    "text": "A monitoring record for one official source address in the admin Trust Panel: the response code, when it was checked, fingerprints of its content, whether the text changed, the review status, and old and new values.",
    "tech": "Interface {id, endpointUrl, authorityCode, httpStatus, checkedAt, rawContentHash, normalizedContentHash, textChanged, adminReviewStatus ('HEALTHY' | 'CONFLICT_DETECTED' | 'REVIEWED' | 'FAILED'), previousValue?, newValue?}. Used by the Trust Panel's SHA-256 monitor, which is fixture data.",
-   "hash": "a1b2fdc9830f"
+   "hash": "938a717bd8b7"
   },
   "src/types.ts::SscNotice": {
    "text": "One entry from an authority's live board (SSC's notice board, or UPSC's examination pages in the same shape): its headline, date, attached files, whether it is about the CGL exam, and whether the date is only when GovOS first saw it.",
@@ -6821,11 +6866,6 @@
    "tech": "Interface {term, meaning}; DetailedExplanation.technicalTerms[].",
    "hash": "6a911aeeff21"
   },
-  "src/types.ts::TrackedExamRecord": {
-   "text": "A record that the candidate is tracking an exam, and since when.",
-   "tech": "Interface {examId, trackedAt}. Backs the tracked-exams list (localStorage and /api/sqlite/tracked-exams).",
-   "hash": "88248c7cc276"
-  },
   "src/types.ts::UserInteractionEvent": {
    "text": "One recorded action by the candidate, such as viewing an exam, with what it was about and when, used to recommend exams.",
    "tech": "Interface {id, type, targetId?, targetType? ('EXAM' | 'RESOURCE' | 'TOPIC' | 'SEARCH_QUERY'), examId?, categoryTag?, timestamp (number), metadata?}. Input to the time-decayed recommendation engine.",
@@ -6841,11 +6881,6 @@
    "tech": "Interface {dateOfBirth, degree, branch, mathsIn12thWith60Percent?, statisticsInDegree?, percentage, category ('GENERAL' | 'OBC' | 'SC' | 'ST' | 'PwBD' | 'EWS'), gender, domicileState, nationality, physicalFitnessDeclared?, colorBlind?}. Stored under govos_candidate_profile; read by the eligibility engine and chat context.",
    "hash": "c48addd72076"
   },
-  "src/types.ts::UserReport": {
-   "text": "An error report a candidate filed: what it is about, the kind of problem (wrong eligibility, outdated date, broken link, wrong question), a description, when it was made, and the admin's decision.",
-   "tech": "Interface {id, entityType, entityId, issueCategory ('WRONG_ELIGIBILITY' | 'OUTDATED_DATE' | 'BROKEN_LINK' | 'INCORRECT_QUESTION'), description, createdAt, adminStatus ('PENDING' | 'RESOLVED' | 'REJECTED')}. Backed by /api/reports.",
-   "hash": "8573700b99d9"
-  },
   "src/types.ts::VacancyBreakupTable": {
    "text": "A table of vacancies by post and zone that the authority printed, read from the document's grid. It is kept only when its own printed totals add up, and records the checks done, the column headings as printed, the rows, and the source.",
    "tech": "Interface {id, documentTitle, documentUrl, pages[], checks[], columns[] (header paths), rows[] {postId, postCode, printedName, zone, counts: {fresh, carriedForward}[], postTotal?, page?}, tableTotal?, provenance}. Exam.vacancyBreakups, produced by the exam builder.",
@@ -6857,9 +6892,9 @@
    "hash": "1780985007c9"
   },
   "src/ui.tsx::AIAssistant": {
-   "text": "The Ask GovOS AI chat screen. It answers questions about the exam in hand from GovOS's own record, shows which exam the chat is about, offers starter questions, and labels every answer by what kind of claim it is (official fact, how GovOS works, guidance, needs your details, not in the record) with citations, evidence and 'take me there' buttons. Only for a question the record cannot place, and only if Claude is available, it asks Claude to answer from that exam's facts; the candidate can stop waiting and take the record's own reply, and any Claude failure falls back to it with a note. Switching exam starts a fresh conversation.",
-   "tech": "Component (props onOpenProvenanceModal, onNavigate, exam = SSC_CGL_EXAM). respondTo builds buildChatContext(exam, 'ASSISTANT'), calls answerCandidateQuery, appends user/assistant turns to conversationService (subject, intent, examId = switchedExamId || exam.id). If sourceKind is UNVERIFIED (or unverified with no kind) and claudeService.healthCached() is ready, it shows a waiting message and resolveWithClaude calls claudeService.ask(examId, question, last 6 turns), then waitForJob (60 s, 1 s poll, abortable); success shows the Claude answer with ClaudeAnswerBadge/ClaudeAnswerFacts and claudeAnswerAction; failure, ANSWER_REJECTED or timeout cancels the job and shows the register reply with claudeNote. stopWaiting aborts and cancels. On exam.id change it clears the ASSISTANT history, resets to a new greeting and cancels pending Claude jobs. Replies are shown 300-400 ms after sending via setTimeout.",
-   "hash": "926ce0938e02"
+   "text": "The Ask GovOS AI chat screen. It answers questions about the exam in hand from GovOS's own record, shows which exam the chat is about, offers starter questions, and labels every answer by what kind of claim it is (official fact, how GovOS works, guidance, needs your details, not in the record) with citations, evidence and 'take me there' buttons. Only for a question the record cannot place, and only if Claude is available, it asks Claude to answer from that exam's facts; the candidate can stop waiting and take the record's own reply, and any Claude failure falls back to it with a note. Switching exam starts a fresh conversation, and a reply still on its way for the previous exam is dropped.",
+   "tech": "Component (props onOpenProvenanceModal, onNavigate, exam = SSC_CGL_EXAM). respondTo captures exam.id and, in its timer and again after claudeService.healthCached(), returns without a reply if chatExamId.current has moved on; it builds buildChatContext(exam, 'ASSISTANT'), calls answerCandidateQuery, appends user/assistant turns to conversationService (subject, intent, examId = switchedExamId || exam.id). If sourceKind is UNVERIFIED (or unverified with no kind) and the health check is ready, it shows a waiting message and resolveWithClaude calls claudeService.ask(examId, question, last 6 turns), then waitForJob (60 s, 1 s poll, abortable); success shows the Claude answer with ClaudeAnswerBadge/ClaudeAnswerFacts and claudeAnswerAction; failure, ANSWER_REJECTED or timeout cancels the job and shows the register reply with claudeNote. stopWaiting aborts and cancels. On exam.id change it updates chatExamId, clears the ASSISTANT history, resets to a new greeting and cancels pending Claude jobs. Replies are shown 300-400 ms after sending via setTimeout.",
+   "hash": "8392b5b75e99"
   },
   "src/ui.tsx::AIAssistantProps": {
    "text": "Describes what the Ask GovOS AI screen needs: a way to open a fact's evidence, a way to navigate to another part of the app, and the exam being discussed.",
@@ -6922,9 +6957,9 @@
    "hash": "1325deefec45"
   },
   "src/ui.tsx::AdminVerificationPanel": {
-   "text": "The Trust Panel: the back-office screen where a human checker reviews changes before candidates see them. It has tabs for corrigenda (official corrections) and syllabus revisions, for error reports sent in by candidates, and for Live Source Research, where Claude suggests official web pages that the checker then reads, approves or rejects and can add to an exam's Resource Library. In development builds only, it also shows two sample tabs (a source-change monitor and a PDF-reading demo) filled with made-up example data.",
-   "tech": "Tabbed admin component (HEALTH | EXTRACTION | CORRIGENDUM | REPORTS | RESEARCH; HEALTH and EXTRACTION render only when SHOW_DEV_FIXTURES, with hard-coded SourceHealthLog fixtures and a static JSON sample; default tab is CORRIGENDUM in production). CORRIGENDUM lists unresolved fixture conflicts, every exam's corrigendums from ALL_EXAMS, and syllabus revisions for an exam picked from ALL_EXAMS with a syllabus (starts on storageService.getCurrentExamId()); it loads syllabusLiveService.watch(examId, syllabus[0].officialProvenance.verifiedDate) and .revisions(examId), resets the ADD/AMEND/RETIRE form when the exam changes, posts via syllabusLiveService.addRevision (ADD needs subject and name; appliedBy 'GovOS verifier (Trust Panel)') and undoes via retireRevision. REPORTS GETs /api/reports and POSTs /api/reports/<id>/status with adminHeaders() (RESOLVED/REJECTED), showing OFFLINE on failure. RESEARCH loads researchService.getStatus/history(15), resourceLiveService.additions() and claudeService.listJobs(15); runResearch queues researchService.startSearch(query, mode, examId, 8) and waits with claudeService.waitForJob (600 s, 1.5 s poll); per finding it can fetch page text (researchService.extract), run 'Read with Claude' (extract first if needed, then extractFactsWithClaude, 300 s wait), set review status, approve/reject extracted facts, and add a PROMOTED finding to the library via resourceLiveService.addResource (examId = the research exam, addedFrom LIVE_RESEARCH); it also mounts ClaudeSetupNotice, AdminTokenField, ClaudeJobsPanel (cancel/retry) and AuthoritySourceDiscoveryCard. Fetch failures are worded as fetch facts, never as 'not published'.",
-   "hash": "7539091597fb"
+   "text": "The Trust Panel: the back-office screen where a human checker reviews changes before candidates see them. It has tabs for corrigenda (official corrections) and syllabus revisions, for error reports sent in by candidates, and for Live Source Research, where Claude suggests official web pages that the checker then reads, approves or rejects and can add to an exam's Resource Library. A report is marked resolved or rejected only once the server has recorded it; otherwise the panel says why it was not. In development builds only, it also shows two sample tabs (a source-change monitor and a PDF-reading demo) filled with made-up example data.",
+   "tech": "Tabbed admin component (HEALTH | EXTRACTION | CORRIGENDUM | REPORTS | RESEARCH; HEALTH and EXTRACTION render only when SHOW_DEV_FIXTURES, with hard-coded SourceHealthLog fixtures and a static JSON sample; default tab is CORRIGENDUM in production). CORRIGENDUM lists unresolved fixture conflicts, every exam's corrigendums from ALL_EXAMS, and syllabus revisions for an exam picked from ALL_EXAMS with a syllabus (starts on storageService.getCurrentExamId()); it loads syllabusLiveService.watch(examId, syllabus[0].officialProvenance.verifiedDate) and .revisions(examId), resets the ADD/AMEND/RETIRE form when the exam changes, posts via syllabusLiveService.addRevision (ADD needs subject and name; appliedBy 'GovOS verifier (Trust Panel)') and undoes via retireRevision. REPORTS loads reportsService.list() (null shows OFFLINE and keeps the rows) and handleResolveReport calls reportsService.setStatus(id, RESOLVED/REJECTED): the row's status changes only on a null (success) return, otherwise reportError shows 'Report #id was not updated. <reason>' in a role='alert' box. RESEARCH loads researchService.getStatus/history(15), resourceLiveService.additions() and claudeService.listJobs(15); runResearch queues researchService.startSearch(query, mode, examId, 8) and waits with claudeService.waitForJob (600 s, 1.5 s poll); per finding it can fetch page text (researchService.extract), run 'Read with Claude' (extract first if needed, then extractFactsWithClaude, 300 s wait), set review status, approve/reject extracted facts, and add a PROMOTED finding to the library via resourceLiveService.addResource (examId = the research exam, addedFrom LIVE_RESEARCH); it also mounts ClaudeSetupNotice, AdminTokenField, ClaudeJobsPanel (cancel/retry) and AuthoritySourceDiscoveryCard. Fetch failures are worded as fetch facts, never as 'not published'.",
+   "hash": "092a33d43767"
   },
   "src/ui.tsx::AdminVerificationPanelProps": {
    "text": "Describes what the Trust Panel (admin verification screen) needs from the app: a way to open a fact's evidence.",
@@ -7172,9 +7207,9 @@
    "hash": "12c565923c20"
   },
   "src/ui.tsx::EligibilityCalculator": {
-   "text": "The 'Am I Eligible?' screen. The candidate fills in a short form (date of birth, category, highest qualification, degree subject, and, only where the exam needs them, maths/statistics and physical-fitness questions) and GovOS checks them against every post of the chosen exam. It shows their exact age on the exam's cut-off date, an overall verdict with the rules it used, and a card per post marked Eligible, Not eligible or Not determined, which can be filtered. Nothing typed here is saved; the form starts with sample values.",
-   "tech": "React component (props: onSelectExam, onOpenProvenanceModal, exam defaulting to SSC_CGL_EXAM; onSelectExam is unused in the body). Holds a local UserProfile in state seeded with hard-coded sample values (DOB 2001-05-15, B.Tech, GENERAL, etc.) and a postFilter (ALL/ELIGIBLE/INELIGIBLE/UNDETERMINED/PHYSICAL). Each render runs evaluateEligibility(exam, profile), calculateDetailedAge against exam.crucialEligibilityDate, findAgeRelaxation/getCategoryAgeRelaxation for the category, and qualificationQuestionsFor(exam) to decide whether the Maths-in-12th / Statistics checkboxes show; physical checkboxes show only if some post has physicalRequired. Post cards use postVerdictState and carry an EvidenceButton on the post's provenance. Note the category dropdown's labels ('+3 Yrs' etc.) are static text, while the badge and card text use the exam's recorded relaxation or say none is recorded. No storage or API writes.",
-   "hash": "49d9e8400da0"
+   "text": "The 'Am I Eligible?' screen. The candidate fills in a short form (date of birth, category, highest qualification, degree subject, and, only where the exam needs them, maths/statistics and physical-fitness questions) and GovOS checks them against every post of the chosen exam. It shows their exact age on the exam's cut-off date, an overall verdict with the rules it used, and a card per post marked Eligible, Not eligible or Not determined, which can be filtered. The form opens on the candidate's saved details, or empty if there are none (never on made-up sample values), and what they type is saved once they pause.",
+   "tech": "React component (props: onSelectExam, onOpenProvenanceModal, exam defaulting to SSC_CGL_EXAM; onSelectExam is unused in the body). profile state starts from storageService.getProfile() or an empty UserProfile (dateOfBirth '', degree '', category GENERAL, gender Male, nationality INDIAN); an effect skips the first render and then calls storageService.saveProfile(profile) 500 ms after the last change (debounced via clearTimeout). postFilter is ALL/ELIGIBLE/INELIGIBLE/UNDETERMINED/PHYSICAL. Each render runs evaluateEligibility(exam, profile), calculateDetailedAge against exam.crucialEligibilityDate, findAgeRelaxation/getCategoryAgeRelaxation for the category, and qualificationQuestionsFor(exam) to decide whether the Maths-in-12th / Statistics checkboxes show; physical checkboxes show only if some post has physicalRequired. Post cards use postVerdictState and carry an EvidenceButton on the post's provenance. The category dropdown's labels ('+3 Yrs' etc.) are static text, while the badge and card text use the exam's recorded relaxation or say none is recorded.",
+   "hash": "9a97a4808364"
   },
   "src/ui.tsx::EligibilityCalculatorProps": {
    "text": "What the eligibility calculator page needs: the exam whose posts to check, a way to open another exam, and a way to show evidence.",
@@ -7262,19 +7297,19 @@
    "hash": "c14685571644"
   },
   "src/ui.tsx::ExamDetailView": {
-   "text": "An exam's own page: a side list of its 13 parts plus four reference parts, a header with the exam's name, authority, verification badge, next milestone, stages and key dates, with buttons to track it, open the official site, report an error, bookmark it or ask the AI. The body shows whichever part is open (overview and posts, timeline, eligibility rules, application guide, pattern, syllabus in three views, roadmap, resources, practice, mock tests, admit card, exam day, results, cut-offs, FAQs, official links, corrigenda), with a status note, a progress bar and previous/next buttons. A 'practice' button anywhere on the page turns to part 09. Switching to another exam resets the page to that exam's starting section, and ticked syllabus topics are only the ones the candidate ticked. For an eligibility test the Quick Info says it fills no post, and a second exam-date tile appears only when the exam has a second stage. An admission test likewise says it fills no post, and the exam level reads as words (‘Class 12’). The Study Roadmap part opens on the study plan GovOS builds for the exam.",
-   "tech": "Exported component taking ExamDetailViewProps. State: activeSection (from initialSection; reset during render when exam.id changes, along with showPastDates, guide index and resource modal), nowTs (ticks every 60 s only while section 2 is open), syllabusWatch (syllabusLiveService.watch(exam.id, verifiedDate)), syllabusViewMode (defaults by examHasStudyPaths), completedTopics (storageService.getCompletedTopics(exam.id) from the first render; an exam.id effect re-reads it), isBookmarked. Effects call storageService.recordInteraction on open and for sections 6/8/12, onSyllabusOpened when section 6 opens, and scroll the active side-nav chip into view. Derived: liveDates (non-SUPERSEDED), header tiles (examHeaderWindowTiles plus stage tiles for EXAM_TIER1/EXAM_TIER2 skipping stageAssociation NEEDS_REVIEW), nextMilestoneOf, stage rail, latestUpdates (top 5). onNavigatePractice = () => turnTo(9) is passed to PostStudyPathEngine and ResultNextStepsSection. Renders SectionStateNote, each section's block (ApplicationGuide, ApplicationSourcesPanel, PatternNodeCard, PublishedSyllabusPanel, PostStudyPathEngine, SyllabusTreeMap, PreparationPlanner, ResourceLibrary, ExamPracticeRouter with PRACTICE/MOCKS scope, AdmitCardSection, ExamDayChecklistSection, ResultNextStepsSection, OfficialDocumentsPanel, OfficialNoticeBoards), a SectionSourcesPanel when SECTION_PANEL_FOR[activeSection] exists, a pager using turnTo (sets the section and smooth-scrolls the card), and ResourceReaderModal. The EXAM_TIER2 header tile is added only when exam.stages has 2+ entries or an EXAM_TIER2 date exists; Quick Info 'Posts' reads 'None — an eligibility test fills no post' for examNature ELIGIBILITY_TEST. ADMISSION_TEST reads 'None — an admission test fills no post'; 'Exam Level' maps minimumQualification through QUALIFICATION_WORDS (it printed the code CLASS_12). Section 07 renders GeneratedStudyPlan (with the syllabus ticks) above PreparationPlanner.",
-   "hash": "9be4c2a815d3"
+   "text": "An exam's own page: a side list of its 13 parts plus four reference parts, a header with the exam's name, authority, verification badge, next milestone, stages and key dates, with buttons to track it, open the official site, report an error, bookmark it or ask the AI. The body shows whichever part is open (overview and posts, timeline, eligibility rules, application guide, pattern, syllabus in three views, roadmap, resources, practice, mock tests, admit card, exam day, results, cut-offs, FAQs, official links, corrigenda), with a status note, a progress bar and previous/next buttons. A 'practice' button anywhere on the page turns to part 09, and a link or alert that names a part opens it even if it is the part asked for last time. Switching to another exam resets the page to that exam's starting section, and ticked syllabus topics are only the ones the candidate ticked. For an eligibility test the Quick Info says it fills no post, and a second exam-date tile appears only when the exam has a second stage. An admission test likewise says it fills no post, and the exam level reads as words (‘Class 12’). The Study Roadmap part opens on the study plan GovOS builds for the exam.",
+   "tech": "Exported component taking ExamDetailViewProps. State: activeSection (from initialSection; an effect on [initialSection, sectionRequest] re-applies initialSection, and it is reset during render when exam.id changes, along with showPastDates and the resource modal), nowTs (ticks every 60 s only while section 2 is open), syllabusWatch (syllabusLiveService.watch(exam.id, verifiedDate)), syllabusViewMode (defaults by examHasStudyPaths), completedTopics (storageService.getCompletedTopics(exam.id) from the first render; an exam.id effect re-reads it), isBookmarked. Effects call storageService.recordInteraction on open and for sections 6/8/12, onSyllabusOpened when section 6 opens, and scroll the active side-nav chip into view. Derived: liveDates (non-SUPERSEDED), header tiles (examHeaderWindowTiles plus stage tiles for EXAM_TIER1/EXAM_TIER2 skipping stageAssociation NEEDS_REVIEW), nextMilestoneOf, stage rail, latestUpdates (top 5). onNavigatePractice = () => turnTo(9) is passed to PostStudyPathEngine and ResultNextStepsSection. Renders SectionStateNote, each section's block (ApplicationGuide, ApplicationSourcesPanel, PatternNodeCard, PublishedSyllabusPanel, PostStudyPathEngine, SyllabusTreeMap, PreparationPlanner, ResourceLibrary, ExamPracticeRouter with PRACTICE/MOCKS scope, AdmitCardSection, ExamDayChecklistSection, ResultNextStepsSection, OfficialDocumentsPanel, OfficialNoticeBoards), a SectionSourcesPanel when SECTION_PANEL_FOR[activeSection] exists, a pager using turnTo (sets the section and smooth-scrolls the card), and ResourceReaderModal. The EXAM_TIER2 header tile is added only when exam.stages has 2+ entries or an EXAM_TIER2 date exists; Quick Info 'Posts' reads 'None — an eligibility test fills no post' for examNature ELIGIBILITY_TEST and 'None — an admission test fills no post' for ADMISSION_TEST; 'Exam Level' maps minimumQualification through QUALIFICATION_WORDS. Section 07 renders GeneratedStudyPlan (with the syllabus ticks) above PreparationPlanner.",
+   "hash": "9e896043d50e"
   },
   "src/ui.tsx::ExamDetailViewProps": {
-   "text": "The list of things the exam page needs from the app around it: the exam to show, and the actions it can trigger such as going home, opening the AI chat, showing a source, reporting an error, tracking the exam, and which section to open first.",
-   "tech": "Interface: exam (required), onOpenProvenanceModal and onOpenReportModal(entityType, entityId) (required); optional onSyllabusOpened, onBackHome, onAskAI, onNavigateEligibility, isTracked, onToggleTrack, initialSection (number) and onSelectAlternativeExam(examCode). Practice is the page's own part 09, so there is no practice or planner callback.",
-   "hash": "b138e8dda645"
+   "text": "The list of things the exam page needs from the app around it: the exam to show, and the actions it can trigger such as going home, opening the AI chat, showing a source, reporting an error, tracking the exam, and which section to open (with a counter so the same section can be asked for again).",
+   "tech": "Interface: exam (required), onOpenProvenanceModal and onOpenReportModal(entityType, entityId) (required); optional onSyllabusOpened, onBackHome, onAskAI, onNavigateEligibility, isTracked, onToggleTrack, initialSection (number), sectionRequest (number, bumped by every navigation that names a section) and onSelectAlternativeExam(examCode). Practice is the page's own part 09, so there is no practice or planner callback.",
+   "hash": "b4e352de5444"
   },
   "src/ui.tsx::ExamDiscovery": {
    "text": "The 'Tell us a little about yourself' box on the home page. The candidate gives their date of birth, category and highest qualification, and GovOS checks them against every exam it holds, grouping the results (eligible, some posts, one more answer needed, rules not available, not eligible). Each exam has a 'Why?' view listing every post's result with the age, qualification or physical reason and its evidence, plus a button to open the exam. It asks follow-up questions only when a rule needs them, and assumes nothing.",
    "tech": "profile state starts from discoveryProfileFromUserProfile(storageService.getProfile()) and is not written back. run() sets result = discoverExams(profile, exams) and resets openWhy. Follow-up yes/no selects render for result.missingFields found in DISCOVERY_FOLLOW_UPS ('' maps to undefined). Results are grouped by DISCOVERY_VERDICT_ORDER with item.counts, item.summary and per-post reasons labelled by rule (AGE / QUALIFICATION / otherwise Physical) with EvidenceButtons for each provenance. If result.exams is empty it says no records are loaded (not a statement about eligibility). Section id 'exam-discovery'.",
-   "hash": "9e5d6199fac9"
+   "hash": "2e4ecdc5c9b4"
   },
   "src/ui.tsx::ExamDiscoveryProps": {
    "text": "What the eligibility discovery box needs: the exams to check, a way to open one, and a way to show evidence.",
@@ -7284,7 +7319,7 @@
   "src/ui.tsx::ExamFinder": {
    "text": "The whole home page. From top to bottom: the banner with search and the journey picture, the fanned row of popular exam cards, the scrolling list of exams and career fields, the 'Think inside the notice' band, the eligibility check, the 'How GovOS works' steps, a 'Recommended for You' shortlist built from what the candidate actually searches, opens, saves and reads (with an activity log they can clear), an exam browser filtered by who you are and what you want, and finally the FAQ and footer. Each exam card can be tracked, saved or opened. The field filter offers the standard fields plus any field an exam’s record declares, such as Teaching & Education. The exam deck near the top shows a card for every exam GovOS holds — the register and the published registry alike — so a newly added exam appears there automatically.",
    "tech": "State: selectedPersona, selectedInterest, searchQuery, recommendations (storageService.getPersonalizedRecommendations(exams)), interactions, bookmarkedIds and showInteractionsModal; refreshRecommendations re-reads all three and runs when trackedExamIds or exams change. handleSearchChange records a SEARCH interaction for the first exam whose title, code or authority matches a 3+ character query. openPopular opens the ALL_EXAMS exam whose id contains the given part, or else searches for it. The browse filter (a two-step .grid-2: qualification, field) keeps exams matching the search, QUALIFICATION_RANK of the persona >= the exam's minimumQualification (missing means shown) and careerFields including the interest (missing or empty means shown). Exam cards show ExamVerifiedBadge (or DEMO DATA), QUALIFICATION_WORDS, getExamCycle and the code (hidden for MACHINE_ACQUIRED); Guide buttons record a VIEW and call onSelectExam. The activity modal lists events with INTERACTION_WEIGHTS times SIGNAL_STRENGTH_MULTIPLIER and the stated decay formula, and its 'Clear All Events' calls storageService.clearUserInteractions(). Nothing on the page writes activity the candidate did not do. `interests` = the six standard fields followed by every careerFields value the exams declare (de-duplicated). ExamPassRail items = exams.map(exam → {name: examDisplayCode, sub: authorityName, sketch: authoritySketchOf(exam), exam, onClick: onSelectExam}); the five hand-written cards (and openPopular, which matched exams by a fragment of their id) are gone.",
-   "hash": "b4c4f5b93423"
+   "hash": "aabf606b4197"
   },
   "src/ui.tsx::ExamFinderProps": {
    "text": "What the home page needs: the exams, ways to open evidence, move between screens, open an exam or the eligibility page, and track exams.",
@@ -7377,9 +7412,9 @@
    "hash": "153e10b1563b"
   },
   "src/ui.tsx::Header": {
-   "text": "GovOS's top bar: the logo (back to home), links to Home, Exam Finder, My Exams (with a count of tracked exams), Compare, My Timeline, Ask AI and Trust Panel, the current exam's name while an exam page is open, the alerts bell with an unread count, and a profile menu. The bar gets smaller once you scroll and takes on the colour of what is beneath it, switching to light text on dark backgrounds.",
-   "tech": "State: scrolled (scrollY > 24), surface {rgb, dark} sampled via elementsFromPoint just below the bar (only full-width fields of at least 90% viewport width, alpha >= 0.5, ignoring .club-intro/.page-wipe; luminance < 0.5 is dark), throttled to at most one sample per ~90 ms with a trailing read, plus timed re-samples at 120/450/1200/2600 ms per activeTab. It sets --bar-rgb, data-surface and data-scrolled. link() marks the active tab; 'Exam Finder' uses 'not-current' and scrolls to #exam-finder-engine after 60 ms. examShort strips parentheticals and some long phrases from the title. The bell badge caps at '9+'. The profile dropdown (isProfileOpen, closed by an outside mousedown or Esc) shows the owner's card ('Sainath', single-user by design) with buttons to ADMIN, MY_EXAMS, ELIGIBILITY and AI_ASSISTANT.",
-   "hash": "64395a6c4f79"
+   "text": "GovOS's top bar: the logo (back to home), links to Home, Exam Finder, My Exams (with a count of tracked exams), Compare, My Timeline, Ask AI and Trust Panel, the current exam's name while an exam page is open, the alerts bell with an unread count, and a 'My GovOS' menu. The menu says plainly that GovOS has no sign-in and keeps the candidate's data in this browser (with a server copy when reachable), and links to the Trust Panel, tracked exams, eligibility and Ask AI. The bar gets smaller once you scroll and takes on the colour of what is beneath it, switching to light text on dark backgrounds.",
+   "tech": "State: scrolled (scrollY > 24), surface {rgb, dark} sampled via elementsFromPoint just below the bar (only full-width fields of at least 90% viewport width, alpha >= 0.5, ignoring .club-intro/.page-wipe; luminance < 0.5 is dark), throttled to at most one sample per ~90 ms with a trailing read, plus timed re-samples at 120/450/1200/2600 ms per activeTab. It sets --bar-rgb, data-surface and data-scrolled. link() marks the active tab; 'Exam Finder' uses 'not-current' and scrolls to #exam-finder-engine after 60 ms. examShort strips parentheticals and some long phrases from the title. The bell badge caps at '9+'. The 'My GovOS' button (UserCheck icon, aria-haspopup='menu', aria-expanded) toggles isProfileOpen (closed by an outside mousedown or Esc); the dropdown holds a no-sign-in note and 'Go to' buttons to ADMIN, MY_EXAMS (with trackedCount), ELIGIBILITY and AI_ASSISTANT. The dropdown carries .profile-menu, which pins it 12 px from both edges on screens 480 px wide or less (it overflowed the left edge at 375 px). No user name, role or admin identity is shown.",
+   "hash": "696f07c2efa7"
   },
   "src/ui.tsx::HeaderProps": {
    "text": "What the top bar needs: the current screen, a way to change screens, the current exam's title, the unread alert count, the tracked exam count, and actions for alerts and the timeline.",
@@ -7507,9 +7542,9 @@
    "hash": "aec57399434f"
   },
   "src/ui.tsx::NotificationCenterModal": {
-   "text": "The slide-out panel that opens from the bell icon and lists the candidate's exam alerts. The candidate can filter to All, Unread or Urgent, mark alerts read, clear them all, open notification settings, or press 'Take Action' to jump to the part of the app an alert is about. When there is nothing to show it explains how to get alerts by tracking an exam.",
-   "tech": "Renders null unless isOpen; a right-hand fixed drawer (backdrop click closes, inner click stops propagation). Local state filterTab ALL | UNREAD | URGENT; urgent = priority 'CRITICAL' or eventType 'APPLICATION_DEADLINE'. Each card shows an icon by eventType, examCode badge, a CRITICAL DEADLINE badge, createdAt, title, message and the channelsDelivered pills; 'Mark Read' calls onMarkAsRead(id) and 'Take Action' calls onMarkAsRead(id) then onNotificationAction(notif). Header buttons: 'Read All' (onMarkAsRead('ALL'), only if unread > 0), Settings (onOpenPreferences), and clear (onClearAll, only if any). Stateless apart from the filter; all data changes go through the callbacks.",
-   "hash": "a84a72082656"
+   "text": "The slide-out panel that opens from the bell icon and lists the candidate's exam alerts. The candidate can filter to All, Unread or Urgent, mark alerts read, clear them all, open notification settings, or press 'Take Action' to jump to the part of the app an alert is about (the sample test alert is about no exam, so it has no such button). When there is nothing to show it explains how to get alerts by tracking an exam.",
+   "tech": "Renders null unless isOpen; a right-hand fixed drawer (backdrop click closes, inner click stops propagation). Local state filterTab ALL | UNREAD | URGENT; urgent = priority 'CRITICAL' or eventType 'APPLICATION_DEADLINE'. Each card shows an icon by eventType, examCode badge, a CRITICAL DEADLINE badge, createdAt, title, message and a 'Delivered:' row of channelsDelivered pills in plain words (IN_APP 'In GovOS', PUSH 'Desktop notification', EMAIL 'Email', WHATSAPP 'WhatsApp', else the raw code); 'Mark Read' calls onMarkAsRead(id) and 'Take Action', shown only when notif.examId is set, calls onMarkAsRead(id) then onNotificationAction(notif). Header buttons: 'Read All' (onMarkAsRead('ALL'), only if unread > 0), Settings (onOpenPreferences), and clear (onClearAll, only if any). Stateless apart from the filter; all data changes go through the callbacks.",
+   "hash": "8ade880a47e7"
   },
   "src/ui.tsx::NotificationCenterModalProps": {
    "text": "The list of things the notifications panel needs to be given: whether it is open, the alerts to show, and what to do when the candidate closes it, marks alerts read, clears them, opens settings or acts on an alert.",
@@ -7517,14 +7552,14 @@
    "hash": "ddeaea0f56c8"
   },
   "src/ui.tsx::NotificationPreferencesModal": {
-   "text": "The settings window for alerts. The candidate chooses how to be told (inside the app, browser pop-ups, email, WhatsApp), which kinds of events to hear about (application opening and closing, corrections, admit cards, exam days, results) and how early to be reminded (7 days, 3 days, 1 day, closing day). The WhatsApp phone check is only a simulation: the app makes up a 4-digit code and shows it on screen, and nothing is actually sent. A 'test alert' button shows a sample alert through the chosen channels.",
-   "tech": "Copies preferences into local state on mount (it does not re-sync if the prop changes later); returns null unless isOpen. Browser push calls Notification.requestPermission() and sets channels.browserPush on 'granted'. WhatsApp verification is a stub: handleSendOtp needs a phone of 10+ characters and generates a random 4-digit code displayed on screen; handleVerifyOtp accepts that code or the hard-coded '1234' and sets channels.whatsapp and contactInfo.whatsappVerified. Toggles edit channels.inApp/browserPush/email/whatsapp, eventSubscriptions (applicationOpening, applicationDeadlines, correctionWindows, admitCards, examDates, results) and reminderSchedule (sevenDaysBefore, threeDaysBefore, oneDayBefore, lastDayHoursBefore). handleSave merges the email/phone inputs into contactInfo, calls onSavePreferences, shows a success message and closes after 1.2 s. handleTriggerTestAlert builds a CandidateNotification (examId 'exam-ssc-cgl-2026', examCode 'GOVOS_TEST', actionPayload {section: 2}, channels from the enabled ones), fires a real browser Notification if permission is granted, and passes it to onDispatchTestAlert.",
-   "hash": "a9c335fd9b76"
+   "text": "The settings window for alerts. The candidate chooses whether alerts show in the app and as browser pop-ups, which kinds of events to hear about (application opening and closing, corrections, admit cards, exam days, results) and how early to be reminded (7 days, 3 days, 1 day, closing day). It says plainly that email and WhatsApp alerts are not available, because GovOS sends no messages outside the browser. Each time it opens it starts from the settings as they stand now, and if the browser refuses to save, it says so and changes nothing. A 'test alert' button shows a sample alert in the bell and, if allowed, as a desktop pop-up; the sample says which of the two actually happened.",
+   "tech": "Returns null unless isOpen. An effect on isOpen copies the preferences prop into local prefs and clears the save messages on every opening. Browser push calls Notification.requestPermission() and sets channels.browserPush on 'granted'. Toggles edit channels.inApp/browserPush, eventSubscriptions (applicationOpening, applicationDeadlines, correctionWindows, admitCards, examDates, results) and reminderSchedule (sevenDaysBefore, threeDaysBefore, oneDayBefore, lastDayHoursBefore); email/WhatsApp are a static 'not available' note. handleSave awaits onSavePreferences(prefs): false sets saveError (role='alert'); true shows a success message and closes after 1.2 s. handleTriggerTestAlert passes buildTestAlert(showTestDesktopNotification(prefs.channels.browserPush)) to onDispatchTestAlert and shows a 'sent' note for 3 s.",
+   "hash": "534a99ccfc7e"
   },
   "src/ui.tsx::NotificationPreferencesModalProps": {
-   "text": "What the notification-settings window needs: whether it is open, the candidate's current settings, and what to do to close, save settings or send a test alert.",
-   "tech": "Props interface for NotificationPreferencesModal: isOpen, onClose, preferences: NotificationPreference, onSavePreferences(prefs), onDispatchTestAlert(testNotif: CandidateNotification).",
-   "hash": "6b792d300cbf"
+   "text": "What the notification-settings window needs: whether it is open, the candidate's current settings, and what to do to close, save settings (which answers whether the save worked) or send a test alert.",
+   "tech": "Props interface for NotificationPreferencesModal: isOpen, onClose, preferences: NotificationPreference, onSavePreferences(prefs) => Promise<boolean> (false when the browser refused the save), onDispatchTestAlert(testNotif: CandidateNotification).",
+   "hash": "41be3aafcaca"
   },
   "src/ui.tsx::OFFICIAL_RESOURCE_SUBJECTS": {
    "text": "Subject headings that mark a resource as one of the authority's own documents or portals rather than study material.",
@@ -7537,9 +7572,9 @@
    "hash": "7ef5f3283656"
   },
   "src/ui.tsx::OfficialNoticeBoards": {
-   "text": "Shows the authority's live notice boards inside the exam page: SSC's own notice board for SSC exams (with a switch between CGL-only and all SSC notices) and UPSC's examination pages for UPSC exams. Each says when it was last read, flags an old copy or a failed read, and opens every notice on the authority's own site. UPSC items show the date UPSC uploaded them ('first seen' only where UPSC printed none).",
-   "tech": "isSscExam / isUpscExam are substring checks on exam.id ('ssc' / 'upsc'); returns null for any other exam. Fetches resourceLiveService.upscNotices('cse', 8) and resourceLiveService.sscNotices(noticeScope, 8) (scope 'cgl' | 'all') in cancellable effects keyed on exam.id and scope. Renders headline, 'uploaded' / 'first seen' createdAt (by dateIsFirstSeen), file links with sizeKb, fetchedAt via formatFetched, stale and error states, and intervalHours.",
-   "hash": "452c7671a62a"
+   "text": "Shows an exam's live notice board inside the exam page, when GovOS has one on record for that exam: SSC's own notice board for SSC CGL (with a switch between that exam's notices and all SSC notices) and UPSC's examination pages for the Civil Services. Each says when it was last read, flags an old copy or a failed read, and opens every notice on the authority's own site. If the board could not be read at all, it says so, and that this does not mean 'nothing new'. UPSC items show the date UPSC uploaded them ('first seen' only where UPSC printed none). An exam with no board on record shows nothing here.",
+   "tech": "liveBoard = liveNoticeBoardOf(exam) (LIVE_NOTICE_BOARDS by exam id); isSscExam / isUpscExam compare liveBoard.board, and the component returns null without one. It used to test exam.id for the letters 'ssc' / 'upsc', which gave any such id SSC CGL's or the CSE's board. Fetches resourceLiveService.upscNotices(liveBoard.scope, 8) and resourceLiveService.sscNotices(noticeScope 'all' ? 'all' : liveBoard.scope, 8) in cancellable effects keyed on exam.id and noticeScope ('exam' | 'all'); liveBoard.scopeLabel names the exam in the heading, the chip and the empty states. A null feed sets unreadBoard (\"UPSC's examination pages\" / \"SSC's notice board\"), a feed clears it, and unreadBoard renders a role='status' note. Renders headline, 'uploaded' / 'first seen' createdAt (by dateIsFirstSeen), file links with sizeKb, fetchedAt via formatFetched, stale and error states, and intervalHours.",
+   "hash": "95655386530b"
   },
   "src/ui.tsx::OfficialPaperCatalogue": {
    "text": "The list of past question papers the exam's authority itself publishes, filtered to this exam only by each file's own naming. Candidates can filter by exam year and open each paper on the authority's site. Where a paper has not been turned into practice questions, the card says why.",
@@ -7772,9 +7807,9 @@
    "hash": "10da57704094"
   },
   "src/ui.tsx::ResourceLibrary": {
-   "text": "The Resource Library for an exam: study material only (official texts, books, videos and practice tools), with a 'Start here' shelf of essentials, a search box, filters by type and subject, a saved-items shelf, and results grouped by subject. Each card has one main button suited to its kind (watch, open PDF, open portal, launch tool), a save button, and a badge saying whether the link opened when last checked. It also points out how many official documents live in other sections instead, shows learning links found on the authority's own website, and includes a collapsible search helper. Everything links to the publisher's own site; nothing is stored by GovOS.",
-   "tech": "Merges exam.resources with additions (resourceLiveService.additions, mapped by additionToResource) and keeps isLearningResource; counts others by resourcePlacementOf for a 'placed elsewhere' note. State: query, typeGroup, subjectFilter, savedOnly, bookmarkIds (storageService.getBookmarkedResourceIds, then loadBookmarksFromSQLite; toggleResourceBookmark), linkChecks, healthMeta, channelFeeds; filters reset on exam.id. On exam change: loads additions, then resourceLiveService.healthSync(urls) and channelUploads(channel ids), re-polling healthSync once after 15 s if pending > 0. 'Verify all links now' calls resourceLiveService.recheck and summarises HEALTHY/REDIRECT/BLOCKED counts. linkBadge prefers a live check, then linkVerifiedDate, then 'Link check pending' for UNDER_VERIFICATION. primaryAction is chosen by resourceFormat (YOUTUBE_COURSE / INTERACTIVE_HANDBOOK open onOpenResource). Shows discovered.learning not already listed, the essentials shelf (isEssential) and ResourceAIAssistant collapsed; showSectionNumber toggles the '08 —' heading.",
-   "hash": "57b9becb8aa4"
+   "text": "The Resource Library for an exam: study material only (official texts, books, videos and practice tools), with a 'Start here' shelf of essentials, a search box, filters by type and subject, a saved-items shelf, and results grouped by subject. Each card has one main button suited to its kind (watch, open PDF, open portal, launch tool), a save button, and a badge saying whether the link opened when last checked. While the link checks are loading it says so, and if the server could not be reached it says that instead. It also points out how many official documents live in other sections instead, shows learning links found on the authority's own website, and includes a collapsible search helper. Everything links to the publisher's own site; nothing is stored by GovOS.",
+   "tech": "Merges exam.resources with additions (resourceLiveService.additions, mapped by additionToResource) and keeps isLearningResource; counts others by resourcePlacementOf for a 'placed elsewhere' note. State: query, typeGroup, subjectFilter, savedOnly, bookmarkIds (storageService.getBookmarkedResourceIds, then loadBookmarksFromSQLite; toggleResourceBookmark), linkChecks, healthMeta, healthFailed, channelFeeds; filters reset on exam.id. On exam change: loads additions, then resourceLiveService.healthSync(urls) and channelUploads(channel ids); healthFailed = !health, and the header note reads 'Reading the latest link checks…' until healthMeta arrives or 'server could not be reached' when healthFailed; it re-polls healthSync once after 15 s if pending > 0. 'Verify all links now' calls resourceLiveService.recheck and summarises HEALTHY/REDIRECT/BLOCKED counts (an empty result says nothing was checked). linkBadge prefers a live check, then linkVerifiedDate, then 'Link check pending' for UNDER_VERIFICATION. primaryAction is chosen by resourceFormat (YOUTUBE_COURSE / INTERACTIVE_HANDBOOK open onOpenResource). Shows discovered.learning not already listed, the essentials shelf (isEssential) and ResourceAIAssistant collapsed; showSectionNumber toggles the '08 —' heading.",
+   "hash": "f496536f3fe4"
   },
   "src/ui.tsx::ResourceLibraryProps": {
    "text": "The inputs the Resource Library needs: the exam, ways to open a resource or its evidence, and whether to show the section number in the heading.",
@@ -7812,9 +7847,9 @@
    "hash": "41fb946627e0"
   },
   "src/ui.tsx::ResultNextStepsSection": {
-   "text": "The Results & Next Steps part of an exam page. At the top it shows the results the authority has officially declared (or says GovOS has not read any yet), and the authority's own rules for moving between stages. Below that is a self-assessment: you type your marks or upload your scorecard, pick your category and a past year, and GovOS compares your marks with that year's recorded cut-off for your category, saying clearly that this is not a result. It then suggests one of several 'what next' guides; UPSC Civil Services has its own three-stage version, and every other exam gets guides built from its own record. Your marks are remembered per exam in the browser. An exam with only one stage (an eligibility or admission test) is not asked for second-stage marks and is not offered the second-stage guides; with no category chosen the guides say ‘your category’.",
-   "tech": "scheme = RESULT_SCHEMES[exam.id] for authored exams (isUPSC / isIBPS). State per exam loaded from storageService.getResultEntry(exam.id) and reset in a useEffect on exam.id (inputs, year, category via startingResultCategory, selectedStatus). Cut-off = matchCutoffRow(verdictCutoffRows(exam, selectedYear), activeCategory); no row shows a data-cutoff-state notice instead of borrowing another row. applyUpscEntry / applyMultiTierEntry build a MultiTierResultEntry and save via storageService.setResultEntry (a false return sets entryNotKept and shows a 'not kept' alert). handleScorecard calls storageService.parseResultDocument(file, exam.id), discards stale reads via isCurrentScorecardRequest and a ref counter, maps fields per scheme (keeping only this exam's skill metric keys) and saves. A verdict object (badge, headline, conclusion, recommendedTab) is computed from margins (UPSC also checks CSAT >= 66.66); a useEffect moves selectedStatus to recommendedTab unless chosen manually. Also renders exam.resultDeclarations (declared / scheduled / superseded fold), exam.resultNextSteps (official vs guidance), SkillTestCards from evaluateSkillTest, the tab row, and for non-UPSC exams a ResultPathwayPanel from resultPathway(resultPathwayOf(selectedStatus)); UPSC renders its own bespoke pathway panels. hasStageTwo = !!exam.stages[1]: the second marks box and the TIER2_PREP / BOTH_PASSED_SELECTION / TIER2_MISSED_RECOVERY tabs render only then, and selectedStatus starts (and resets on an exam switch) on TIER1_FAILED_RECOVERY otherwise.",
-   "hash": "4d9cafcff67e"
+   "text": "The Results & Next Steps part of an exam page. At the top it shows the results the authority has officially declared (or says GovOS has not read any yet), and the authority's own rules for moving between stages. Below that is a self-assessment: you type your marks or upload your scorecard, pick your category and a past year, and GovOS compares your marks with that year's recorded cut-off for your category, saying clearly that this is not a result. The Evaluate button stays off until at least one mark is typed, and a typed 0 counts as a mark. It then suggests one of several 'what next' guides; UPSC Civil Services has its own three-stage version, and every other exam gets guides built from its own record. Your marks are remembered per exam in the browser. An exam with only one stage (an eligibility or admission test) is not asked for second-stage marks and is not offered the second-stage guides; with no category chosen the guides say ‘your category’.",
+   "tech": "scheme = RESULT_SCHEMES[exam.id] for authored exams (isUPSC / isIBPS). State per exam loaded from storageService.getResultEntry(exam.id) and reset in a useEffect on exam.id (inputs, year, category via startingResultCategory, selectedStatus). typedMark(text) = parseFloat or null when not finite (so '0' is 0); marksProblem is set when every typed mark (UPSC's four inputs, else tier1/tier2) is null, rendered as a role='note' and disabling Evaluate. Candidate marks prefer the saved entry, then typedMark(input), then the entry's legacy marks. Cut-off = matchCutoffRow(verdictCutoffRows(exam, selectedYear), activeCategory); no row shows a data-cutoff-state notice instead of borrowing another row. applyUpscEntry / applyMultiTierEntry build a MultiTierResultEntry and save via storageService.setResultEntry (a false return sets entryNotKept and shows a 'not kept' alert). handleScorecard calls storageService.parseResultDocument(file, exam.id), discards stale reads via isCurrentScorecardRequest and a ref counter, maps fields per scheme (keeping only this exam's skill metric keys) and saves. A verdict object (badge, headline, conclusion, recommendedTab) is computed from margins (UPSC also checks CSAT >= 66.66); a useEffect moves selectedStatus to recommendedTab unless chosen manually. Also renders exam.resultDeclarations (declared / scheduled / superseded fold), exam.resultNextSteps (official vs guidance), SkillTestCards from evaluateSkillTest, the tab row, and for non-UPSC exams a ResultPathwayPanel from resultPathway(resultPathwayOf(selectedStatus)); UPSC renders its own bespoke pathway panels. hasStageTwo = !!exam.stages[1]: the second marks box and the TIER2_PREP / BOTH_PASSED_SELECTION / TIER2_MISSED_RECOVERY tabs render only then, and selectedStatus starts (and resets on an exam switch) on TIER1_FAILED_RECOVERY otherwise.",
+   "hash": "7cfdcffe056a"
   },
   "src/ui.tsx::ResultNextStepsSectionProps": {
    "text": "The inputs the Results & Next Steps part of the page needs: the exam, ways to jump to another section or to practice, and a way to open evidence.",
@@ -7924,7 +7959,7 @@
   "src/ui.tsx::SectionSourcesPanel": {
    "text": "A general document panel for one section of the exam page (for example Results or Syllabus). It shows that section's official documents from GovOS's list and from GovOS's walk of the authority's website, each appearing in only one section.",
    "tech": "Props { exam, section, onOpenProvenanceModal }; docs = examResourcesFor(..., section); groups = discoveredForSection(discovered, section) minus URLs already in docs. Returns null when SECTION_PANEL_COPY has no entry for the section or there is nothing to show; heading uses copy.title and the authority name.",
-   "hash": "76cc9de339a0"
+   "hash": "11252f1f09a4"
   },
   "src/ui.tsx::SectionStateNote": {
    "text": "The coloured note at the top of a section on a machine-read exam that tells the candidate, in words, what GovOS knows about that section, for example 'Not published yet' or 'Source unreadable'. Nothing is shown for exams written by hand or for sections already verified.",
@@ -8030,6 +8065,11 @@
    "text": "The six honest situations the syllabus watch can be in: still loading, server unreachable, no notice board for this exam, board never read, nothing new, or new notices found.",
    "tech": "String union type 'LOADING' | 'UNREACHABLE' | 'NO_BOARD' | 'NOT_READ' | 'NOTHING_NEW' | 'NOTICES', produced by syllabusWatchState(). Exists so a failed or never-made read is never shown as 'nothing published'.",
    "hash": "577b0a60dfa0"
+  },
+  "src/ui.tsx::TEST_ALERT_TITLE": {
+   "text": "The title of the sample alert sent from the alert settings window.",
+   "tech": "String constant, used by buildTestAlert and showTestDesktopNotification.",
+   "hash": "3b29560df762"
   },
   "src/ui.tsx::TREE_COLS_NARROW": {
    "text": "Narrower column positions and widths for the syllabus tree map on a phone, so the text stays readable instead of the whole map shrinking.",
@@ -8210,6 +8250,11 @@
    "text": "Finds the entry in a keyword table that best fits the question, by score, rather than the first one that happens to match.",
    "tech": "Generic over {keys: string[]}; computes scoreKeys(query, entry.keys, loose) for every entry and returns the highest-scoring {entry, score} (first wins ties), or null when all score 0.",
    "hash": "49ba99d952b0"
+  },
+  "src/ui.tsx::buildTestAlert": {
+   "text": "Builds the sample alert for the bell. It lists the desktop pop-up as a delivery channel only when one was really shown, and it is about no exam, so it has no 'Take Action' button. It used to list a desktop pop-up whenever pop-ups were switched on, allowed or not, and to name SSC CGL.",
+   "tech": "(pushed: boolean, now = new Date()) => CandidateNotification: id 'notif-test-<ms>', examId '', examCode 'GOVOS_TEST', title TEST_ALERT_TITLE, channelsDelivered pushed ? ['IN_APP', 'PUSH'] : ['IN_APP'], a message that mentions the desktop notification only when pushed, actionType 'EXAM_DETAIL', priority 'HIGH', createdAt as a time.",
+   "hash": "0afe34da24a7"
   },
   "src/ui.tsx::channelIdOf": {
    "text": "Pulls the YouTube channel id out of a channel web address, if there is one.",
@@ -8476,6 +8521,11 @@
    "tech": "Returns {title: r.title, url: r.url, label: resourceActionLabel(r)}; used as AssistantReply.resourceLink.",
    "hash": "3f7b774d544b"
   },
+  "src/ui.tsx::liveNoticeBoardOf": {
+   "text": "Looks up which live notice board, if any, GovOS reads for an exam. An exam not on the list has none.",
+   "tech": "(exam: Pick<Exam, 'id'>) => LIVE_NOTICE_BOARDS[exam.id] (LiveNoticeBoard | undefined). Nothing is inferred from the id's letters; future_exam_check proves an exam whose id holds 'ssc' gets no board.",
+   "hash": "5dd6c54760b3"
+  },
   "src/ui.tsx::matchesWord": {
    "text": "Checks whether a question contains a given word as a whole word, also accepting simple plurals and, for longer stems, words that start with it (so 'eligib' matches 'eligible').",
    "tech": "True if any query word equals word, word+'s', word+'es', the singular of a word ending in 's', or (word length >= 5) starts with word.",
@@ -8527,9 +8577,9 @@
    "hash": "a759aea67542"
   },
   "src/ui.tsx::nextMilestoneOf": {
-   "text": "Finds an exam's next upcoming date and how many days away it is. A date printed without an exact day (like 'May/June') is shown as printed with no countdown.",
-   "tech": "(exam, now=Date.now()) => {label, when, days} | null: the earliest non-SUPERSEDED date whose parsed dateTimeStr is at or after now. when = statedWhen(d); days = ceil((at - now)/86400000), floored at 0, only when displayWhen is empty, else null.",
-   "hash": "a356ef63f304"
+   "text": "Finds an exam's next upcoming date and how many days away it is, counted in calendar days like every other countdown in GovOS. A date printed without an exact day (like 'May/June') is shown as printed with no countdown.",
+   "tech": "(exam, now=Date.now()) => {label, when, days} | null: the earliest non-SUPERSEDED date whose parsed dateTimeStr is at or after now. when = statedWhen(d); days = max(0, calendarDaysBetween(now, at)) only when displayWhen is empty, else null.",
+   "hash": "d20fd180d2f5"
   },
   "src/ui.tsx::noPostsReply": {
    "text": "The assistant’s answer for an exam that fills no post. For an eligibility test such as a TET it says there are no vacancies, pay or age band, and gives the rules its notice states instead (who may appear, what the pass is for); for any other exam with no posts on record it says the record holds none yet. An admission test such as JEE is described the same way, as an admission test.",
@@ -8637,9 +8687,9 @@
    "hash": "562faac7d151"
   },
   "src/ui.tsx::relativeWhen": {
-   "text": "Says how far away a date is in everyday words: 'today', 'tomorrow', 'yesterday', 'in 16 days' or '3 days ago', and whether it has passed.",
-   "tech": "relativeWhen(dateTimeStr, now) returns {text, isPast, days}: days = round((time - now) / 86400000). Special-cases 0 (today; isPast if time < now), 1 and -1; otherwise 'in N days' / 'N days ago'. An unparseable date returns empty text, isPast false, days NaN.",
-   "hash": "7bed1aa802c6"
+   "text": "Says how far away a date is in everyday words: 'today', 'tomorrow', 'yesterday', 'in 16 days' or '3 days ago', and whether it has passed. Days are counted by calendar date, so it agrees with the other countdowns.",
+   "tech": "relativeWhen(dateTimeStr, now) returns {text, isPast, days}: days = calendarDaysBetween(now, time). Special-cases 0 (today; isPast if time < now), 1 and -1; otherwise 'in N days' / 'N days ago'. An unparseable date returns empty text, isPast false, days NaN.",
+   "hash": "0984ee25f612"
   },
   "src/ui.tsx::renderAssistantText": {
    "text": "Displays the assistant's text with any words wrapped in double asterisks shown in bold.",
@@ -8731,6 +8781,11 @@
    "tech": "Per term, takes the best field weight it matches (title 3, author 2, officialTag 2, subject 2, recommendedFor 1, description 1) times a rarity factor (seen in <=2 entries x2, <=5 x1.4, else x1); +4 if 2+ terms appear together in the title; +3 per topic label whose first word (4+ letters) is in title/blurb. Subject: +4.25 if a direct subject, +2 if inferred, return 0 if a subject was named and it neither matches nor shares a term, and cap at 3.5 for a weak outsider when a subject was named directly. Format: adds from a requested-vs-actual table (match +5) and returns 0 when the adjustment is -3 or worse. +0.5 for isEssential. The qNorm parameter is unused.",
    "hash": "5aa12e3d8798"
   },
+  "src/ui.tsx::showTestDesktopNotification": {
+   "text": "Shows the sample alert as a desktop pop-up, but only when the candidate switched browser pop-ups on and the browser allowed them. Says whether a pop-up was really shown.",
+   "tech": "(pushOn: boolean) => boolean: false unless pushOn, Notification exists and Notification.permission === 'granted'; then new Notification(TEST_ALERT_TITLE, {body, icon}) and true, or false (with a console warning) if the constructor throws. Proved with a fake Notification in future_exam_check.",
+   "hash": "416e56b78da4"
+  },
   "src/ui.tsx::shownWhen": {
    "text": "Formats an exam date the way the authority printed it: its own words when it gave only a month or a range, otherwise the day, with the time only if one was actually read.",
    "tech": "Exported (d: ImportantDate, withTime = false) => string; a thin wrapper around statedWhen(d, withTime) from services.ts.",
@@ -8802,9 +8857,9 @@
    "hash": "1bf5aabdd14e"
   },
   "src/ui.tsx::studyPlanDefaultDays": {
-   "text": "Chooses the plan’s starting length: the days left to the next firm exam date on record, otherwise 90 days. A tentative date or one printed without a day is never counted down to.",
-   "tech": "(exam, now) → {days (clamped 30–365), reason | null} from future, non-superseded, non-tentative EXAM_TIER1/EXAM_TIER2 dates without displayWhen.",
-   "hash": "c1cd19f8e761"
+   "text": "Chooses the plan’s starting length: the calendar days left to the next firm exam date on record, otherwise 90 days. A tentative date or one printed without a day is never counted down to.",
+   "tech": "(exam, now) → {days (clamped 30–365), reason | null} from future, non-superseded, non-tentative EXAM_TIER1/EXAM_TIER2 dates without displayWhen; days = calendarDaysBetween(now, next date), reason '<days> days left until <label>'; {90, null} when none.",
+   "hash": "09bd45c7bbed"
   },
   "src/ui.tsx::studyPlanTracks": {
    "text": "The papers a candidate chooses between when an exam’s syllabus is organised by alternative papers (JEE’s Paper 1 / 2A / 2B, TG TET’s Paper-I / II).",
@@ -8922,9 +8977,9 @@
    "hash": "efad049dc29f"
   },
   "src/ui.tsx::writeExamChecklist": {
-   "text": "Saves the current checklist ticks for one exam into the browser's storage.",
-   "tech": "localStorage.setItem(key, JSON.stringify(ids)) inside try/catch; failures only log a console warning. Not exported.",
-   "hash": "b084c33da63f"
+   "text": "Saves the current checklist ticks for one exam into the browser's storage. If the browser refuses, the app shows its warning that the change was not kept.",
+   "tech": "(key, ids) => void: writeStored(key, JSON.stringify(ids)); the boolean is ignored because writeStored dispatches STORAGE_REFUSED_EVENT on a refusal. Not exported.",
+   "hash": "fcd8421941d1"
   },
   "tools/claude_cli/audit.py::AuditSink": {
    "text": "The basic definition of a place where Claude call records are sent. On its own it simply discards them.",
@@ -10796,6 +10851,11 @@
    "tech": "One stylesheet with :root tokens, a prefers-color-scheme: dark override, grid layout (290px sidebar), .topic/.two columns (stacked under 1000px), .ref entry styles, SVG flow styles, and code ligatures turned off.",
    "hash": "173c94419e65"
   },
+  "tools/docs/build_guide.py::DESIGN_DOC": {
+   "text": "Where the project's full design record lives: docs/DESIGN.md. The guide's links to design notes point into it, and chapter 12 shows it first. (It used to be CLAUDE.md, which is now a short file that only loads AGENTS.md.)",
+   "tech": "Module constant 'docs/DESIGN.md'; read for DOC_HEADINGS ({{doc:…}} targets), used for their anchors, and opened by default in chapter 12's design records.",
+   "hash": "8ad992f2f2fc"
+  },
   "tools/docs/build_guide.py::GLOSSARY": {
    "text": "GovOS's own terms explained (exam record, provenance, VERIFIED, superseded, the admin guard and so on), shown in chapter 2.",
    "tech": "List of (term, meaning-in-Markdown) pairs rendered with md_inline.",
@@ -10873,8 +10933,8 @@
   },
   "tools/docs/build_guide.py::build": {
    "text": "Assembles the whole guide: reads the code, indexes every declaration for links, writes the twelve chapters, and returns the finished page with its counts.",
-   "tech": "Scans the five frontend files and every non-test Python file, routes, tables, tests, checks, storage keys and API calls; indexes REF_INDEX and DOC_HEADINGS; renders chapters 1-12 (guide_text STORY, words, start, architecture, flows with FIGURE_STEPS, exam page, frontend, backend, API, data, tests, files and design records); puts the stamp in stats so it stays out of the content hash.",
-   "hash": "6af32dff4ada"
+   "tech": "Scans the five frontend files and every non-test Python file, routes, tables, tests, checks, storage keys and API calls; indexes REF_INDEX and DOC_HEADINGS (the headings of DESIGN_DOC); renders chapters 1-12 (guide_text STORY, words, start, architecture, flows with FIGURE_STEPS, exam page, frontend, backend, API, data, tests, files and design records); puts the stamp in stats so it stays out of the content hash. Chapter 12 opens DESIGN_DOC first.",
+   "hash": "e4666aca0f05"
   },
   "tools/docs/build_guide.py::clean_comment": {
    "text": "Strips comment markers (//, /*, *) from the lines written above a declaration, leaving the plain words.",
@@ -10998,8 +11058,8 @@
   },
   "tools/docs/build_guide.py::rich": {
    "text": "Turns the hand-written chapter's light markup into page HTML: paragraphs, lists, bold, code, and links into the reference and the design notes. A link to something that does not exist is reported, not silently printed.",
-   "tech": "Splits on blank lines; '- ' blocks become <ul>. [[name]] -> link to REF_INDEX[name] (else <code> and a WARNINGS entry); {{doc:Heading}} -> link to that CLAUDE.md heading's anchor (warned if not in DOC_HEADINGS). Placeholders \\x01N\\x01 protect the links through md_inline.",
-   "hash": "dd667421a9f3"
+   "tech": "Splits on blank lines; '- ' blocks become <ul>. [[name]] -> link to REF_INDEX[name] (else <code> and a WARNINGS entry); {{doc:Heading}} -> link to that docs/DESIGN.md heading's anchor (warned if not in DOC_HEADINGS). Placeholders \\x01N\\x01 protect the links through md_inline.",
+   "hash": "c27cf9b17262"
   },
   "tools/docs/build_guide.py::route_words": {
    "text": "The one-line description of a route in the API table: its handler's plain explanation if one is written, otherwise the handler's docstring.",
@@ -11178,8 +11238,8 @@
   },
   "tools/exam_authoring/emit.py::_resources": {
    "text": "Writes the resource-library links for the exam: the official notice PDF and up to 12 official question papers. Only links are written, never copies of the documents, following GovOS's 'link, don't store' rule.",
-   "tech": "If 'notice' is usable with a citation, emits an OFFICIAL_PDF / DIRECT_PDF resource (subject 'Official Gazette', linkVerifiedDate from the citation). If 'officialPapers' is usable, emits up to 12 entries sorted by label (title = text after 'paper::', subject 'Previous Year Papers'). Each carries provenance. Returns '[]' when there are none.",
-   "hash": "064508fb330c"
+   "tech": "If 'notice' is usable with a citation, emits an OFFICIAL_PDF / DIRECT_PDF resource (subject 'Official Gazette', linkVerifiedDate from the citation). If 'officialPapers' is usable, emits up to 12 entries sorted by label (title = text after 'paper::', subject 'Previous Year Papers'). Each carries provenance. Returns '[]' when there are none. (The rule is in docs/DESIGN.md.)",
+   "hash": "d62cf9debe5c"
   },
   "tools/exam_authoring/emit.py::classification_of": {
    "text": "Reads the 'Group A' or 'Group B' classification that the authority printed beside a service's name. If no Group is printed (as with IAS, IFS and IPS in UPSC notices), it returns nothing rather than filling it in from general knowledge.",
@@ -11188,8 +11248,8 @@
   },
   "tools/exam_authoring/emit.py::header": {
    "text": "Writes a comment block placed above the generated exam entry that states exactly which sources were read, what was found, what needs review, what the authority does not publish, what the tool failed to extract, and which posts were left out because no Group was printed.",
-   "tech": "Takes the record and a report dict (from verify.report). Lists rec.sources_read, report['found'], and when present needsReview, notPublished and notExtracted; re-runs _posts to list the skipped posts with instructions to add them by hand. Ends with a note that empty arrays mean unauthored, not zero. Returns the '/** ... */' string.",
-   "hash": "8a2734f5cebc"
+   "tech": "Takes the record and a report dict (from verify.report). Lists rec.sources_read, report['found'], and when present needsReview, notPublished and notExtracted; re-runs _posts to list the skipped posts with instructions to add them by hand. Ends with a note that empty arrays mean unauthored, not zero. Returns the '/** ... */' string. Points readers at docs/DESIGN.md on the provenance chain.",
+   "hash": "7532ea2cb386"
   },
   "tools/exam_authoring/emit.py::render_exam": {
    "text": "Produces the complete TypeScript entry for one exam (the shape the app's data file uses), from the record gathered from the authority's documents. Anything that could not be sourced is written as empty, so the app shows it as not yet authored instead of showing invented content.",

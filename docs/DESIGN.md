@@ -231,6 +231,15 @@ overclaiming, and the rule now:
   printed without a day is never counted down to. The text uses the milestone's own `label` and the
   authority's name — not SSC's "Tier 1 City Intimation", "Computer Based Test" or "cut-off marks announced".
   Two dates of one type (Prelims and Mains) no longer share an alert id.
+- **An alert names only the channel that delivered it: the bell.** GovOS has no sender for email or WhatsApp, and
+  pushes only the sample alert. Every reminder used to read "Sent via" each channel the candidate switched on, and
+  the preferences dialog "verified" a WhatsApp number with an on-screen code (any number passed with 1234). Those two
+  channels now say they are not available.
+  The sample alert lists a desktop notification only when one was shown (`showTestDesktopNotification`: push on,
+  permission granted, the browser accepted it); it used to list one whenever push was switched on.
+- **No one is signed in, so no one is named.** The header menu used to greet every visitor as one named
+  "Administrator" with "Full Platform & Engine Privileges" and "SQLite 3 Active"; it is now "My GovOS" and says
+  GovOS has no sign-in and where the candidate's things are kept.
 - **The exam badge counts.** `ExamVerifiedBadge` says "Officially verified" only when every displayed date and
   post is VERIFIED by its own evidence; otherwise "N of M facts officially verified"; an exam with no dates or
   posts gets no badge (0 of 0 is not verified). It used to need only that none was contradicted.
@@ -250,8 +259,22 @@ for `|| ALL_EXAMS[0]`, `|| 2025`, "Link verified"), the 1b banner cases in `exam
 `EvidenceBoundaryTests` in `test_authority_discovery.py`, and the ownership cases in `test_resource_additions.py`.
 
 ### Persistence: nothing the candidate saved is silently lost
-localStorage is the source of truth and SQLite its copy; there is no Firebase path (the dependency in
-`package-lock.json` is imported by nothing). Every defect below was reproduced on a scratch database first.
+localStorage is the source of truth and SQLite its copy; there is no Firebase path (the stale `firebase` entry and
+its 84 transitive packages were pruned from `package-lock.json` on 2026-12-05). Every defect below was reproduced
+on a scratch database first.
+
+- **A save the browser refuses is never shown as made.** `writeStored` is the one write path for what the candidate
+  does (tracked exams, ticks, plan, goals, modules, bookmarks, checklist, profile, preferences, the report queue).
+  On refusal it returns false and fires `STORAGE_REFUSED_EVENT` on `window`; the shell shows one notice. A refused
+  track leaves the list as it was and sends nothing to the server (the button used to read "Tracking", the server
+  was told, and the next start reconciled the server back, so the track was lost on both sides). A report neither
+  delivered nor queued says "Report Not Sent" and stays open with the text, instead of "Will Sync Shortly".
+- **The eligibility form is the candidate's own.** `EligibilityCalculator` opens on `storageService.getProfile()`,
+  else empty, and saves edits (`saveProfile`, after typing pauses). It used to open on an invented candidate (born
+  2001-05-15, B.Tech, Telangana) and nothing typed was kept. No date of birth makes age `UNKNOWN`, never age 0.
+- **The preferences dialog edits the preferences as they stand** each time it opens (it copied the shell's local
+  defaults once at mount, so Save could overwrite the server's preferences adopted later), and reports a refused
+  save instead of "saved successfully".
 
 - **One merge rule for an attempt** (`_merge_attempt`, both `POST /mock-attempts` and `sync-all`): an attempt
   id is one submitted attempt, so a later payload may add or correct, never erase. A details entry (paper,
@@ -505,8 +528,8 @@ Four candidate-facing gaps on TGPSC, each fixed for every machine-read exam:
      (`ssc.gov.in/api/general-website/portal/notice-boards` with the site's own attribute list;
      attachments become `ssc.gov.in/api/attachment/<path>` links). Shown as a "Latest from SSC's
      notice board" shelf in section 12 Official Links (`OfficialNoticeBoards`; it used to sit at
-     the top of the library, but a notice is not study material), CGL-filtered by headline with an
-     "All SSC notices" toggle. Official by construction — it is SSC's board — so it carries a
+     the top of the library, but a notice is not study material), for the exams `LIVE_NOTICE_BOARDS` lists,
+     CGL-filtered by headline with an "All SSC notices" toggle. Official by construction — it is SSC's board — so it carries a
      LIVE · OFFICIAL badge and the fetch time. Cached 6 h.
   2. **Channel uploads** from each YouTube channel's public Atom feed
      (`youtube.com/feeds/videos.xml?channel_id=UC…`, no API key). The three newest appear on
@@ -713,7 +736,8 @@ for SSC moved into the SSC record, and the UPSC record supplies its own:
   `tools/exam_authoring/adapters/upsc.py` still reads the old `/examinations/active-exams` and does not
   work against the new site.
 - `EligibilityCalculator` takes `exam` (main passes `liveExam`); the JSO and physical
-  checks appear only where the exam has such posts.
+  checks appear only where the exam has such posts. It opens on the candidate's saved profile, else empty (see
+  Persistence).
 - **The practice bank belongs to one exam.** `PRACTICE_BANK_EXAM_ID` in `data.ts` is SSC
   CGL; `PracticeEngine` offers the shift papers, sectionals and drills only there and shows
   an honest empty state pointing other exams at their official papers in Resources. The test
@@ -1531,7 +1555,10 @@ and `npm run check:frontend` — **change one and the table, never one alone**. 
 assistant text counts learning entries only.
 
 `ExamCalendar` is **time-aware and self-updating**. `relativeWhen(dateTimeStr, now)` turns a
-milestone into "in 16 days" / "today" / "3 days ago", and a one-minute interval re-reads the
+milestone into "in 16 days" / "today" / "3 days ago". **Every countdown counts calendar days** with
+`calendarDaysBetween` (services.ts): `relativeWhen`, `nextMilestoneOf` (My Exams, home), `daysToApplicationClose`
+and `studyPlanDefaultDays`. They used to round differently (up, nearest), so one deadline read "7 days" on My Exams
+and "6 days" on the timeline. A one-minute interval re-reads the
 clock, so a deadline moves from tomorrow to today to done with the page open. My Exam
 Timeline shows only what is still ahead, with a NEXT banner and countdown on the nearest
 milestone and completed ones behind a "Show N completed" toggle; when everything has passed
@@ -1635,6 +1662,17 @@ GovOS keeps adding exams, so a fix is a data-driven rule or it is not done. Befo
   engineering got drawings of their own); the hero chips open each held exam. It used to be five hand-written cards
   (one an exam GovOS does not hold, RRB NTPC) found by `id.includes(...)`. `namedResourceAnswer` ignores the words that
   only name the exam (its code, its authority's acronym): "syllabus for ibps po" no longer hands over the IBPS notice.
+- **A live notice board is on record, not read off the id.** `OfficialNoticeBoards` takes the exam's board from
+  `LIVE_NOTICE_BOARDS` (data.ts, by exam id: SSC CGL's notice board, the CSE's examination pages) through
+  `liveNoticeBoardOf`; the board's exam name (`scopeLabel`) fills its heading, chip and empty states. It used to
+  test `exam.id.includes('ssc')` / `includes('upsc')`, so the synthetic exam (`exam-zssc-…`) would have been shown
+  SSC CGL's board. The sample alert from the preferences dialog names no exam (`examId: ''`) and has no Take Action;
+  it named SSC CGL, which Take Action then opened for every candidate.
+- **A cut-off column names only what the record states.** The two-stage cut-off table's first column says
+  "(of N)" only for a stage with at most one section. It used to guess that a multi-section first stage's
+  cut-off was on its first section ("General Studies Paper-I, of 200"), with SSC CGL excluded by id; the CSE's
+  rows carry that basis in their own evidence (2025: "Cut off marks on the basis of GS Paper-I only"), not in
+  the header.
 - **The proof is `future_exam_check.ts`.** It runs an invented exam (`future_exam_fixture.ts`, typed
   against `Exam` by `check:frontend`) through the unchanged assistant, banners, exam page and paper rules,
   checks no other exam's words or evidence reach it, and scans the functions above for exam ids,
@@ -1642,7 +1680,8 @@ GovOS keeps adding exams, so a fix is a data-driven rule or it is not done. Befo
 
 Still exam-keyed by design, not by accident: `PRACTICE_ENGINES` (an interactive engine is registered by
 id; an unregistered exam gets `UnavailablePracticeEngine` plus its own pattern), `PRACTICE_BANK_EXAM_ID`
-(the authored bank is SSC's), SSC's bespoke application simulator, and `RESULT_SCHEMES` (the CSE's
+(the authored bank is SSC's), SSC's bespoke application simulator, `LIVE_NOTICE_BOARDS` (the boards the
+server reads), and `RESULT_SCHEMES` (the CSE's
 three-stage result engine and the IBPS PO scorecard fields). The scorecard reader in `app.py`
 (`/api/results/parse`) still extracts SSC-, UPSC- and IBPS-named fields; the frontend keeps only the
 fields the exam's own record declares, so they cannot surface on another exam.
@@ -1871,7 +1910,7 @@ or the content, and adds no dependency.
   inside (keying the wrapper would have reset component state). One-shot animations use `backwards` fill, so no
   transform lingers to become a containing block for fixed-position children.
 - **Hero** — `SplitWords` springs the title in word by word (88 ms stagger, elastic), then the eyebrow, paragraph,
-  search, chips and CTAs rise (`.hero-in`, `--hi`); the illustration opens with a clip-path ellipse and drifts on a
+  search, chips and CTAs rise (`--hi`); the illustration opens with a clip-path ellipse and drifts on a
   CSS scroll timeline (no script). `JiggleLabel` makes a CTA's letters squash and spring on hover/focus. Split text
   keeps one `.sr-only` copy for screen readers.
 - **Buttons** squash fast and recover with overshoot (`scale` plus its exact inverse `transform`); interactive cards
@@ -1893,8 +1932,8 @@ or the content, and adds no dependency.
   (`GovOSMark`), its own content, and Google fonts. Five authority **tones** (`.pass-ink|saffron|jade|plum|tide`)
   picked by `passToneOf(authorityName)` now map to violet / yellow / pale green / pale pink / pale blue, each setting
   `--tone-fg` (white on violet, black on the rest); every component placed on a tone reads `--tone-fg`.
-- **Dawn — GovOS's own colours over that composition** (`index.html`, the "DAWN" block, last before reduced
-  motion): a navy sky (`--d-navy`), a saffron sun rising over marigold and saffron hills, India green, coral and sky
+- **Dawn — GovOS's own colours over that composition** (`index.html`, the "DAWN" block; the ROAD TO THE GATE,
+  SUNRISE, THE JOURNEY, THE DECK and CHOOSE FROM blocks follow it, then reduced motion): a navy sky (`--d-navy`), a saffron sun rising over marigold and saffron hills, India green, coral and sky
   blue, on cream paper — the morning of "Exams today. A better tomorrow." The reference's palette is no longer used;
   its composition and motion are. Tones: navy / marigold / pale green / pale coral / pale sky.
 - **The bar blends into what is under it.** `Header` samples the colour beneath its bottom edge (at most ~10 reads a
@@ -1981,10 +2020,16 @@ from the user's mockup (white cards on `#f4f7fb`, blue `--primary: #2f6bff`, sof
 `.stepper`, `.corrigendum-bar`, `.animate-fade-in`, `.trick-card-animated` all still exist.
 New surface tokens: `--surface-2` / `--surface-3` (tinted insets), `--primary-soft`,
 `--emerald-soft`, `--amber-soft`, `--rose-soft`. New layout classes for the mockup: `.topbar`,
-`.nav-link(.active|.subtle)`, `.avatar`, `.icon-btn`, `.hero`, `.hero-art`, `.search-bar`,
-`.chip`, `.feature-grid`/`.feature-card`, `.quote-strip`, `.exam-layout`, `.side-nav`,
+`.nav-link(.active)`, `.icon-btn`, `.chip`, `.exam-layout`, `.side-nav`,
 `.side-link(.active|.minor)`, `.side-heading`, `.stat-tile`, `.exam-logo`, `.exam-banner`,
 `.info-row`/`.info-icon`.
+
+**Rules that match nothing are removed** (2026-12-05): 211 rules (the first hero, `.search-bar`, `.avatar`,
+`.feature-*`, `.quote-strip`, `.stepper`/`.step-*`, `.taxonomy-*`, the `cine-*` hero, `pass-*` cards, `club-book*`/
+`club-card*`/`club-cover*`, `sky-pin*`) and the 14 keyframes only they used, after a browser sweep of every view and
+every section of five exams at desktop and mobile width found no element any of their selectors match. Declarations
+that later layers override (CLUB → DAWN chiefly) are still there: folding them needs a visual comparison. The
+Evidence button and the home journey links are at least 24 px tall (32 px on a touch screen).
 
 **Inline colours were re-mapped, not rewritten.** The scratchpad `p24_light_colors.py`
 walked every `style={{…}}` block and mapped literals that only made sense on near-black:

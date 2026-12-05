@@ -1673,16 +1673,6 @@ export interface SourceHealthLog {
   newValue?: string;
 }
 
-export interface UserReport {
-  id: string;
-  entityType: string;
-  entityId: string;
-  issueCategory: 'WRONG_ELIGIBILITY' | 'OUTDATED_DATE' | 'BROKEN_LINK' | 'INCORRECT_QUESTION';
-  description: string;
-  createdAt: string;
-  adminStatus: 'PENDING' | 'RESOLVED' | 'REJECTED';
-}
-
 // --- Notification & Timeline Types ---
 
 export type NotificationChannel = 'IN_APP' | 'PUSH' | 'EMAIL' | 'WHATSAPP';
@@ -1741,12 +1731,18 @@ export interface CandidateNotification {
   isRead: boolean;
 }
 
-export interface TrackedExamRecord {
-  examId: string;
-  trackedAt: string;
-}
-
 // --- Live resources (server-refreshed, cached in SQLite) --------------------------------
+
+/**
+ * An authority's live board that GovOS's server reads for one exam (`LIVE_NOTICE_BOARDS` in data.ts).
+ * `board` names the server's reader, `scope` its filter for this exam, `scopeLabel` the exam's name in that
+ * filter's terms. An exam with no entry has no live board: nothing is inferred from its id.
+ */
+export interface LiveNoticeBoard {
+  board: 'SSC_NOTICE_BOARD' | 'UPSC_EXAMINATION_PAGES';
+  scope: 'cgl' | 'cse';
+  scopeLabel: string;
+}
 
 /** One attachment on an SSC notice-board entry, as an absolute link on ssc.gov.in. */
 export interface SscNoticeFile {

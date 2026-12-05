@@ -156,9 +156,21 @@ check('questions are asked only where a rule reads them', qualificationQuestions
 }
 
 // ======================================================================= 3. what the candidate sees
-// Eligibility: the calculator on the future exam (its default profile is a B.Tech graduate).
+// Eligibility: the calculator opens empty -- never on an invented candidate -- and decides nothing.
 {
+  localStorage.removeItem('govos_candidate_profile');
   const html = renderToString(React.createElement(EligibilityCalculator as any, { exam: FUTURE, onSelectExam() {}, onOpenProvenanceModal() {} }));
+  const states = [...html.matchAll(/data-post-state="([^"]*)"/g)].map(m => m[1]);
+  check('UI: with no saved details the calculator rules no post in or out', states.length > 0 && states.every(s => s === 'NOT_DETERMINED'), states.join());
+  check('UI: no date of birth is no age, not "Underage: 0 yrs"', !/Underage: 0 yrs/.test(flat(html)));
+}
+// Eligibility: the calculator on the future exam, for a candidate who saved a B.Tech in Computer Science.
+{
+  localStorage.setItem('govos_candidate_profile', JSON.stringify({ dateOfBirth: '2001-05-15', degree: 'B.Tech', branch: 'Computer Science', percentage: 75,
+    category: 'GENERAL', gender: 'Male', domicileState: 'Telangana', nationality: 'INDIAN', mathsIn12thWith60Percent: true, statisticsInDegree: false,
+    physicalFitnessDeclared: true, colorBlind: false }));
+  const html = renderToString(React.createElement(EligibilityCalculator as any, { exam: FUTURE, onSelectExam() {}, onOpenProvenanceModal() {} }));
+  localStorage.removeItem('govos_candidate_profile');
   const states = Object.fromEntries((html.match(/data-post-state="[^"]*"[^>]*>[\s\S]*?<h4[^>]*>([^<]*)</g) || [])
     .map(m => [m.replace(/[\s\S]*<h4[^>]*>/, '').replace(/<$/, '').trim(), (m.match(/data-post-state="([^"]*)"/) || [])[1]]));
   const text = flat(html);

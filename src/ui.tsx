@@ -19,7 +19,6 @@ import {
   Ban,
   BarChart2,
   Bell,
-  BellOff,
   Bookmark,
   BookOpen,
   Bot,
@@ -50,7 +49,6 @@ import {
   Globe,
   HelpCircle,
   Home,
-  Image as ImageIcon,
   Info,
   Keyboard,
   Layers,
@@ -75,13 +73,11 @@ import {
   Settings,
   Share2,
   ShieldCheck,
-  Sliders,
   Smartphone,
   Sparkles,
   Square,
   Star,
   Target,
-  Terminal,
   Trash2,
   TrendingUp,
   Upload,
@@ -89,7 +85,6 @@ import {
   UserCheck,
   X,
   XCircle,
-  Youtube,
   Zap
 } from 'lucide-react';
 import {
@@ -117,23 +112,19 @@ import {
   EvidenceType,
   EligibilityDiagnostic,
   Exam,
+  LiveNoticeBoard,
   ExamDayChecklistItem,
   ExamPatternNode,
   ExamSyllabusNode,
   ExamAnswerKey,
-  ExamOfficialPaper,
   ExamQualificationLevel,
-  ExcludedModule,
-  InAppChapter,
   NotificationEventType,
   NotificationPreference,
   PostStudyPath,
-  PracticeQuestion,
   RequirementProvenanceType,
   ResourceItem,
   RoadmapTrack,
   SourceHealthLog,
-  StudyModuleRequirement,
   UserProfile,
   ChannelUploadFeed,
   ImportantDate,
@@ -155,7 +146,6 @@ import {
   DiscoveryProfile,
   DiscoveryProfileField,
   DiscoveryResult,
-  DiscoveryExamResult,
   DiscoveryVerdict,
   ResourceRole,
   DiscoveredSources,
@@ -167,10 +157,7 @@ import {
 import {
   ALL_EXAMS,
   ALL_POST_STUDY_PATHS,
-  COMPUTER_TEMPLATES,
   CustomTestConfig,
-  ENGLISH_TEMPLATES,
-  GA_TEMPLATES,
   generateCustomMockTest,
   getPostStudyPath,
   MockPaper,
@@ -180,10 +167,9 @@ import {
   SSC_NOTICE_URL,
   SSC_TIER1_MARKING,
   parseTestRequest,
-  QUANT_TEMPLATES,
-  REASONING_TEMPLATES,
   SSC_CGL_EXAM,
   PRACTICE_BANK_EXAM_ID,
+  LIVE_NOTICE_BOARDS,
   officialQuestionsForExam,
   UPSC_CSE_EXAM,
   IBPS_PO_EXAM,
@@ -201,7 +187,6 @@ import {
   buildChatContext,
   conversationService,
   canonicalExamId,
-  adminHeaders,
   adminToken,
   claudeService,
   researchService,
@@ -223,10 +208,11 @@ import {
   matchCutoffRow,
   getExamCycle,
   INTERACTION_WEIGHTS,
-  INTERACTION_HALF_LIVES_HOURS,
   SIGNAL_STRENGTH_MULTIPLIER,
-  RECOMMENDATION_HALF_LIFE_HOURS,
   statedWhen,
+  calendarDaysBetween,
+  reportsService,
+  writeStored,
   type StudyPlanPrefs
 } from './services';
 
@@ -1101,7 +1087,9 @@ export const Header: React.FC<HeaderProps> = ({
         <div style={{ position: 'relative' }} ref={profileMenuRef}>
           <button
             onClick={() => setIsProfileOpen(prev => !prev)}
-            title="Admin Profile — Sainath (Administrator)"
+            title="Your tracked exams, eligibility and the Trust Panel"
+            aria-haspopup="menu"
+            aria-expanded={isProfileOpen}
             style={{
               display: 'inline-flex',
               alignItems: 'center',
@@ -1128,26 +1116,16 @@ export const Header: React.FC<HeaderProps> = ({
               justifyContent: 'center',
               position: 'relative'
             }}>
-              S
-              <span style={{
-                position: 'absolute',
-                bottom: '0',
-                right: '0',
-                width: '8px',
-                height: '8px',
-                background: '#10b981',
-                borderRadius: '50%',
-                border: '1.5px solid #fff'
-              }} title="Active Admin" />
+              <UserCheck size={16} aria-hidden="true" />
             </div>
-            <span className="profile-name" style={{ fontSize: '0.88rem', fontWeight: 600, color: '#1e293b' }}>Hi, Sainath</span>
+            <span className="profile-name" style={{ fontSize: '0.88rem', fontWeight: 600, color: '#1e293b' }}>My GovOS</span>
             <ChevronDown size={14} color="#63738a" style={{ transform: isProfileOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s ease' }} />
           </button>
 
           {/* Anchored Profile Dropdown Menu */}
           {isProfileOpen && (
             <div
-              className="animate-fade-in"
+              className="animate-fade-in profile-menu"
               style={{
                 position: 'absolute',
                 top: 'calc(100% + 10px)',
@@ -1165,8 +1143,8 @@ export const Header: React.FC<HeaderProps> = ({
             >
               {/* Header inside dropdown */}
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
-                <span className="badge badge-verified" style={{ fontSize: '0.7rem' }}>
-                  <ShieldCheck size={13} /> Official Admin Session
+                <span style={{ fontSize: '0.8rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+                  My GovOS
                 </span>
                 <button
                   onClick={() => setIsProfileOpen(false)}
@@ -1177,83 +1155,17 @@ export const Header: React.FC<HeaderProps> = ({
                 </button>
               </div>
 
-              {/* User Identity Card */}
-              <div style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '14px',
-                padding: '14px 16px',
-                background: 'linear-gradient(135deg, #f0f6ff 0%, #ffffff 100%)',
-                border: '1px solid var(--border-color)',
-                borderRadius: '16px',
-                marginBottom: '14px'
-              }}>
-                <div style={{
-                  position: 'relative',
-                  width: '48px',
-                  height: '48px',
-                  borderRadius: '50%',
-                  background: 'var(--primary)',
-                  color: '#fff',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: '1.25rem',
-                  fontWeight: 800,
-                  boxShadow: 'var(--shadow-glow)',
-                  flexShrink: 0
-                }}>
-                  S
-                  <span style={{
-                    position: 'absolute',
-                    bottom: '0',
-                    right: '0',
-                    width: '12px',
-                    height: '12px',
-                    background: '#10b981',
-                    borderRadius: '50%',
-                    border: '2px solid #fff'
-                  }} title="Active" />
-                </div>
+              {/* GovOS has no sign-in. This menu used to show one person's name, an "Administrator" role, "Full
+                  Platform & Engine Privileges" and "SQLite 3 Active" to every candidate -- none of it true for them. */}
+              <p style={{ margin: '0 0 14px', fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                GovOS has no sign-in. Your tracked exams, progress and details are kept in this browser, with a copy on the GovOS server when it can be reached.
+              </p>
 
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800, color: 'var(--text-primary)' }}>
-                      Sainath
-                    </h3>
-                    <span className="badge badge-demo" style={{ fontSize: '0.62rem', padding: '1px 7px' }}>
-                      ADMIN
-                    </span>
-                  </div>
-                  <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: '1px' }}>
-                    admin@govos.in · System Administrator
-                  </div>
-                  <div style={{ fontSize: '0.72rem', color: 'var(--emerald)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '4px', marginTop: '3px' }}>
-                    <CheckCircle2 size={11} /> Full Platform & Engine Privileges
-                  </div>
-                </div>
-              </div>
-
-              {/* Quick Specs */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '8px', marginBottom: '14px' }}>
-                <div style={{ padding: '8px 10px', background: '#fafcff', border: '1px solid var(--border-color)', borderRadius: '10px' }}>
-                  <div style={{ fontSize: '0.66rem', color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase' }}>Current Role</div>
-                  <div style={{ fontSize: '0.82rem', fontWeight: 800, color: 'var(--text-primary)', marginTop: '2px', display: 'flex', alignItems: 'center', gap: '5px' }}>
-                    <Lock size={12} color="var(--primary)" /> Administrator
-                  </div>
-                </div>
-                <div style={{ padding: '8px 10px', background: '#fafcff', border: '1px solid var(--border-color)', borderRadius: '10px' }}>
-                  <div style={{ fontSize: '0.66rem', color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase' }}>Database Sync</div>
-                  <div style={{ fontSize: '0.82rem', fontWeight: 800, color: 'var(--text-primary)', marginTop: '2px', display: 'flex', alignItems: 'center', gap: '5px' }}>
-                    <Database size={12} color="var(--emerald)" /> SQLite 3 Active
-                  </div>
-                </div>
-              </div>
 
               {/* Navigation Actions */}
               <div style={{ marginBottom: '12px' }}>
                 <div style={{ fontSize: '0.68rem', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '8px' }}>
-                  Administrative Actions & Navigation
+                  Go to
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                   <button
@@ -1312,7 +1224,7 @@ export const Header: React.FC<HeaderProps> = ({
 
               {/* Footer */}
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: '10px', borderTop: '1px solid var(--border-color)' }}>
-                <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>GovOS Administrator Active</span>
+                <span />
                 <button className="btn btn-secondary" onClick={() => setIsProfileOpen(false)} style={{ fontSize: '0.78rem', padding: '5px 12px' }}>
                   Close
                 </button>
@@ -1472,7 +1384,7 @@ export const ExamDiscovery: React.FC<ExamDiscoveryProps> = ({ exams, onSelectExa
   const yesNo = (field: keyof typeof DISCOVERY_FOLLOW_UPS) => (
     <div key={field}>
       <label style={labelStyle}>{DISCOVERY_FOLLOW_UPS[field].label}</label>
-      <select style={selectStyle} value={profile[field] === undefined ? '' : profile[field] ? 'yes' : 'no'}
+      <select aria-label={DISCOVERY_FOLLOW_UPS[field].label} style={selectStyle} value={profile[field] === undefined ? '' : profile[field] ? 'yes' : 'no'}
         onChange={e => set(field, e.target.value === '' ? undefined : e.target.value === 'yes')}>
         <option value="">Not answered</option>
         <option value="yes">Yes</option>
@@ -1494,12 +1406,12 @@ export const ExamDiscovery: React.FC<ExamDiscoveryProps> = ({ exams, onSelectExa
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(220px, 100%), 1fr))', gap: '14px' }}>
         <div>
           <label style={labelStyle}>Date of birth</label>
-          <input type="date" style={selectStyle} value={profile.dateOfBirth || ''} onChange={e => set('dateOfBirth', e.target.value || undefined)} />
+          <input type="date" aria-label="Date of birth" style={selectStyle} value={profile.dateOfBirth || ''} onChange={e => set('dateOfBirth', e.target.value || undefined)} />
           <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: '4px' }}>Why we ask: your age on each exam's own cut-off date is checked against each post's limit.</div>
         </div>
         <div>
           <label style={labelStyle}>Category</label>
-          <select style={selectStyle} value={profile.category || ''} onChange={e => set('category', (e.target.value || undefined) as DiscoveryProfile['category'])}>
+          <select aria-label="Category" style={selectStyle} value={profile.category || ''} onChange={e => set('category', (e.target.value || undefined) as DiscoveryProfile['category'])}>
             <option value="">Not sure yet</option>
             {(['GENERAL', 'EWS', 'OBC', 'SC', 'ST', 'PwBD'] as const).map(c => <option key={c} value={c}>{c}</option>)}
           </select>
@@ -1507,7 +1419,7 @@ export const ExamDiscovery: React.FC<ExamDiscoveryProps> = ({ exams, onSelectExa
         </div>
         <div>
           <label style={labelStyle}>Highest qualification</label>
-          <select style={selectStyle} value={profile.degree || ''} onChange={e => set('degree', e.target.value || undefined)}>
+          <select aria-label="Highest qualification" style={selectStyle} value={profile.degree || ''} onChange={e => set('degree', e.target.value || undefined)}>
             <option value="">Not answered</option>
             <option value="Below Class 12">Below Class 12</option>
             <option value="Class 12 (Intermediate)">Class 12 (Intermediate)</option>
@@ -1652,7 +1564,7 @@ export function nextMilestoneOf(exam: Exam, now: number = Date.now()): { label: 
   return {
     label: upcoming.d.label,
     when: statedWhen(upcoming.d),
-    days: exact ? Math.max(0, Math.ceil((upcoming.at - now) / 86400000)) : null
+    days: exact ? Math.max(0, calendarDaysBetween(now, upcoming.at)) : null
   };
 }
 
@@ -2848,14 +2760,14 @@ export const ExamFinder: React.FC<ExamFinderProps> = ({
             <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '4px 12px', borderRadius: '999px', background: 'rgba(99, 102, 241, 0.15)', border: '1px solid rgba(99, 102, 241, 0.3)', marginBottom: '10px' }}>
               <Sparkles size={14} color="#4f46e5" />
               <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#4f46e5', letterSpacing: '0.04em', textTransform: 'uppercase' }}>
-                AI Behavioral Recommendation Engine · Time-Aware Multi-Tier Decay (Inspired by Time-Decayed BPR Principles)
+                From your activity in this browser
               </span>
             </div>
             <h3 style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-primary)', margin: '0 0 6px' }}>
               Recommended for You 🎯
             </h3>
             <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', margin: '0 0 8px', maxWidth: '680px' }}>
-              Personalized recommendations based on your real-time actions — searched queries, viewed guides, bookmarked notifications, and syllabus reading sessions with multi-tiered time decay and commitment signal weights.
+              Ranked from what you have searched, opened, tracked and read in GovOS, with recent activity counting more. A recommendation says nothing about eligibility: each exam's own page checks that.
             </p>
             <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '0.78rem', color: '#63738a', background: 'var(--surface-2)', padding: '5px 12px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--surface-2)', marginBottom: '4px' }}>
               <Info size={13} color="#4f46e5" />
@@ -2923,7 +2835,7 @@ export const ExamFinder: React.FC<ExamFinderProps> = ({
                       }}
                     >
                       <Sparkles size={12} />
-                      {matchPercent}% Match
+                      {matchPercent}% activity match
                     </span>
 
                     <span
@@ -3216,6 +3128,7 @@ export const ExamFinder: React.FC<ExamFinderProps> = ({
               1. I am a... (Qualification)
             </label>
             <select 
+              aria-label="I am a (qualification)"
               value={selectedPersona} 
               onChange={(e) => setSelectedPersona(e.target.value)}
               style={{
@@ -3240,6 +3153,7 @@ export const ExamFinder: React.FC<ExamFinderProps> = ({
               2. What do you want? (Field)
             </label>
             <select 
+              aria-label="What do you want (field)"
               value={selectedInterest} 
               onChange={(e) => setSelectedInterest(e.target.value)}
               style={{
@@ -3265,6 +3179,7 @@ export const ExamFinder: React.FC<ExamFinderProps> = ({
           <Search size={20} color="var(--text-muted)" style={{ position: 'absolute', left: '16px', top: '50%', transform: 'translateY(-50%)' }} />
           <input 
             type="text"
+            aria-label="Search exam title or authority"
             placeholder="Search exam title or authority e.g. SSC CGL, UPSC, IBPS..."
             value={searchQuery}
             onChange={(e) => handleSearchChange(e.target.value)}
@@ -3446,20 +3361,24 @@ export const EligibilityCalculator: React.FC<EligibilityCalculatorProps> = ({
   onOpenProvenanceModal,
   exam = SSC_CGL_EXAM
 }) => {
-  const [profile, setProfile] = useState<UserProfile>({
-    dateOfBirth: '2001-05-15',
-    degree: 'B.Tech',
-    branch: 'Computer Science',
-    percentage: 75,
+  // The candidate's own saved details, else an empty form. It used to open on an invented candidate (born
+  // 2001-05-15, B.Tech, Telangana), so "Eligible posts" was shown for nobody, and nothing typed was ever kept.
+  const [profile, setProfile] = useState<UserProfile>(() => storageService.getProfile() || {
+    dateOfBirth: '',
+    degree: '',
+    branch: '',
+    percentage: 0,
     category: 'GENERAL',
     gender: 'Male',
-    domicileState: 'Telangana',
+    domicileState: '',
     nationality: 'INDIAN',
-    mathsIn12thWith60Percent: true,
-    statisticsInDegree: false,
-    physicalFitnessDeclared: true,
-    colorBlind: false
   });
+  const profileEdited = useRef(false);
+  useEffect(() => {
+    if (!profileEdited.current) { profileEdited.current = true; return; }
+    const t = setTimeout(() => storageService.saveProfile(profile), 500);   // once typing pauses, not per key
+    return () => clearTimeout(t);
+  }, [profile]);
 
   const [postFilter, setPostFilter] = useState<'ALL' | 'ELIGIBLE' | 'INELIGIBLE' | 'UNDETERMINED' | 'PHYSICAL'>('ALL');
 
@@ -4089,7 +4008,7 @@ const MONTH_NAMES = ['', 'JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG',
 function relativeWhen(dateTimeStr: string, now: number): { text: string; isPast: boolean; days: number } {
   const time = milestoneTime(dateTimeStr);
   if (!Number.isFinite(time)) return { text: '', isPast: false, days: Number.NaN };
-  const days = Math.round((time - now) / 86400000);
+  const days = calendarDaysBetween(now, time);
   if (days === 0) return { text: 'today', isPast: time < now, days };
   if (days === 1) return { text: 'tomorrow', isPast: false, days };
   if (days === -1) return { text: 'yesterday', isPast: true, days };
@@ -6801,7 +6720,10 @@ export const AIAssistant: React.FC<AIAssistantProps> = ({ onOpenProvenanceModal,
   };
 
   const respondTo = (text: string, delayMs: number) => {
+    const askedAbout = exam.id;
     setTimeout(async () => {
+      // A reply for the exam the candidate has since left is dropped, not appended under the new exam's greeting.
+      if (chatExamId.current !== askedAbout) return;
       // Answer from the register, the conversation so far, and what the candidate has selected.
       const ctx = buildChatContext(exam, 'ASSISTANT');
       const reply = answerCandidateQuery(text, ctx);
@@ -6829,6 +6751,7 @@ export const AIAssistant: React.FC<AIAssistantProps> = ({ onOpenProvenanceModal,
       // answer or a request for the candidate's details stays deterministic: the rules are exact.
       const unplaced = reply.sourceKind === 'UNVERIFIED' || (!reply.sourceKind && !reply.verified);
       const health = unplaced ? await claudeService.healthCached() : null;
+      if (chatExamId.current !== askedAbout) return;
       if (!unplaced || !health?.ready) {
         settle(reply.text);
         setMessages(prev => [...prev, register]);
@@ -7366,20 +7289,13 @@ export const AdminVerificationPanel: React.FC<AdminVerificationPanelProps> = ({ 
   const [reports, setReports] = useState<any[]>([]);
   const [reportsStatus, setReportsStatus] = useState<'IDLE' | 'LOADING' | 'OFFLINE'>('IDLE');
 
+  const [reportError, setReportError] = useState<string | null>(null);
+
   const loadReports = async () => {
     setReportsStatus('LOADING');
-    try {
-      const res = await fetch('/api/reports');
-      if (res.ok) {
-        const data = await res.json();
-        setReports(Array.isArray(data.reports) ? data.reports : []);
-        setReportsStatus('IDLE');
-        return;
-      }
-    } catch {
-      // server unreachable
-    }
-    setReportsStatus('OFFLINE');
+    const list = await reportsService.list();
+    if (list) setReports(list);
+    setReportsStatus(list ? 'IDLE' : 'OFFLINE');
   };
 
   useEffect(() => {
@@ -7388,17 +7304,11 @@ export const AdminVerificationPanel: React.FC<AdminVerificationPanelProps> = ({ 
     }
   }, [activeTab]);
 
+  // The row changes only when the server recorded the change; a refused or failed call used to mark it done anyway.
   const handleResolveReport = async (id: number, status: 'RESOLVED' | 'REJECTED') => {
-    try {
-      await fetch(`/api/reports/${id}/status`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...adminHeaders() },
-        body: JSON.stringify({ status })
-      });
-      setReports(prev => prev.map(r => (r.id === id ? { ...r, status } : r)));
-    } catch {
-      // offline: leave the row as-is
-    }
+    const error = await reportsService.setStatus(id, status);
+    setReportError(error ? `Report #${id} was not updated. ${error}` : null);
+    if (!error) setReports(prev => prev.map(r => (r.id === id ? { ...r, status } : r)));
   };
 
   
@@ -7871,6 +7781,11 @@ export const AdminVerificationPanel: React.FC<AdminVerificationPanelProps> = ({ 
             </button>
           </div>
 
+          {reportError && (
+            <div role="alert" style={{ marginBottom: '12px', padding: '10px 14px', borderRadius: 'var(--radius-md)', background: 'var(--amber-soft)', border: '1px solid var(--border-color)', fontSize: '0.84rem', color: 'var(--text-primary)' }}>
+              {reportError}
+            </div>
+          )}
           {reportsStatus === 'OFFLINE' ? (
             <div style={{ padding: '24px', borderRadius: 'var(--radius-md)', background: 'rgba(245, 158, 11, 0.08)', border: '1px solid rgba(245, 158, 11, 0.3)', fontSize: '0.88rem', color: '#92400e' }}>
               <strong>Audit database unreachable.</strong> Start the GovOS server (<code style={{ fontFamily: 'var(--font-mono)' }}>python app.py</code>) to load the report queue from govos.db.
@@ -8568,7 +8483,7 @@ export const NotificationCenterModal: React.FC<NotificationCenterModalProps> = (
                     {/* Delivery channels pill row */}
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Sent via:</span>
+                        <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Delivered:</span>
                         {notif.channelsDelivered.map(ch => (
                           <span 
                             key={ch} 
@@ -8588,7 +8503,7 @@ export const NotificationCenterModal: React.FC<NotificationCenterModalProps> = (
                             {ch === 'PUSH' && <Bell size={10} />}
                             {ch === 'WHATSAPP' && <Smartphone size={10} />}
                             {ch === 'EMAIL' && <Mail size={10} />}
-                            {ch}
+                            {({ IN_APP: 'In GovOS', PUSH: 'Desktop notification', EMAIL: 'Email', WHATSAPP: 'WhatsApp' } as Record<string, string>)[ch] || ch}
                           </span>
                         ))}
                       </div>
@@ -8602,6 +8517,7 @@ export const NotificationCenterModal: React.FC<NotificationCenterModalProps> = (
                             Mark Read
                           </button>
                         )}
+                        {notif.examId && (
                         <button 
                           className="btn btn-primary"
                           onClick={() => {
@@ -8612,6 +8528,7 @@ export const NotificationCenterModal: React.FC<NotificationCenterModalProps> = (
                         >
                           Take Action <ArrowRight size={12} />
                         </button>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -8648,9 +8565,46 @@ interface NotificationPreferencesModalProps {
   isOpen: boolean;
   onClose: () => void;
   preferences: NotificationPreference;
-  onSavePreferences: (prefs: NotificationPreference) => void;
+  /** Resolves false when the browser refused the save. */
+  onSavePreferences: (prefs: NotificationPreference) => Promise<boolean>;
   onDispatchTestAlert: (testNotif: CandidateNotification) => void;
 }
+
+const TEST_ALERT_TITLE = '🔔 Test Notification: Multi-Channel Alert Delivery';
+
+/** Shows the sample alert as a desktop notification when push is switched on and the browser has granted it.
+ *  Answers whether one was actually shown. */
+export const showTestDesktopNotification = (pushOn: boolean): boolean => {
+  if (!pushOn || typeof Notification === 'undefined' || Notification.permission !== 'granted') return false;
+  try {
+    new Notification(TEST_ALERT_TITLE, { body: 'A sample alert from GovOS.', icon: '/favicon.ico' });
+    return true;
+  } catch (e) {
+    console.warn('Push error:', e);
+    return false;
+  }
+};
+
+/**
+ * The sample alert from the preferences dialog. It names only the channels that delivered it: the bell, and a desktop
+ * notification only when one was shown (it used to list one whenever push was switched on, granted or not). It is
+ * about no exam, so it opens none (it used to name SSC CGL, which Take Action then opened for every candidate).
+ */
+export const buildTestAlert = (pushed: boolean, now: Date = new Date()): CandidateNotification => ({
+  id: `notif-test-${now.getTime()}`,
+  examId: '',
+  examCode: 'GOVOS_TEST',
+  examTitle: 'GovOS Verified Alert Service',
+  eventType: 'APPLICATION_DEADLINE',
+  title: TEST_ALERT_TITLE,
+  message: `This is a test alert, shown in GovOS${pushed ? ' and as a desktop notification' : ''}. Deadline reminders and admit card notifications will be delivered here automatically!`,
+  channelsDelivered: pushed ? ['IN_APP', 'PUSH'] : ['IN_APP'],
+  actionType: 'EXAM_DETAIL',
+  actionPayload: { section: 2 },
+  priority: 'HIGH',
+  createdAt: now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
+  isRead: false
+});
 
 export const NotificationPreferencesModal: React.FC<NotificationPreferencesModalProps> = ({
   isOpen,
@@ -8664,15 +8618,19 @@ export const NotificationPreferencesModal: React.FC<NotificationPreferencesModal
     typeof Notification !== 'undefined' ? Notification.permission : 'default'
   );
   
-  // WhatsApp OTP verification simulation state
-  const [phoneNumber, setPhoneNumber] = useState<string>(prefs.contactInfo.phone || '');
-  const [emailAddress, setEmailAddress] = useState<string>(prefs.contactInfo.email || '');
-  const [otpSent, setOtpSent] = useState<boolean>(false);
-  const [simulatedOtp, setSimulatedOtp] = useState<string>('');
-  const [enteredOtp, setEnteredOtp] = useState<string>('');
-  const [otpError, setOtpError] = useState<string>('');
   const [saveSuccessMsg, setSaveSuccessMsg] = useState<string>('');
+  const [saveError, setSaveError] = useState<string>('');
   const [testAlertSent, setTestAlertSent] = useState<boolean>(false);
+
+  // Each opening edits the preferences as they stand now. The copy was taken once, when the shell mounted with
+  // local defaults, so the server's preferences adopted later were overwritten by Save, and edits abandoned with
+  // Close came back on the next opening.
+  useEffect(() => {
+    if (!isOpen) return;
+    setPrefs(preferences);
+    setSaveSuccessMsg('');
+    setSaveError('');
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -8695,46 +8653,12 @@ export const NotificationPreferencesModal: React.FC<NotificationPreferencesModal
     }
   };
 
-  const handleSendOtp = () => {
-    if (!phoneNumber || phoneNumber.trim().length < 10) {
-      setOtpError('Please enter a valid 10-digit mobile number.');
+  const handleSave = async () => {
+    if (!(await onSavePreferences(prefs))) {
+      setSaveError('This browser refused to save your preferences (its storage is full or blocked). Nothing was changed.');
       return;
     }
-    setOtpError('');
-    const code = Math.floor(1000 + Math.random() * 9000).toString();
-    setSimulatedOtp(code);
-    setOtpSent(true);
-  };
-
-  const handleVerifyOtp = () => {
-    if (enteredOtp === simulatedOtp || enteredOtp === '1234') {
-      setPrefs(prev => ({
-        ...prev,
-        channels: { ...prev.channels, whatsapp: true },
-        contactInfo: {
-          ...prev.contactInfo,
-          phone: phoneNumber,
-          whatsappVerified: true
-        }
-      }));
-      setOtpSent(false);
-      setOtpError('');
-    } else {
-      setOtpError('Invalid OTP code. Please enter the simulated 4-digit code shown above.');
-    }
-  };
-
-  const handleSave = () => {
-    const updated = {
-      ...prefs,
-      contactInfo: {
-        ...prefs.contactInfo,
-        email: emailAddress,
-        phone: phoneNumber
-      }
-    };
-    onSavePreferences(updated);
-    setSaveSuccessMsg('Notification preferences saved successfully!');
+    setSaveSuccessMsg('Notification preferences saved.');
     setTimeout(() => {
       setSaveSuccessMsg('');
       onClose();
@@ -8742,39 +8666,7 @@ export const NotificationPreferencesModal: React.FC<NotificationPreferencesModal
   };
 
   const handleTriggerTestAlert = () => {
-    const activeChannels = ['IN_APP' as const];
-    if (prefs.channels.browserPush) activeChannels.push('PUSH' as any);
-    if (prefs.channels.email && emailAddress) activeChannels.push('EMAIL' as any);
-    if (prefs.channels.whatsapp && prefs.contactInfo.whatsappVerified) activeChannels.push('WHATSAPP' as any);
-
-    const testNotif: CandidateNotification = {
-      id: `notif-test-${Date.now()}`,
-      examId: 'exam-ssc-cgl-2026',
-      examCode: 'GOVOS_TEST',
-      examTitle: 'GovOS Verified Alert Service',
-      eventType: 'APPLICATION_DEADLINE',
-      title: '🔔 Test Notification: Multi-Channel Alert Delivery',
-      message: `This is a verified test alert configured for your channels: ${activeChannels.join(', ')}. Deadline reminders and admit card notifications will be delivered here automatically!`,
-      channelsDelivered: activeChannels,
-      actionType: 'EXAM_DETAIL',
-      actionPayload: { section: 2 },
-      priority: 'HIGH',
-      createdAt: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
-      isRead: false
-    };
-
-    // If browser push is granted, trigger desktop notification
-    if (prefs.channels.browserPush && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-      try {
-        new Notification(testNotif.title, {
-          body: testNotif.message,
-          icon: '/favicon.ico'
-        });
-      } catch (e) {
-        console.warn('Push error:', e);
-      }
-    }
-
+    const testNotif = buildTestAlert(showTestDesktopNotification(prefs.channels.browserPush));
     onDispatchTestAlert(testNotif);
     setTestAlertSent(true);
     setTimeout(() => setTestAlertSent(false), 3000);
@@ -8877,7 +8769,7 @@ export const NotificationPreferencesModal: React.FC<NotificationPreferencesModal
                         {browserPermission === 'granted' ? 'Permission Granted' : 'Requires Permission'}
                       </span>
                     </div>
-                    <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>Desktop banner alerts when deadlines or admit cards drop</div>
+                    <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>Shows the sample alert below as a desktop notification; reminders appear in the bell</div>
                   </div>
                 </div>
 
@@ -8906,155 +8798,11 @@ export const NotificationPreferencesModal: React.FC<NotificationPreferencesModal
                 </div>
               </div>
 
-              {/* Email Alerts (Optional) */}
-              <div style={{ padding: '14px 18px', borderRadius: 'var(--radius-md)', background: 'var(--surface-2)', border: '1px solid var(--border-color)' }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                    <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: 'rgba(59,130,246,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#235ddd' }}>
-                      <Mail size={18} />
-                    </div>
-                    <div>
-                      <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--text-primary)' }}>Email Alerts (Optional)</div>
-                      <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>Receive critical deadline notices directly to your inbox</div>
-                    </div>
-                  </div>
-                  <input 
-                    type="checkbox" 
-                    checked={prefs.channels.email} 
-                    onChange={(e) => setPrefs(prev => ({ ...prev, channels: { ...prev.channels, email: e.target.checked } }))}
-                    style={{ width: '18px', height: '18px', cursor: 'pointer' }}
-                  />
-                </div>
-                {prefs.channels.email && (
-                  <div style={{ marginTop: '8px', paddingLeft: '44px' }}>
-                    <input 
-                      type="email"
-                      value={emailAddress}
-                      onChange={(e) => setEmailAddress(e.target.value)}
-                      placeholder="Enter your email (e.g. candidate@gmail.com)"
-                      style={{
-                        width: '100%',
-                        padding: '10px 14px',
-                        borderRadius: 'var(--radius-md)',
-                        background: 'var(--bg-input)',
-                        border: '1px solid var(--border-color)',
-                        color: 'var(--text-primary)',
-                        fontSize: '0.85rem',
-                        outline: 'none'
-                      }}
-                    />
-                  </div>
-                )}
-              </div>
-
-              {/* WhatsApp Alerts (Optional & Verified) */}
-              <div style={{ padding: '14px 18px', borderRadius: 'var(--radius-md)', background: 'var(--surface-2)', border: '1px solid var(--border-color)' }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                    <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: 'rgba(16,185,129,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#137638' }}>
-                      <Smartphone size={18} />
-                    </div>
-                    <div>
-                      <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        WhatsApp Urgent Alerts (Optional)
-                        {prefs.contactInfo.whatsappVerified && (
-                          <span className="badge badge-verified" style={{ fontSize: '0.65rem' }}>
-                            <Check size={12} /> Verified
-                          </span>
-                        )}
-                      </div>
-                      <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                        Instant WhatsApp message for final-day deadline warnings
-                      </div>
-                    </div>
-                  </div>
-                  <input 
-                    type="checkbox" 
-                    checked={prefs.channels.whatsapp} 
-                    disabled={!prefs.contactInfo.whatsappVerified}
-                    onChange={(e) => setPrefs(prev => ({ ...prev, channels: { ...prev.channels, whatsapp: e.target.checked } }))}
-                    style={{ width: '18px', height: '18px', cursor: prefs.contactInfo.whatsappVerified ? 'pointer' : 'not-allowed' }}
-                  />
-                </div>
-
-                {/* Verification Box if not verified */}
-                {!prefs.contactInfo.whatsappVerified ? (
-                  <div style={{ marginTop: '10px', paddingLeft: '44px' }}>
-                    <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: '8px' }}>
-                      Verification required before WhatsApp alerts can be toggled.
-                    </p>
-                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                      <input 
-                        type="tel"
-                        value={phoneNumber}
-                        onChange={(e) => setPhoneNumber(e.target.value)}
-                        placeholder="10-digit mobile (+91)"
-                        maxLength={10}
-                        style={{
-                          width: '180px',
-                          padding: '8px 12px',
-                          borderRadius: 'var(--radius-md)',
-                          background: 'var(--bg-input)',
-                          border: '1px solid var(--border-color)',
-                          color: 'var(--text-primary)',
-                          fontSize: '0.85rem',
-                          outline: 'none'
-                        }}
-                      />
-                      <button 
-                        className="btn btn-secondary"
-                        onClick={handleSendOtp}
-                        style={{ fontSize: '0.8rem', padding: '6px 14px' }}
-                      >
-                        Send Verification Code
-                      </button>
-                    </div>
-
-                    {otpSent && (
-                      <div style={{ marginTop: '10px', padding: '12px', borderRadius: 'var(--radius-md)', background: 'rgba(16,185,129,0.08)', border: '1px solid rgba(16,185,129,0.3)' }}>
-                        <div style={{ fontSize: '0.78rem', color: '#137638', marginBottom: '8px' }}>
-                          Simulated SMS sent! Use verification code: <strong style={{ color: 'var(--text-primary)', letterSpacing: '2px' }}>{simulatedOtp}</strong>
-                        </div>
-                        <div style={{ display: 'flex', gap: '8px' }}>
-                          <input 
-                            type="text"
-                            value={enteredOtp}
-                            onChange={(e) => setEnteredOtp(e.target.value)}
-                            placeholder="Enter 4-digit OTP"
-                            maxLength={4}
-                            style={{
-                              width: '140px',
-                              padding: '6px 10px',
-                              borderRadius: 'var(--radius-md)',
-                              background: 'var(--bg-input)',
-                              border: '1px solid var(--border-color)',
-                              color: 'var(--text-primary)',
-                              fontSize: '0.85rem',
-                              textAlign: 'center',
-                              letterSpacing: '2px'
-                            }}
-                          />
-                          <button 
-                            className="btn btn-emerald"
-                            onClick={handleVerifyOtp}
-                            style={{ fontSize: '0.8rem', padding: '6px 14px' }}
-                          >
-                            Verify & Activate
-                          </button>
-                        </div>
-                        {otpError && (
-                          <div style={{ fontSize: '0.75rem', color: '#b71f1f', marginTop: '6px' }}>
-                            {otpError}
-                          </div>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                ) : (
-                  <div style={{ marginTop: '6px', paddingLeft: '44px', fontSize: '0.78rem', color: '#137638' }}>
-                    Connected to +91 {phoneNumber || prefs.contactInfo.phone}
-                  </div>
-                )}
+              {/* Email and WhatsApp: GovOS has no sender for either, so neither is offered (a simulated OTP used to
+                  "verify" a number and alerts claimed to be sent by both). */}
+              <div style={{ padding: '14px 18px', borderRadius: 'var(--radius-md)', background: 'var(--surface-2)', border: '1px dashed var(--border-color)', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                <strong style={{ color: 'var(--text-primary)' }}>Email and WhatsApp alerts are not available.</strong>{' '}
+                GovOS does not send messages outside this browser; your reminders appear in the bell above.
               </div>
             </div>
           </div>
@@ -9175,6 +8923,11 @@ export const NotificationPreferencesModal: React.FC<NotificationPreferencesModal
           {saveSuccessMsg && (
             <div className="animate-fade-in" style={{ padding: '10px 14px', borderRadius: 'var(--radius-md)', background: 'rgba(16,185,129,0.15)', border: '1px solid rgba(16,185,129,0.4)', color: '#137638', fontSize: '0.82rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
               <CheckCircle2 size={16} /> {saveSuccessMsg}
+            </div>
+          )}
+          {saveError && (
+            <div role="alert" style={{ padding: '10px 14px', borderRadius: 'var(--radius-md)', background: 'var(--amber-soft)', border: '1px solid var(--border-color)', color: 'var(--text-primary)', fontSize: '0.82rem' }}>
+              {saveError}
             </div>
           )}
         </div>
@@ -10613,7 +10366,7 @@ export function studyPlanDefaultDays(exam: Exam, now: Date = new Date()): { days
     .filter(x => !Number.isNaN(x.at.getTime()) && x.at.getTime() > now.getTime())
     .sort((a, b) => a.at.getTime() - b.at.getTime())[0];
   if (!next) return { days: 90, reason: null };
-  const days = Math.ceil((next.at.getTime() - now.getTime()) / 86400000);
+  const days = calendarDaysBetween(now.getTime(), next.at.getTime());
   return { days: Math.min(365, Math.max(30, days)), reason: `${days} days left until ${next.d.label}` };
 }
 
@@ -16809,11 +16562,7 @@ export const readExamChecklist = (key: string): Record<string, boolean> => {
   return {};
 };
 const writeExamChecklist = (key: string, ids: Record<string, boolean>) => {
-  try {
-    localStorage.setItem(key, JSON.stringify(ids));
-  } catch (e) {
-    console.warn('Checklist localstorage save error:', e);
-  }
+  writeStored(key, JSON.stringify(ids));   // a refused save is announced by the shell
 };
 
 export const ExamDayChecklistSection: React.FC<ExamDayChecklistSectionProps> = ({ exam, onOpenProvenanceModal }) => {
@@ -17542,19 +17291,6 @@ export const ResultNextStepsSection: React.FC<ResultNextStepsSectionProps> = ({
     return saved?.tier2Marks !== undefined ? String(saved.tier2Marks) : '';
   });
 
-  // IBPS Inputs
-  const [ibpsPrelimsInput, setIbpsPrelimsInput] = useState<string>(() => {
-    const saved = storageService.getResultEntry(exam.id);
-    return saved?.ibpsPrelimsMarks !== undefined ? String(saved.ibpsPrelimsMarks) : (saved?.tier1Marks !== undefined ? String(saved.tier1Marks) : '');
-  });
-  const [ibpsMainsInput, setIbpsMainsInput] = useState<string>(() => {
-    const saved = storageService.getResultEntry(exam.id);
-    return saved?.ibpsMainsMarks !== undefined ? String(saved.ibpsMainsMarks) : (saved?.tier2Marks !== undefined ? String(saved.tier2Marks) : '');
-  });
-  const [ibpsInterviewInput, setIbpsInterviewInput] = useState<string>(() => {
-    const saved = storageService.getResultEntry(exam.id);
-    return saved?.ibpsInterviewMarks !== undefined ? String(saved.ibpsInterviewMarks) : '';
-  });
 
   // IBPS PO is judged by the stage engine below, whose tabs are the stage statuses; 'IBPS_MAINS_PREP'
   // selected a tab that does not exist.
@@ -17591,9 +17327,6 @@ export const ResultNextStepsSection: React.FC<ResultNextStepsSectionProps> = ({
       setUpscInterviewInput(saved?.upscInterviewMarks !== undefined ? String(saved.upscInterviewMarks) : '');
       setSelectedStatus('UPSC_MAINS_PREP');
     } else if (isIBPS) {
-      setIbpsPrelimsInput(saved?.ibpsPrelimsMarks !== undefined ? String(saved.ibpsPrelimsMarks) : (saved?.tier1Marks !== undefined ? String(saved.tier1Marks) : ''));
-      setIbpsMainsInput(saved?.ibpsMainsMarks !== undefined ? String(saved.ibpsMainsMarks) : (saved?.tier2Marks !== undefined ? String(saved.tier2Marks) : ''));
-      setIbpsInterviewInput(saved?.ibpsInterviewMarks !== undefined ? String(saved.ibpsInterviewMarks) : '');
       setTier1Input(saved?.tier1Marks !== undefined ? String(saved.tier1Marks) : (saved ? String(saved.marks) : ''));
       setTier2Input(saved?.tier2Marks !== undefined ? String(saved.tier2Marks) : '');
       setSelectedStatus('TIER2_PREP');
@@ -17685,9 +17418,6 @@ export const ResultNextStepsSection: React.FC<ResultNextStepsSectionProps> = ({
     setUpscInterviewInput('');
     setTier1Input('');
     setTier2Input('');
-    setIbpsPrelimsInput('');
-    setIbpsMainsInput('');
-    setIbpsInterviewInput('');
     setParsed(null);
     setStatusChosenManually(false);
   };
@@ -17762,9 +17492,6 @@ export const ResultNextStepsSection: React.FC<ResultNextStepsSectionProps> = ({
         const p = f.ibpsPrelimsMarks ?? f.tier1Marks ?? f.marks;
         const m = f.ibpsMainsMarks ?? f.tier2Marks;
         const intv = f.ibpsInterviewMarks;
-        if (p !== undefined) setIbpsPrelimsInput(String(p));
-        if (m !== undefined) setIbpsMainsInput(String(m));
-        if (intv !== undefined) setIbpsInterviewInput(String(intv));
 
         autoEntry = {
           examId: exam.id,
@@ -17835,10 +17562,15 @@ export const ResultNextStepsSection: React.FC<ResultNextStepsSectionProps> = ({
   // =========================================================================
   // EVALUATION ENGINE A: UPSC CIVIL SERVICES EXAMINATION
   // =========================================================================
-  const upscGs1 = entry?.upscPrelimsGs1Marks !== undefined ? entry.upscPrelimsGs1Marks : (parseFloat(upscGs1Input) || (entry && isUPSC ? entry.marks : null));
-  const upscCsat = entry?.upscPrelimsCsatMarks !== undefined ? entry.upscPrelimsCsatMarks : (parseFloat(upscCsatInput) || null);
-  const upscMains = entry?.upscMainsWrittenMarks !== undefined ? entry.upscMainsWrittenMarks : (parseFloat(upscMainsInput) || (entry && isUPSC && entry.tier2Marks ? entry.tier2Marks : null));
-  const upscInterview = entry?.upscInterviewMarks !== undefined ? entry.upscInterviewMarks : (parseFloat(upscInterviewInput) || null);
+  // A typed mark as a number, or null when nothing parses. `parseFloat(x) || …` read a typed 0 as no mark.
+  const typedMark = (text: string): number | null => { const v = parseFloat(text); return Number.isFinite(v) ? v : null; };
+  const typedMarks = (isUPSC ? [upscGs1Input, upscCsatInput, upscMainsInput, upscInterviewInput] : [tier1Input, tier2Input]).map(typedMark);
+  // (A negative total is possible where wrong answers cost marks, so it is not refused.)
+  const marksProblem = typedMarks.every(m => m === null) ? 'Enter at least one mark to evaluate.' : null;
+  const upscGs1 = entry?.upscPrelimsGs1Marks !== undefined ? entry.upscPrelimsGs1Marks : (typedMark(upscGs1Input) ?? (entry && isUPSC ? entry.marks : null));
+  const upscCsat = entry?.upscPrelimsCsatMarks !== undefined ? entry.upscPrelimsCsatMarks : typedMark(upscCsatInput);
+  const upscMains = entry?.upscMainsWrittenMarks !== undefined ? entry.upscMainsWrittenMarks : (typedMark(upscMainsInput) ?? (entry && isUPSC && entry.tier2Marks ? entry.tier2Marks : null));
+  const upscInterview = entry?.upscInterviewMarks !== undefined ? entry.upscInterviewMarks : typedMark(upscInterviewInput);
   const upscFinalTotal = (upscMains !== null && upscInterview !== null) ? +(upscMains + upscInterview).toFixed(2) : (entry?.upscFinalTotalMarks ?? null);
   const upscAllocatedService = entry?.allocatedService || (entry?.allocatedPost && entry.allocatedPost !== 'NOT_RECOMMENDED' ? entry.allocatedPost : null);
 
@@ -17977,8 +17709,8 @@ export const ResultNextStepsSection: React.FC<ResultNextStepsSectionProps> = ({
   // =========================================================================
   // EVALUATION ENGINE B: SSC CGL & ALL-INDIA RECRUITMENT COMMISSIONS
   // =========================================================================
-  const candidateT1 = entry?.tier1Marks !== undefined ? entry.tier1Marks : (parseFloat(tier1Input) || (entry && !isUPSC ? entry.marks : null));
-  const candidateT2 = entry?.tier2Marks !== undefined ? entry.tier2Marks : (parseFloat(tier2Input) || null);
+  const candidateT1 = entry?.tier1Marks !== undefined ? entry.tier1Marks : (typedMark(tier1Input) ?? (entry && !isUPSC ? entry.marks : null));
+  const candidateT2 = entry?.tier2Marks !== undefined ? entry.tier2Marks : typedMark(tier2Input);
   const allocatedPost = entry?.allocatedPost ?? null;
 
   const t1Cutoff = matchedCutoff?.tier1Cutoff ?? null;
@@ -18478,8 +18210,14 @@ export const ResultNextStepsSection: React.FC<ResultNextStepsSectionProps> = ({
             </select>
           </div>
 
+          {/* Evaluate needs at least one mark: an empty form used to be stored as a score of 0
+              ("your score of 0 was N marks below the cutoff"). */}
+          {marksProblem && (
+            <div role="note" style={{ flexBasis: '100%', fontSize: '0.8rem', color: '#af5109' }}>{marksProblem}</div>
+          )}
           <button
             className="btn btn-primary"
+            disabled={!!marksProblem}
             onClick={() => {
               if (isUPSC) {
                 const g1 = parseFloat(upscGs1Input);
@@ -19913,24 +19651,31 @@ export const SectionSourcesPanel: React.FC<{ exam: Exam; section: ResourceSectio
   );
 };
 
+/** The live board an exam has on record (`LIVE_NOTICE_BOARDS`), or none. Never inferred from the exam's id. */
+export const liveNoticeBoardOf = (exam: Pick<Exam, 'id'>): LiveNoticeBoard | undefined => LIVE_NOTICE_BOARDS[exam.id];
+
 /** The authorities' live boards (SSC's notice board, UPSC's examination pages): official notices, not study material. */
 export const OfficialNoticeBoards: React.FC<{ exam: Exam }> = ({ exam }) => {
   const [sscFeed, setSscFeed] = useState<SscNoticeFeed | null>(null);
-  const [noticeScope, setNoticeScope] = useState<'cgl' | 'all'>('cgl');
+  const liveBoard = liveNoticeBoardOf(exam);
+  const [noticeScope, setNoticeScope] = useState<'exam' | 'all'>('exam');
   const [upscFeed, setUpscFeed] = useState<SscNoticeFeed | null>(null);
-  const isSscExam = exam.id.includes('ssc');
-  const isUpscExam = exam.id.includes('upsc');
+  // A board whose read failed is said to have failed; it used to vanish, which reads as "nothing new".
+  const [unreadBoard, setUnreadBoard] = useState<string | null>(null);
+  const isSscExam = liveBoard?.board === 'SSC_NOTICE_BOARD';
+  const isUpscExam = liveBoard?.board === 'UPSC_EXAMINATION_PAGES';
+  const scopeLabel = liveBoard?.scopeLabel || '';
   useEffect(() => {
     let cancelled = false;
     if (!isUpscExam) { setUpscFeed(null); return; }
-    resourceLiveService.upscNotices('cse', 8).then(feed => { if (!cancelled) setUpscFeed(feed); });
+    resourceLiveService.upscNotices(liveBoard!.scope as 'cse', 8).then(feed => { if (!cancelled) { setUpscFeed(feed); setUnreadBoard(feed ? null : "UPSC's examination pages"); } });
     return () => { cancelled = true; };
   }, [isUpscExam, exam.id]);
-  // SSC's own notice board, scoped to CGL or all of SSC.
+  // SSC's own notice board, scoped to this exam or all of SSC.
   useEffect(() => {
     if (!isSscExam) { setSscFeed(null); return; }
     let cancelled = false;
-    resourceLiveService.sscNotices(noticeScope, 8).then(feed => { if (!cancelled) setSscFeed(feed); });
+    resourceLiveService.sscNotices(noticeScope === 'all' ? 'all' : liveBoard!.scope as 'cgl', 8).then(feed => { if (!cancelled) { setSscFeed(feed); setUnreadBoard(feed ? null : "SSC's notice board"); } });
     return () => { cancelled = true; };
   }, [exam.id, noticeScope, isSscExam]);
   const chipStyle = (active: boolean): React.CSSProperties => ({
@@ -19941,6 +19686,11 @@ export const OfficialNoticeBoards: React.FC<{ exam: Exam }> = ({ exam }) => {
   if (!isSscExam && !isUpscExam) return null;
   return (
     <>
+      {unreadBoard && (
+        <div role="status" className="glass-card" style={{ padding: '14px 18px', fontSize: '0.84rem', color: '#af5109' }}>
+          The latest notices from {unreadBoard} could not be read just now (the GovOS server did not answer). This is not "nothing new": open the authority's own site from the official links on this page.
+        </div>
+      )}
       {/* Live: UPSC's examination pages, for a UPSC exam. Each item carries UPSC's own upload date; one
           UPSC left undated says when GovOS first saw it rather than pretending to a publication date. */}
       {isUpscExam && upscFeed && (
@@ -19948,7 +19698,7 @@ export const OfficialNoticeBoards: React.FC<{ exam: Exam }> = ({ exam }) => {
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', marginBottom: '12px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
               <Bell size={18} color="#4f46e5" />
-              <h4 style={{ fontSize: '1.05rem', fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>Latest from UPSC's examination pages — Civil Services</h4>
+              <h4 style={{ fontSize: '1.05rem', fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>Latest from UPSC's examination pages — {scopeLabel}</h4>
               <span className="badge badge-verified" style={{ fontSize: '0.62rem' }}>LIVE · OFFICIAL</span>
             </div>
             <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
@@ -19960,7 +19710,7 @@ export const OfficialNoticeBoards: React.FC<{ exam: Exam }> = ({ exam }) => {
           )}
           {!upscFeed.error && upscFeed.items.length === 0 && (
             <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
-              Nothing about the Civil Services Examination among the {upscFeed.total} latest items on UPSC's active examination pages right now. They are re-read every {upscFeed.intervalHours} h; anything new appears here with the date UPSC uploaded it.
+              Nothing about the {scopeLabel} Examination among the {upscFeed.total} latest items on UPSC's active examination pages right now. They are re-read every {upscFeed.intervalHours} h; anything new appears here with the date UPSC uploaded it.
             </div>
           )}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -19984,7 +19734,7 @@ export const OfficialNoticeBoards: React.FC<{ exam: Exam }> = ({ exam }) => {
               <span className="badge badge-verified" style={{ fontSize: '0.62rem' }}>LIVE · OFFICIAL</span>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-              <button onClick={() => setNoticeScope('cgl')} style={chipStyle(noticeScope === 'cgl')}>CGL only</button>
+              <button onClick={() => setNoticeScope('exam')} style={chipStyle(noticeScope === 'exam')}>{scopeLabel} only</button>
               <button onClick={() => setNoticeScope('all')} style={chipStyle(noticeScope === 'all')}>All SSC notices</button>
             </div>
           </div>
@@ -19994,7 +19744,7 @@ export const OfficialNoticeBoards: React.FC<{ exam: Exam }> = ({ exam }) => {
           )}
           {!sscFeed.error && sscFeed.items.length === 0 && (
             <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
-              None of SSC's latest {sscFeed.total} board entries mention CGL. Switch to "All SSC notices" to see the rest.
+              None of SSC's latest {sscFeed.total} board entries mention {scopeLabel}. Switch to "All SSC notices" to see the rest.
             </div>
           )}
 
@@ -20050,6 +19800,8 @@ export const ResourceLibrary: React.FC<ResourceLibraryProps> = ({ exam, onOpenRe
   const [isNavigatorOpen, setIsNavigatorOpen] = useState<boolean>(false);
   const [channelFeeds, setChannelFeeds] = useState<Record<string, ChannelUploadFeed>>({});
   const [healthMeta, setHealthMeta] = useState<{ lastRun: string | null; pending: number; intervalHours: number } | null>(null);
+  /** The link-health read failed (not merely not back yet). */
+  const [healthFailed, setHealthFailed] = useState(false);
   // Learning material the authority's own site links to, from the latest walk of it (labelled by source).
   const discovered = useDiscoveredSources(exam.id);
   const linkedLearning = (discovered?.learning || []).filter(item => !allResources.some(r => r.url === item.url));
@@ -20149,6 +19901,7 @@ export const ResourceLibrary: React.FC<ResourceLibraryProps> = ({ exam, onOpenRe
       ]);
       if (cancelled) return;
       setChannelFeeds(uploads);
+      setHealthFailed(!health);
       if (health) {
         applyHealth(health);
         if (health.pending > 0) {
@@ -20172,7 +19925,7 @@ export const ResourceLibrary: React.FC<ResourceLibraryProps> = ({ exam, onOpenRe
     const results = await resourceLiveService.recheck(externalUrls);
     if (results.length > 0) setHealthMeta(prev => ({ lastRun: new Date().toISOString(), pending: 0, intervalHours: prev?.intervalHours || 12 }));
     if (results.length === 0) {
-      setVerifySummary('Could not reach the GovOS server to run the check. Start "python app.py" and try again.');
+      setVerifySummary('Could not reach the GovOS server to run the check. Nothing was checked; try again shortly.');
     } else {
       const map: Record<string, ResourceLinkCheck> = {};
       results.forEach(res => { map[res.url] = res; });
@@ -20403,7 +20156,7 @@ export const ResourceLibrary: React.FC<ResourceLibraryProps> = ({ exam, onOpenRe
             re-checked every {healthMeta?.intervalHours || 12} h on the GovOS server.
             {healthMeta
               ? ` Links last checked ${formatFetched(healthMeta.lastRun)}${healthMeta.pending > 0 ? ` · ${healthMeta.pending} still being checked` : ''}.`
-              : ' Start python app.py to enable the live checks.'}
+              : healthFailed ? ' The GovOS server could not be reached, so link checks are not shown just now.' : ' Reading the latest link checks…'}
             {!showSectionNumber && ' GovOS stores no study material: every entry opens the publisher\'s own server.'}
           </p>
         </div>
@@ -22405,6 +22158,9 @@ interface ExamDetailViewProps {
   isTracked?: boolean;
   onToggleTrack?: () => void;
   initialSection?: number;
+  /** Bumped by every navigation that names a section, so asking again for the section already requested still
+   *  opens it after the candidate has moved elsewhere on the page. */
+  sectionRequest?: number;
   onSelectAlternativeExam?: (examCode: string) => void;
 }
 
@@ -22604,6 +22360,7 @@ export const ExamDetailView: React.FC<ExamDetailViewProps> = ({
   isTracked = false,
   onToggleTrack,
   initialSection = 1,
+  sectionRequest = 0,
   onSelectAlternativeExam
 }) => {
   const [activeSection, setActiveSection] = useState<number>(initialSection || 1);
@@ -22641,8 +22398,7 @@ export const ExamDetailView: React.FC<ExamDetailViewProps> = ({
     if (initialSection) {
       setActiveSection(initialSection);
     }
-  }, [initialSection]);
-  const [isGuideIndexOpen, setIsGuideIndexOpen] = useState<boolean>(false);
+  }, [initialSection, sectionRequest]);
   const [selectedResourceForModal, setSelectedResourceForModal] = useState<ResourceItem | null>(null);
   // A switch to another exam opens it where the caller asked, never on the section, the past-dates fold
   // or the panel the previous exam had open: `initialSection` alone re-syncs only when its number
@@ -22653,7 +22409,6 @@ export const ExamDetailView: React.FC<ExamDetailViewProps> = ({
     setPageExamId(exam.id);
     setActiveSection(initialSection || 1);
     setShowPastDates(false);
-    setIsGuideIndexOpen(false);
     setSelectedResourceForModal(null);
   }
   /**
@@ -22720,13 +22475,7 @@ export const ExamDetailView: React.FC<ExamDetailViewProps> = ({
 
   const activeCorrigendum = exam.corrigendums.find(c => c.status === 'ACTIVE');
 
-  // Every addressable section of this exam, main parts and reference alike.
-  const sections = [
-    ...EXAM_SECTIONS.map(sec => ({ num: sec.num, name: sec.label })),
-    ...REFERENCE_SECTIONS.map(sec => ({ num: sec.num, name: sec.label }))
-  ];
 
-  const activeSectionMeta = sections.find(s => s.num === activeSection);
 
     const goToSection = (secNum: number) => {
     setActiveSection(secNum);
@@ -22996,7 +22745,7 @@ export const ExamDetailView: React.FC<ExamDetailViewProps> = ({
               <div style={{ padding: '4px 0' }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
                   <h4 style={{ fontSize: '1.05rem', fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>Latest Updates</h4>
-                  <button className="nav-link" style={{ padding: '2px 6px', fontSize: '0.8rem', color: 'var(--primary)' }} onClick={() => goToSection(2)}>View All</button>
+                  <button className="nav-link" style={{ padding: '4px 8px', minHeight: '24px', fontSize: '0.8rem', color: 'var(--primary)' }} onClick={() => goToSection(2)}>View All</button>
                 </div>
                 {latestUpdates.map(u => (
                   <div key={u.id} className="info-row">
@@ -23780,7 +23529,7 @@ export const ExamDetailView: React.FC<ExamDetailViewProps> = ({
                   <tr style={{ borderBottom: '1px solid var(--border-color)', textAlign: 'left', color: 'var(--text-secondary)' }}>
                     <th style={{ padding: '12px' }}>Year</th>
                     <th style={{ padding: '12px' }}>Category</th>
-                    <th style={{ padding: '12px' }}>{exam.stages[0] ? `${exam.stages[0].stageName.split(' — ')[0].split(':')[0]} cut-off` : 'Stage 1 cut-off'}{exam.stages[0]?.sections?.[0] && exam.stages[0].sections.length > 1 && exam.stages[0].tier === 'TIER_1' && exam.id !== PRACTICE_BANK_EXAM_ID ? ` (${exam.stages[0].sections[0].sectionName}, of ${exam.stages[0].sections[0].marks})` : exam.stages[0] && !exam.stages[0].unstatedFields?.includes('totalMarks') ? ` (of ${exam.stages[0].totalMarks})` : ''}</th>
+                    <th style={{ padding: '12px' }}>{exam.stages[0] ? `${exam.stages[0].stageName.split(' — ')[0].split(':')[0]} cut-off` : 'Stage 1 cut-off'}{exam.stages[0] && exam.stages[0].sections.length <= 1 && !exam.stages[0].unstatedFields?.includes('totalMarks') ? ` (of ${exam.stages[0].totalMarks})` : ''}</th>
                     <th style={{ padding: '12px' }}>{exam.stages[1] ? `${exam.stages[1].stageName.split(' — ')[0].split(':')[0]} cut-off${exam.stages[1].unstatedFields?.includes('totalMarks') ? '' : ` (of ${exam.stages[1].totalMarks})`}` : 'Stage 2 cut-off'}</th>
                     <th style={{ padding: '12px' }}>Source Provenance</th>
                   </tr>

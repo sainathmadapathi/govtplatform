@@ -9,15 +9,16 @@ import { readFileSync } from 'fs';
 import { join } from 'path';
 import * as React from 'react';
 import { renderToString } from 'react-dom/server';
-import { answerCandidateQuery, ExamDetailView, resolveSectionState, skillTestInRecord } from '../../src/ui';
+import { answerCandidateQuery, buildTestAlert, ExamDetailView, liveNoticeBoardOf, resolveSectionState, showTestDesktopNotification, skillTestInRecord } from '../../src/ui';
 import { buildChatContext, conversationService } from '../../src/services';
-import { ALL_EXAMS, mockPaperProblems, SSC_TIER1_MARKING } from '../../src/data';
+import { ALL_EXAMS, LIVE_NOTICE_BOARDS, mockPaperProblems, SSC_TIER1_MARKING } from '../../src/data';
 import type { MockPaper } from '../../src/data';
 import type { DiscoveredSourceItem, DiscoveredSources, Exam, PracticeQuestion } from '../../src/types';
 import { FUTURE_AUTHORITY, FUTURE_ID, FUTURE_TITLE, futureExam, futureMachineExam } from './future_exam_fixture';
 
 (globalThis as any).fetch = async () => ({ ok: false, status: 503, json: async () => ({}) });
 
+const quietly = <T,>(f: () => T): T => { const w = console.warn; console.warn = () => {}; try { return f(); } finally { console.warn = w; } };
 let failures = 0;
 const check = (name: string, ok: boolean, detail = '') => {
   if (!ok) failures++;
@@ -222,6 +223,38 @@ const EXAM_SPECIFIC = /'exam-[a-z0-9-]+'|\b(?:SSC_CGL|UPSC_CSE|IBPS_PO|APPSC_GRO
 for (const [name, code] of GENERIC) {
   check(`generic: ${name} found`, code.length > 0);
   check(`generic: ${name} names no exam`, !EXAM_SPECIFIC.test(code), (code.match(EXAM_SPECIFIC) || [''])[0]);
+}
+// Live boards are on record by exam id; letters in an id give an exam no other exam's board. This exam's id
+// holds "ssc", which used to be enough to show it SSC CGL's notice board.
+check('boards: the new exam has no live board', liveNoticeBoardOf(exam) === undefined);
+check('boards: each board on record is found by its exam id', Object.keys(LIVE_NOTICE_BOARDS).every(id => ALL_EXAMS.some(e => e.id === id && liveNoticeBoardOf(e) === LIVE_NOTICE_BOARDS[id])));
+check('boards: no exam id is searched for letters', !/\bexam\.id\.(?:includes|startsWith|endsWith|match)\(/.test(ui));
+// The test alert is about no exam, so it opens none (it named SSC CGL, which "Take Action" then opened).
+check('test alert: names no exam', buildTestAlert(false).examId === '' && buildTestAlert(true).examId === '');
+// It names only the channels that delivered it: a desktop notification only when one was shown.
+{
+  const g = globalThis as any;
+  const saved = g.Notification;
+  const shown: string[] = [];
+  const fake = (permission: string, throws = false) => {
+    const N: any = function (title: string) { if (throws) throw new Error('blocked'); shown.push(title); };
+    N.permission = permission;
+    return N;
+  };
+  g.Notification = fake('default');
+  const notGranted = showTestDesktopNotification(true);
+  g.Notification = fake('granted');
+  const switchedOff = showTestDesktopNotification(false);
+  const granted = showTestDesktopNotification(true);
+  g.Notification = fake('granted', true);
+  const refused = quietly(() => showTestDesktopNotification(true));
+  g.Notification = saved;
+  check('test alert: no desktop notification without permission', notGranted === false);
+  check('test alert: none when push is switched off', switchedOff === false);
+  check('test alert: shown when push is on and granted', granted === true && shown.length === 1);
+  check('test alert: a notification the browser refuses is not counted', refused === false);
+  check('test alert: lists the bell only, when none was shown', JSON.stringify(buildTestAlert(false).channelsDelivered) === '["IN_APP"]' && !/desktop/i.test(buildTestAlert(false).message));
+  check('test alert: lists a desktop notification only when one was shown', JSON.stringify(buildTestAlert(true).channelsDelivered) === '["IN_APP","PUSH"]');
 }
 check('generic: nothing in src/ names the new exam', !/zssc|zenith/i.test(ui + dataSrc + read('services.ts')));
 

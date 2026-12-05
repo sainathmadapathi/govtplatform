@@ -104,7 +104,8 @@ const now = new Date('2031-01-01T00:00:00');
 const fx = futureExam();
 const withDate: Exam = { ...fx, dates: [{ ...fx.dates[0], type: 'EXAM_TIER1', dateTimeStr: '2031-03-02 09:00:00', isTentative: false, displayWhen: undefined, status: 'AVAILABLE' }] };
 const d = studyPlanDefaultDays(withDate, now);
-check('default length is the days left to a firm examination date', d.days === 61 && !!d.reason, JSON.stringify(d));
+// Calendar days, the rule every countdown uses: 1 Jan to 2 Mar is 60 (rounding the hours up used to give 61).
+check('default length is the days left to a firm examination date', d.days === 60 && !!d.reason, JSON.stringify(d));
 check('no firm date ahead: 90 days', studyPlanDefaultDays(jee, now).days === 90 && studyPlanDefaultDays(jee, now).reason === null, '');
 const tentative: Exam = { ...withDate, dates: [{ ...withDate.dates[0], isTentative: true }] };
 check('a tentative date is never counted down to', studyPlanDefaultDays(tentative, now).reason === null, '');

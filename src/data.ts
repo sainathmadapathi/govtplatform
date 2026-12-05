@@ -10,6 +10,7 @@ import {
   DetailedExplanation,
   Exam,
   ExcludedModule,
+  LiveNoticeBoard,
   PostStudyPath,
   PracticeQuestion,
   StudyModuleRequirement,
@@ -22373,6 +22374,16 @@ export const officialQuestionsForExam = (examId: string): OfficialPaperQuestion[
 
 /** The authored question bank, shift papers, sectionals and drills are written to this exam's pattern. */
 export const PRACTICE_BANK_EXAM_ID = 'exam-ssc-cgl-2026';
+
+/**
+ * The authority's live board GovOS's server reads for an exam, by exam id. An exam not listed has none.
+ * This used to be inferred from the id (`includes('ssc')`, `includes('upsc')`), which gave any exam
+ * whose id held those letters SSC CGL's or the Civil Services' board.
+ */
+export const LIVE_NOTICE_BOARDS: Readonly<Record<string, LiveNoticeBoard>> = {
+  'exam-ssc-cgl-2026': { board: 'SSC_NOTICE_BOARD', scope: 'cgl', scopeLabel: 'CGL' },
+  'exam-upsc-cse-2026': { board: 'UPSC_EXAMINATION_PAGES', scope: 'cse', scopeLabel: 'Civil Services' },
+};
 
 // ==========================================================================
 // Telangana Teacher Eligibility Test — Special TGTET-In-service Teachers-2026-II
