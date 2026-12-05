@@ -48,7 +48,6 @@ from . import publish as P
 from . import render as R
 from .build import BuildResult, NoClaude, build
 from .gate import BuildState, GateReport, evaluate as gate_evaluate
-from .identity import IdentityVerdict
 from .resolve import AmbiguousAuthority, SearchUnavailable
 from .verification.adapters import claim_from_field
 from .verification.schemas import InfraStatus, VerificationDecision, Verdict

@@ -34,13 +34,13 @@ from tools.claude_cli import testing  # noqa: F401  (marks the process as under 
 from tools.claude_cli.audit import INVOCATION_COLUMNS, AuditSink, DecisionCache, MemoryAuditSink, SqliteAuditSink
 from tools.claude_cli.client import ClaudeGateway, job_scope
 from tools.claude_cli.config import ClaudeConfig
-from tools.claude_cli.gateway_fixtures import (BLOCK_KEYS, OP, PAYLOADS, VALID_OUTPUTS, CallableRunner,
+from tools.claude_cli.gateway_fixtures import (BLOCK_KEYS, OP, VALID_OUTPUTS, CallableRunner,
                                                RecordingRunner, map_strings, payload_for)
 from tools.claude_cli.prompts import TEMPLATES
 from tools.claude_cli.runner import ProcessOutcome, build_child_env
 from tools.claude_cli.schemas import (OPERATION_SCHEMAS, REASONING_KEYS, SAFE_MESSAGES, InfraStatus, Operation,
                                       fingerprint, to_cli_schema)
-from tools.claude_cli.testing import FakeClaude, ScriptedRunner, envelope, verdict_reply
+from tools.claude_cli.testing import FakeClaude, ScriptedRunner, envelope
 
 VERIFY = OP.VERIFY_CLAIM
 SECRET_STDERR = 'token=sk-ant-SECRET-VALUE path=C:\\Users\\someone\\.claude\\creds.json HOSTNAME=secret-host'

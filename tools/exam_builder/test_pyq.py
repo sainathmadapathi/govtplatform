@@ -14,9 +14,9 @@ Run: python -m tools.exam_builder.test_pyq
 """
 from __future__ import annotations
 
-from .pyq import (catalogue_papers, describe_keys, describe_questions, extract_questions,
+from .pyq import (catalogue_papers, extract_questions,
                   identity_from_text, link_revisions, mark_unreadable,
-                  read_answer_key_notice, subject_from_name)
+                  read_answer_key_notice)
 from .schema import (AnswerEntry, AnswerKey, AnswerKeyKind, AnswerStatus, PaperIdentity,
                      QuestionFormat, SourceDocument, SourceKind, SourceStatus, Status)
 

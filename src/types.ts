@@ -1612,7 +1612,8 @@ export interface UserProfile {
   statisticsInDegree?: boolean;
   percentage: number;
   category: 'GENERAL' | 'OBC' | 'SC' | 'ST' | 'PwBD' | 'EWS';
-  gender: 'Male' | 'Female' | 'Other';
+  /** Not asked by any GovOS form, so absent unless one does; a default here was a value the candidate never gave. */
+  gender?: 'Male' | 'Female' | 'Other';
   domicileState: string;
   nationality: string;
   physicalFitnessDeclared?: boolean;
@@ -1901,6 +1902,9 @@ export interface ExamRecommendation {
   reasons: string[];
   matchStrength: 'STRONG' | 'MODERATE' | 'EXPLORATORY';
   primarySignal: string;
+  /** Whether anything the candidate did in GovOS points at this exam. Without it the score is only the profile
+   *  prior, and the page must not call it an "activity match". */
+  fromActivity: boolean;
 }
 
 // --- Conversation context, shared by every chat in the platform ---------------------------

@@ -59,6 +59,8 @@ npm run docs               # regenerate docs/GovOS_Guide.html, the one-file proj
 python -m pytest tools test_*.py -q   # backend suite (tools/ and every root test file); never starts the real Claude CLI
                            # (the root conftest.py fails any test whose module-level `check()` records into
                            # `_FAILURES` -- 23 exam_builder suites use that pattern and could not fail under pytest before)
+ruff check --select F401 app.py tools test_*.py   # unused imports: clean since 2026-12-05 (115 removed; none was
+                           # a re-export or a name a test patches -- check that before removing one)
 python -m tools.exam_builder.secondary_ingestion --source manabadi.co.in --exam exam-websitenew-tgpsc-group-i-2024 --walk
                            # read one reviewed secondary source for one exam; read-only, writes exam_data/secondary/*.json
 
@@ -272,6 +274,8 @@ on a scratch database first.
 - **The eligibility form is the candidate's own.** `EligibilityCalculator` opens on `storageService.getProfile()`,
   else empty, and saves edits (`saveProfile`, after typing pauses). It used to open on an invented candidate (born
   2001-05-15, B.Tech, Telangana) and nothing typed was kept. No date of birth makes age `UNKNOWN`, never age 0.
+  No form asks for gender, so none is recorded (`UserProfile.gender` is optional); the empty form and the
+  exam finder's profile used to set 'Male' and 'Other'.
 - **The preferences dialog edits the preferences as they stand** each time it opens (it copied the shell's local
   defaults once at mount, so Save could overwrite the server's preferences adopted later), and reports a refused
   save instead of "saved successfully".
@@ -286,8 +290,9 @@ on a scratch database first.
   written as an SSC default, so choosing a target post reset the stored category and qualification.
 - **Server copies never overwrite the browser's choices.** Tracked exams: the browser's list stands and the
   server is reconciled to it; the server's list is adopted only by a browser that never held one.
-  Preferences: a server with nothing stored answers `{stored: false}`, not the defaults the app used to take
-  as the candidate's choice. Attempts loaded from the server are laid over the local record, not swapped for it.
+  Resource bookmarks follow the same rule (`loadBookmarksFromSQLite` POSTs the differences); the union it used
+  to store brought back a bookmark removed while the server was unreachable. Preferences: a server with
+  nothing stored answers `{stored: false}`, not the defaults the app used to take as the candidate's choice. Attempts loaded from the server are laid over the local record, not swapped for it.
 - **Feeds.** A reply that lacks the source's own structure (SSC's `data` list, UPSC's views rows, an Atom
   `<feed>`) is a failed refresh and keeps the last good copy; only a well-formed empty list is an empty board.
 - **Registry.** `examRegistryService.loadWithStatus()`: only the newest load writes the cache (a slower, older
@@ -300,7 +305,17 @@ on a scratch database first.
   auto-submit racing the button cannot duplicate it); the test, essay and Results screens show "not kept"
   instead of "Saved", and the essay is not cleared. `readStoredJson` keeps unreadable JSON aside as
   `<key>__corrupt` rather than letting the next write destroy it; ticks on a corrupt store are kept again.
-  `getCompletedModules()` is `{}` for a new candidate (it invented two completed modules).
+  Every candidate store reads through it: the report queue, profile, activity, preferences, result entry,
+  chat history and exam-day checklist each used to fall back to a default that the next save wrote over the
+  original. `getCompletedModules()` is `{}` for a new candidate (it invented two completed modules).
+- **Each kind of bookmark has its own key.** Exams: `govos_bookmarked_exams`; resources:
+  `govos_bookmarked_resources`. They shared the second, so the resource shelf counted bookmarked exams and the
+  server was sent exam ids as resources. A browser with only the old list keeps its exam bookmarks (read from
+  its `exam-` ids); resource reads ignore those ids. A refused resource bookmark is neither shown nor sent.
+- **Attempts are capped per exam** (`capAttemptsPerExam`, `ATTEMPTS_KEPT_PER_EXAM` = 50, newest first; no date
+  sort, since `attempted_at` is dd/mm/yyyy text). The cap was 50 across every exam: practising one exam pushed
+  another's history out of the browser, and every load cut the server's copy off again. The loader returns
+  what it merged, filtered to the exam asked for.
 - **Repeated actions.** `syncAllToSQLite` is single-flight; an identical active resource addition or
   syllabus revision returns the existing one (`deduplicated`) — a double-clicked ADD put a topic on the
   syllabus twice.
@@ -310,7 +325,7 @@ on a scratch database first.
 
 Checks: `test_persistence_integrity.py`, `tools/exam_builder/test_extraction_states.py`,
 `tools/frontend_checks/persistence_check.ts` (clock-controlled alerts, out-of-order registry loads, refused
-writes, corrupt stores).
+writes, corrupt stores, the bookmark split and local-wins merge, the per-exam attempt cap).
 
 ### A machine-read exam, looked at as a candidate would
 Four candidate-facing gaps on TGPSC, each fixed for every machine-read exam:
@@ -357,6 +372,9 @@ Four candidate-facing gaps on TGPSC, each fixed for every machine-read exam:
   authority's own documents** (SSC CGL and UPSC CSE first; then APPSC Group-I, TG TET, JEE (Main) 2026; on
   2026-12-04 IBPS PO, APPSC Group-II and JEE (Main) 2027). Never fill a thin exam with material
   derived from another exam — author it from that authority's own documents, as UPSC was.
+- A provenance constant exists only if a record cites it: 164 that nothing referenced (left from earlier passes,
+  with the `pendingSource` helper) were removed on 2026-12-05; `npx tsc --noEmit --noUnusedLocals` reports
+  nothing in `data.ts`. No record referenced them, so no exam's content changed.
 - **`UPSC_CSE_EXAM` was read from UPSC's own documents on 2026-09-12**, every one fetched
   from upsc.gov.in and named in a provenance: Examination Notice No. 05/2026-CSE (4 Feb
   2026, the 159-page PDF: services, eligibility, attempts, fee, scheme, syllabi, centres),
@@ -1301,7 +1319,8 @@ answer inside a `factId` branch, every noun must come from `exam`** — the bran
   the key they were read from; they used to be written under the next exam's key), and the Ask AI
   thread. A scorecard read is applied only if it is the latest and was started on the exam on screen
   (`isCurrentScorecardRequest`); a switch invalidates it. Global by design: the profile, tracked
-  exams, the current exam, bookmarks (one list of resource ids, each library counting its own).
+  exams, the current exam, bookmarks (exam bookmarks and resource ids in separate lists, each library
+  counting its own resources).
   The app has no URL/history model, so browser Back/Forward does not move between exams.
   Check: `exam_isolation_check.ts`; the A → B → A transitions on one mounted component were run in the
   dev server's browser (`exam_data/isolation_harness.tsx`, gitignored).
@@ -1356,13 +1375,17 @@ runtime through the same two-step rule as resource additions, never from a scrap
    (no notice cited)", no URL, no date) instead of borrowing the seed's citation or the homepage. The notice
    date is the publication date; nothing else is. `applySyllabusRevisions` returns the same object when there is
    nothing to apply, so nothing re-renders for no reason.
+   Revisions are read with `syllabusLiveService.revisionsOrNull` only: the Trust Panel says "could not be read",
+   not "none applied", when the server does not answer (`revisions()`, which turned a failure into `[]`, is gone),
+   and drops a reply for an exam it has since left. An undo the server does not confirm says the revision is
+   still applied; the same goes for the research tab's library additions, reviews and fact statuses.
 
 ### `src/services.ts`
 - `storageService` — the **only** place that talks to the API. localStorage is written
   first and is the effective source of truth; every SQLite call is fire-and-forget inside
   `try/catch`, so the app works fully offline. Keys: `govos_target_post_id`,
   `govos_completed_modules`, `govos_mock_attempts` (capped at 50), `govos_candidate_profile`,
-  `govos_bookmarked_resources`, `govos_tracked_exams`, `govos_notification_preferences`,
+  `govos_bookmarked_resources`, `govos_bookmarked_exams`, `govos_tracked_exams`, `govos_notification_preferences`,
   `govos_candidate_notifications`, `govos_completed_syllabus_topics`, `govos_roadmap_goals`,
   `govos_pending_reports`. `toggleResourceBookmark()` / `loadBookmarksFromSQLite()` back the
   library's Saved shelf; `verifyResourceLinks(urls)` asks the server to HTTP-check links
@@ -1423,6 +1446,12 @@ All 20 components, ordered leaves-first so composites can reference them:
 `PracticeApplicationSimulator` · `ApplicationGuide` · `AdmitCardSection` ·
 `UpscPracticeEngine` · `ExamPracticeEngine` · `SyllabusTreeMap` ·
 `ExamDayChecklistSection` · `ResultNextStepsSection` · `ResourceLibrary` · `ExamDetailView`
+
+**Every pop-up window holds the keyboard.** `useDialogFocus(ref, open)` moves focus into the dialog on open,
+keeps Tab and Shift+Tab inside it (only the top one, via the `openDialogs` stack) and returns focus on close. It is
+on the notification drawer and preferences, the resource reader, the finder's activity log, the full-screen tree
+map, and `main.tsx`'s evidence and report windows; each is `role="dialog"`, `aria-modal`, `tabIndex={-1}`. Focus
+used to stay on the page behind, so a keyboard user tabbed through hidden content and lost their place on close.
 
 **The assistant answers, it does not deflect.** `AIAssistant` used to have three hardcoded
 branches, so "where should I check my eligibility in this platform" hit the fallback.
@@ -2012,7 +2041,12 @@ Checks after touching any of this: the 375/768/1024/1440 overflow sweep over eve
 contrast sweep, and `npm run check:frontend`.
 
 ### Styling
-All CSS lives in `index.html`'s `<style>` block. The look is the light, card-based design
+All CSS lives in `index.html`'s `<style>` block. It was built in layers: later passes restate earlier
+selectors, so a token or rule's effective value is its **last** definition (for example `--primary` ends as
+`var(--d-navy)`). On 2026-12-05 the 360 declarations that a later rule with the same selector, in the same media
+context, always overrode were removed, with the 89 rules and blocks that left empty and four comments about them;
+a computed-style comparison of every element and pseudo-element on every top-level view, the exam page, at 1440
+and 375 px, found no difference. Same-rule duplicates (fallbacks) were left alone. The look is the light, card-based design
 from the user's mockup (white cards on `#f4f7fb`, blue `--primary: #2f6bff`, soft shadows,
 14–16 px radii). **Token and class names were kept from the earlier dark theme** so that the
 ~14k lines of inline styles did not have to change: `--bg-dark` is now the light page ground,
@@ -2119,8 +2153,10 @@ is gone; the ambience is unchanged to look at.
 **Under 960 px the exam page's section list is a horizontal chip row**, not an 18-item column
 that pushes the exam itself off the first screen; the same buttons and handlers, only the
 direction changes, and an effect on `activeSection` scrolls the active chip into view. The top
-bar's nav scrolls horizontally with a mask fade at its right edge, so a clipped label reads as
-"there is more" rather than as a broken word.
+bar's nav scrolls horizontally, and an edge fades only on a side with more to scroll to (`Header` sets
+`data-more` to `left`, `right` or both from the scroll position), so a clipped label reads as "there is more"
+rather than as a broken word. The fade used to sit on the right edge always, dimming the last link at the end of
+the scroll and on wide screens where nothing was clipped.
 
 **Three layouts follow the mockup.** `Header` is the `.topbar` (Home · the current exam ·
 Compare · My Timeline · Ask AI, then Am I Eligible? and Trust Panel as subtle links, bell,
@@ -2290,6 +2326,9 @@ Remaining by design, not defects:
     syllabus topics marked complete, and the home page had a "Behaviour Simulation Lab" whose buttons
     wrote made-up activity into the candidate's own history (which drives their recommendations). Both
     are gone, and `evidence_boundary_check.ts` scans for them.
+  - A recommendation's percentage is shown only when the candidate's own activity points at the exam
+    (`ExamRecommendation.fromActivity`). With nothing done yet every card read "0% activity match"; now they
+    read "No activity yet" and the shortlist says there is nothing to rank by.
   - `getTargetPost()` returns `''` when the candidate has not chosen, never `post-aso-css`.
     Labels say "not chosen yet" and point at section 01; the statistics slice appears when
     the chosen post actually needs statistics, read from the post, not from its id.

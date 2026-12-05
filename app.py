@@ -8,7 +8,6 @@ import threading
 import time
 import xml.etree.ElementTree as ET
 import base64
-import io
 import re
 from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor, wait as _wait_futures

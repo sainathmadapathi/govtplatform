@@ -42,7 +42,7 @@ from .resolve import exam_aliases
 from .resource_roles import (REPOSITORY_WORDS, SECTION_FOR_ROLE, classify_link, is_headline, is_hub_link,
                              is_learning)
 from .source_graph import (DiscoveryLimits, DiscoveryRun, EdgeKind, NodeStatus, NodeType, SearchState, SkipReason,
-                           SourceClass, SourceGraph, SourceNode, coverage_report, normalize_url, now_iso,
+                           SourceClass, SourceNode, coverage_report, normalize_url, now_iso,
                            role_by_claude, role_search_state, url_key, CLAUDE_ROLE_REASON)
 from .source_trust import TrustRegistry, bare_host, classify_source, is_social, is_video, source_ownership
 

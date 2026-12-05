@@ -275,7 +275,7 @@ Another City
 
 def test_q_a_wrong_exam_table_is_rejected_upstream() -> None:
     """Identity runs before extraction; this records the contract."""
-    from .identity import ExamIdentity, IdentityVerdict, verify
+    from .identity import ExamIdentity, verify
     target = ExamIdentity(exam_id='exam-alpha', query='Alpha Examination 2031',
                           official_name='Alpha Examination 2031',
                           authority_name='Alpha Commission')

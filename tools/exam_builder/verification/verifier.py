@@ -17,8 +17,7 @@ from .cache import VerificationCache
 from tools.claude_cli import get_gateway
 from .deterministic import run_deterministic
 from .claude_verifier import run_claude
-from .schemas import (Claim, InfraStatus, VerificationDecision, VerificationResult,
-                      Verdict, VERIFIER_VERSION)
+from .schemas import (Claim, InfraStatus, VerificationDecision, Verdict, VERIFIER_VERSION)
 
 
 def verify(claim: Claim, *, gateway=None,

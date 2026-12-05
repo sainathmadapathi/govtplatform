@@ -177,7 +177,7 @@ class TestMaterializationEngine(unittest.TestCase):
             ExamRegistry(':memory:').register(rec, gate=gate, exam=exam, cycle='2028')
         # a source that belongs to another exam blocks at the gate itself when a field cites
         # it; one that was excluded from extraction and cited by nothing is retained for audit
-        from .identity import IdentityCheck, IdentityVerdict
+        from .identity import IdentityVerdict
         cited = rec.fields['fee'].citation.url
         gate2 = gate_evaluate(rec, identity_by_source={cited: IdentityVerdict.MISMATCH})
         self.assertFalse(gate2.may_publish)

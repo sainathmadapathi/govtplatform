@@ -621,6 +621,24 @@ const LEGACY_ATTEMPT_EXAM_IDS: Record<string, string> = {
 export const canonicalExamId = (examId: string | undefined): string =>
   !examId ? '' : (LEGACY_ATTEMPT_EXAM_IDS[examId] || examId);
 
+/** Attempts kept in this browser, per exam. */
+export const ATTEMPTS_KEPT_PER_EXAM = 50;
+
+/**
+ * At most ATTEMPTS_KEPT_PER_EXAM for each exam, in the order given (the browser's newest first, then the server's).
+ * The cap used to be 50 across every exam, so one exam's practice pushed another's history out of the browser, and
+ * the server's copy of it was cut off again on every load.
+ */
+export function capAttemptsPerExam(attempts: MockAttemptRecord[]): MockAttemptRecord[] {
+  const seen = new Map<string, number>();
+  return attempts.filter(a => {
+    const id = canonicalExamId(a.exam_id);
+    const n = (seen.get(id) || 0) + 1;
+    seen.set(id, n);
+    return n <= ATTEMPTS_KEPT_PER_EXAM;
+  });
+}
+
 export interface MockAttemptRecord {
   id: string;
   exam_id: string;
@@ -719,6 +737,8 @@ const STORAGE_KEYS = {
   MOCK_ATTEMPTS: 'govos_mock_attempts',
   PROFILE: 'govos_candidate_profile',
   BOOKMARKS: 'govos_bookmarked_resources',
+  /** Exam bookmarks. They used to share BOOKMARKS with resource bookmarks; see getBookmarkedExams. */
+  EXAM_BOOKMARKS: 'govos_bookmarked_exams',
   TRACKED_EXAMS: 'govos_tracked_exams',
   NOTIFICATION_PREFERENCES: 'govos_notification_preferences',
   NOTIFICATIONS: 'govos_candidate_notifications',
@@ -859,8 +879,7 @@ class StorageService {
   getResultEntry(examId?: string): MultiTierResultEntry | null {
     try {
       const key = examId ? `${STORAGE_KEYS.RESULT_ENTRY}_${examId}` : STORAGE_KEYS.RESULT_ENTRY;
-      const raw = localStorage.getItem(key);
-      return raw ? JSON.parse(raw) : null;
+      return readStoredJson<MultiTierResultEntry | null>(key, isPlainObject, null);
     } catch {
       return null;
     }
@@ -1030,7 +1049,7 @@ class StorageService {
    */
   saveMockAttempt(attempt: MockAttemptRecord): AttemptSaveResult {
     const others = this.getMockAttempts().filter(a => a.id !== attempt.id);
-    const local = writeStored(STORAGE_KEYS.MOCK_ATTEMPTS, JSON.stringify([attempt, ...others].slice(0, 50)));
+    const local = writeStored(STORAGE_KEYS.MOCK_ATTEMPTS, JSON.stringify(capAttemptsPerExam([attempt, ...others])));
     void this.syncMockAttemptToSQLite(attempt);
     return { local, id: attempt.id };
   }
@@ -1064,10 +1083,13 @@ class StorageService {
                 paperData: att.paperData || existing?.paperData
               } as MockAttemptRecord);
             });
-            const merged = Array.from(map.values());
-            writeStored(STORAGE_KEYS.MOCK_ATTEMPTS, JSON.stringify(merged.slice(0, 50)));
-            // The store holds every exam; the caller only ever receives the exam it asked for.
-            return this.getMockAttempts(examId);
+            const merged = capAttemptsPerExam(Array.from(map.values()));
+            writeStored(STORAGE_KEYS.MOCK_ATTEMPTS, JSON.stringify(merged));
+            // The store holds every exam; the caller only ever receives the exam it asked for. Answered from what
+            // was merged, not re-read: a refused write used to hand back the local list without the server's rows.
+            if (!examId) return merged;
+            const wanted = canonicalExamId(examId);
+            return merged.filter(a => canonicalExamId(a.exam_id) === wanted);
           }
         }
       }
@@ -1130,17 +1152,15 @@ class StorageService {
   }
 
   // --- 4b. Bookmarked Exams ---
+  /**
+   * The exams the candidate bookmarked, from their own key. They used to share one list with resource bookmarks,
+   * so the exam list held resource ids and the resource list exam ids; until the first exam bookmark is saved
+   * under the new key, the exam ids (always `exam-…`) in that shared list are read as this list.
+   */
   getBookmarkedExams(): string[] {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEYS.BOOKMARKS);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) return parsed;
-      }
-    } catch (e) {
-      console.warn('LocalStorage parse error for bookmarked exams:', e);
-    }
-    return [];
+    const own = readStoredJson<unknown[] | null>(STORAGE_KEYS.EXAM_BOOKMARKS, Array.isArray, null);
+    const list = own ?? readStoredJson<unknown[]>(STORAGE_KEYS.BOOKMARKS, Array.isArray, []);
+    return list.filter((id): id is string => typeof id === 'string' && (own !== null || id.startsWith('exam-')));
   }
 
   isBookmarked(examId: string): boolean {
@@ -1160,7 +1180,7 @@ class StorageService {
       });
     }
     // A bookmark the browser refused is not shown as made.
-    return writeStored(STORAGE_KEYS.BOOKMARKS, JSON.stringify(updated)) ? updated : current;
+    return writeStored(STORAGE_KEYS.EXAM_BOOKMARKS, JSON.stringify(updated)) ? updated : current;
   }
 
   /**
@@ -1211,9 +1231,8 @@ class StorageService {
 
   getNotificationPreferences(): NotificationPreference {
     try {
-      const raw = localStorage.getItem(STORAGE_KEYS.NOTIFICATION_PREFERENCES);
-      if (raw) {
-        const parsed = JSON.parse(raw);
+      const parsed = readStoredJson<Record<string, any> | null>(STORAGE_KEYS.NOTIFICATION_PREFERENCES, isPlainObject, null);
+      if (parsed) {
         return {
           ...DEFAULT_NOTIFICATION_PREFERENCES,
           ...parsed,
@@ -1640,16 +1659,7 @@ class StorageService {
   // --- 7d. Data Accuracy Reports (queued offline, flushed when server returns) ---
 
   private getPendingReports(): any[] {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEYS.PENDING_REPORTS);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) return parsed;
-      }
-    } catch (e) {
-      console.warn('LocalStorage parse error for pending reports:', e);
-    }
-    return [];
+    return readStoredJson<any[]>(STORAGE_KEYS.PENDING_REPORTS, Array.isArray, []);
   }
 
   private setPendingReports(reports: any[]): boolean {
@@ -1708,25 +1718,14 @@ class StorageService {
 
   // --- 7e. Bookmarked Resources ("Saved for later" shelf) ---
 
+  /** Resource bookmarks. Exam ids left in this list from when exam bookmarks shared it are not resources. */
   getBookmarkedResourceIds(): string[] {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEYS.BOOKMARKS);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) return parsed;
-      }
-    } catch (e) {
-      console.warn('LocalStorage parse error for bookmarks:', e);
-    }
-    return [];
+    return readStoredJson<unknown[]>(STORAGE_KEYS.BOOKMARKS, Array.isArray, [])
+      .filter((id): id is string => typeof id === 'string' && !id.startsWith('exam-'));
   }
 
-  private setBookmarkedResourceIds(ids: string[]): void {
-    try {
-      writeStored(STORAGE_KEYS.BOOKMARKS, JSON.stringify(ids));
-    } catch (e) {
-      console.warn('LocalStorage save error for bookmarks:', e);
-    }
+  private setBookmarkedResourceIds(ids: string[]): boolean {
+    return writeStored(STORAGE_KEYS.BOOKMARKS, JSON.stringify(ids));
   }
 
   isResourceBookmarked(resourceId: string): boolean {
@@ -1738,7 +1737,8 @@ class StorageService {
     const current = this.getBookmarkedResourceIds();
     const isNowSaved = !current.includes(resource.id);
     const updated = isNowSaved ? [...current, resource.id] : current.filter(id => id !== resource.id);
-    this.setBookmarkedResourceIds(updated);
+    // A bookmark the browser refused is not shown as made, and not sent either.
+    if (!this.setBookmarkedResourceIds(updated)) return current;
 
     fetch('/api/sqlite/bookmarks', {
       method: 'POST',
@@ -1757,20 +1757,45 @@ class StorageService {
     return updated;
   }
 
+  /**
+   * The server's bookmarks are adopted only by a browser that has none of its own. Where the browser has a list,
+   * it wins and the server is told the differences: the union used to bring back a bookmark removed while the
+   * server could not be reached (the rule tracked exams follow).
+   */
   async loadBookmarksFromSQLite(): Promise<string[]> {
+    let hasLocal = false;
+    try {
+      hasLocal = localStorage.getItem(STORAGE_KEYS.BOOKMARKS) !== null;
+    } catch {
+      hasLocal = false;
+    }
     try {
       const res = await fetch('/api/sqlite/bookmarks');
       if (res.ok) {
         const data = await res.json();
-        if (Array.isArray(data.resource_ids)) {
-          // Union with local so an offline save is never dropped
-          const merged = Array.from(new Set([...this.getBookmarkedResourceIds(), ...data.resource_ids]));
-          this.setBookmarkedResourceIds(merged);
-          return merged;
+        const remote = Array.isArray(data.resource_ids)
+          ? (data.resource_ids as unknown[]).filter((id): id is string => typeof id === 'string') : null;
+        if (remote) {
+          if (!hasLocal) {
+            if (remote.length > 0) this.setBookmarkedResourceIds(remote);
+            return this.getBookmarkedResourceIds();
+          }
+          const local = this.getBookmarkedResourceIds();
+          const changes = [
+            ...local.filter(id => !remote.includes(id)).map(id => ({ resource_id: id, is_bookmarked: true })),
+            ...remote.filter(id => !local.includes(id)).map(id => ({ resource_id: id, is_bookmarked: false }))
+          ];
+          for (const change of changes) {
+            await fetch('/api/sqlite/bookmarks', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(change)
+            }).catch(() => undefined);
+          }
         }
       }
     } catch {
-      // Offline fallback
+      // Offline: the browser's list stands
     }
     return this.getBookmarkedResourceIds();
   }
@@ -1900,16 +1925,8 @@ class StorageService {
   // --- 8. Behavioral Interaction History & Recommendations (Time-Decayed BPR) ---
 
   getUserInteractions(): UserInteractionEvent[] {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEYS.USER_INTERACTIONS);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) return parsed;
-      }
-    } catch (e) {
-      console.warn('LocalStorage parse error for user interactions:', e);
-    }
-    return [];
+    return readStoredJson<unknown[]>(STORAGE_KEYS.USER_INTERACTIONS, Array.isArray, [])
+      .filter((e): e is UserInteractionEvent => isPlainObject(e));
   }
 
   recordInteraction(event: Omit<UserInteractionEvent, 'id' | 'timestamp'>): UserInteractionEvent {
@@ -1977,13 +1994,7 @@ class StorageService {
   }
 
   getProfile(): UserProfile | null {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEYS.PROFILE);
-      if (raw) return JSON.parse(raw);
-    } catch (e) {
-      console.warn('LocalStorage parse error for profile:', e);
-    }
-    return null;
+    return readStoredJson<UserProfile | null>(STORAGE_KEYS.PROFILE, isPlainObject, null);
   }
 
   saveProfile(profile: UserProfile): void {
@@ -2332,7 +2343,8 @@ export function computePersonalizedRecommendations(
       score: normalisedScore,
       reasons,
       matchStrength,
-      primarySignal
+      primarySignal,
+      fromActivity: acc.directHits > 0 || acc.relatedHits > 0
     };
   });
 
@@ -2742,10 +2754,6 @@ export const syllabusLiveService = {
     return null;
   },
 
-  async revisions(examId: string): Promise<SyllabusRevision[]> {
-    return (await syllabusLiveService.revisionsOrNull(examId)) || [];
-  },
-
   /** null when the server could not be read, so the page can keep what it already applied. */
   async revisionsOrNull(examId: string): Promise<SyllabusRevision[] | null> {
     try {
@@ -3098,14 +3106,7 @@ const MAX_TURNS_PER_CHANNEL = 12;
 
 type ChatHistoryStore = Partial<Record<ChatChannel, ConversationTurn[]>>;
 
-const readHistoryStore = (): ChatHistoryStore => {
-  try {
-    const raw = localStorage.getItem(CHAT_HISTORY_KEY);
-    return raw ? JSON.parse(raw) as ChatHistoryStore : {};
-  } catch {
-    return {};
-  }
-};
+const readHistoryStore = (): ChatHistoryStore => readStoredJson<ChatHistoryStore>(CHAT_HISTORY_KEY, isPlainObject, {});
 
 const writeHistoryStore = (store: ChatHistoryStore): void => {
   try {
@@ -3636,7 +3637,6 @@ function discoveryEngineInput(p: DiscoveryProfile, overrides: Partial<UserProfil
     statisticsInDegree: p.statisticsInDegree,
     percentage: 0,
     category: p.category || 'GENERAL',
-    gender: 'Other',
     domicileState: '',
     nationality: '',
     physicalFitnessDeclared: p.physicalFitnessDeclared,

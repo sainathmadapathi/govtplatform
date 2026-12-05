@@ -101,21 +101,6 @@ const coachingSource = (id: string, channelTitle: string, url: string, subscribe
   excerptText: `Free coaching content, not a government publication. GovOS lists it because it is widely followed (${subscribers} subscribers on its channel page, ${RESOURCE_CHECK}) and costs nothing to watch; GovOS does not endorse it, is not affiliated with it, and has not fact-checked its lessons. Where a lesson disagrees with ${examAuthority}'s notice, the notice is right.`
 });
 
-const pendingSource = (
-  id: string,
-  documentTitle: string,
-  officialUrl: string
-): DataProvenance => ({
-  id,
-  documentTitle,
-  officialUrl,
-  publishedDate: CHECK_DATE,
-  verifiedDate: CHECK_DATE,
-  verifiedBy: `GovOS Link Verification — confirmed live by independent check on ${CHECK_DATE}; direct request from the authoring machine timed out`,
-  taxonomyType: 'FACT',
-  verificationLevel: 'OFFICIALLY_VERIFIED',
-  excerptText: `${officialUrl} is the official publisher and the page was confirmed to be serving content on ${CHECK_DATE} through an independent network path. Some government hosts refuse or throttle connections from particular networks, so if the link is slow from yours, try again or use the National Digital Library mirror. Use "Verify all links" in the Resource Library to re-check from your own connection.`
-});
 
 // ==========================================================================
 // examsData.ts
@@ -162,31 +147,16 @@ const sscP_jso: DataProvenance = sscNotice('prov-ssc-jso', 'Para 8.2 — Junior 
 const sscP_si: DataProvenance = sscNotice('prov-ssc-si', 'Para 8.3 — Statistical Investigator Grade-II', 16, '8.3.1 Bachelor degree in Statistics or Mathematics or Economics or Demography or Population Studies or Operation Research or Information Technology or Computer Science or Computer Engineering or Computer Technology or Computer Application or Data Science or Artificial Intelligence from a recognized University or recognized Institute.');
 const sscP_aao: DataProvenance = sscNotice('prov-ssc-aao', 'Para 8.1 — Assistant Audit Officer / Assistant Accounts Officer', 14, '8.1.1.1 Essential Qualifications: Bachelor’s Degree from a recognized University or Institute. 8.1.1.2 Desirable Qualifications: Chartered Accountant or Cost & Management Accountant or Company Secretary or Masters in');
 const sscP_aao_state: DataProvenance = sscNotice('prov-ssc-aao-state', 'Para 8.1.2 — Assistant Audit Officer (State Cadre)', 15, 'ii. Proficiency in the Regional/official language of the State, i.e. ability to read, write, speak and understand the language with proficiency at matriculation level.');
-const sscP_category_crucial: DataProvenance = sscNotice('prov-ssc-category-crucial', 'Para 6.4', 11, '6.4 Crucial date for claim of SC/ST/OBC/PwBD/ESM status or any other benefit, viz., fee concession, reservation, age-relaxation, etc., where not specified otherwise, will be the closing date for receipt of online applications.');
-const sscP_ews: DataProvenance = sscNotice('prov-ssc-ews', 'Para 6.4 — EWS', 11, 'must ensure that he possesses the Income & Asset certificate valid for the Financial Year 2026-2027 issued on the basis of Income for the Financial Year 2025-2026');
 const sscP_obc: DataProvenance = sscNotice('prov-ssc-obc', 'Para 6.5 — OBC', 11, '6.5 A person seeking appointment on the basis of reservation to OBC must ensure that he does not fall in creamy layer on the crucial date i.e. the closing date of application.');
-const sscP_obc_note: DataProvenance = sscNotice('prov-ssc-obc-note', 'Para 6.5 — Note', 11, 'NOTE: The Commission will not insist on candidates producing OBC certificate issued within crucial/cut-off date.');
 const sscP_fee: DataProvenance = sscNotice('prov-ssc-fee', 'Para 10.1–10.2 — Application fee', 19, '10.1 Fee payable: ₹100/- (Rs one hundred only). 10.2 Women candidates and candidates belonging to Scheduled Castes (SC), Scheduled Tribes (ST), Persons with Benchmark Disabilities (PwBD) and Ex-servicemen (ESM) eligible for reservation are exempted from payment of fee.');
-const sscP_fee_modes: DataProvenance = sscNotice('prov-ssc-fee-modes', 'Para 10.3', 20, '10.3 Fee can be paid online through BHIM UPI, Net Banking or by using Visa, Mastercard, Maestro, or RuPay Debit cards.');
-const sscP_centres: DataProvenance = sscNotice('prov-ssc-centres', 'Para 12.2 — Centres of examination', 23, '12.2 A candidate has to give option for three centres, in the order of priority, within the same Region.');
-const sscP_scheme: DataProvenance = sscNotice('prov-ssc-scheme', 'Para 13.1 — Scheme of the examination', 24, '13.1 The Computer Based Examination will be conducted in two tiers as indicated below: 13.1.1 Tier-I 13.1.2 Tier-II');
-const sscP_neg_t1: DataProvenance = sscNotice('prov-ssc-neg-t1', 'Para 13.8.2', 25, '13.8.2 There will be negative marking of 0.50 marks for each wrong answer.');
 const sscP_neg_t2: DataProvenance = sscNotice('prov-ssc-neg-t2', 'Para 13.9.8', 29, '13.9.8 There will be negative marking of 1 mark for each wrong answer in Section-I, Section-II and Section-III of Paper-I and of 0.50 marks for each wrong answer in Paper-II and Paper-III.');
-const sscP_papers_for: DataProvenance = sscNotice('prov-ssc-papers-for', 'Para 13.9.2–13.9.3', 27, '13.9.2 Paper-I is compulsory for all the posts. 13.9.3 Paper-II will be for only those candidates who have applied and shortlisted for the posts of Junior Statistical Officer (JSO)');
 const sscP_dest: DataProvenance = sscNotice('prov-ssc-dest', 'Para 13.9.10 — Data Entry Speed Test', 29, '13.9.10.1 Section-IV of Paper-I will include conducting of a Data Entry Speed Test (DEST) for a duration of 15 minutes in Session-II on the same day. 13.9.10.2 The “Data Entry Speed Test” (DEST) Skill Test will be conducted for a passage of about 2000 (two thousand) key depressions for a duration of 15 (fifteen) minutes.');
-const sscP_dest_qualifying: DataProvenance = sscNotice('prov-ssc-dest-qualifying', 'Para 13.9.10.3', 29, '13.9.10.3 DEST will be mandatory for all the posts; however, it will be qualifying in nature.');
 const sscP_ckt_qualifying: DataProvenance = sscNotice('prov-ssc-ckt-qualifying', 'Para 13.9.9', 29, '13.9.9 Section-III of Paper-I i.e. Computer Knowledge Test: a. Section-III is mandatory for all posts but qualifying in nature.');
 const sscP_qualifying: DataProvenance = sscNotice('prov-ssc-qualifying', 'Para 16.1 — Minimum qualifying marks', 41, '16.1 Minimum qualifying marks in Tier-I; Section-I, Section-II & Section-III of Paper-I of Tier-II, Paper-II & Paper-III of Tier-II Examination are as follows: 16.1.1 UR : 30% 16.1.2 OBC/ EWS : 25% 16.1.3 All other categories : 20%');
 const sscP_dest_errors: DataProvenance = sscNotice('prov-ssc-dest-errors', 'Para 16.2 — DEST error limits', 41, '16.2 Maximum percentage of errors allowed (i.e. minimum qualifying standards) in Section-IV of Paper-I of Tier-II Examination i.e. DEST are as follows: 16.2.1 UR : 20% 16.2.2 OBC/ EWS : 25% 16.2.3 All other categories : 30%');
-const sscP_merit: DataProvenance = sscNotice('prov-ssc-merit', 'Para 16.10–16.11', 42, '16.10 Merit list (FRTA/Final Selection) will be prepared on the basis of overall performance of candidates in Tier-II Examination only.');
-const sscP_physical_a: DataProvenance = sscNotice('prov-ssc-physical-a', 'Annexure-XV A', 116, 'A. Physical standards for the post of Inspector (Central Excise/Examiner/Preventive Officer), Inspector & Sub-Inspector in Central Bureau of Narcotics (CBN): Male Candidates: i. Physical Standards: Height 157.5 cm. Chest 81 cm (fully expanded with a minimum expansion of 5 cm.)');
-const sscP_physical_b: DataProvenance = sscNotice('prov-ssc-physical-b', 'Annexure-XV B', 117, 'B. Physical standards for the Post of Sub- Inspector in Central Bureau of Investigation: a) Height For men - 165 cm. For women - 150 cm.');
-const sscP_physical_c: DataProvenance = sscNotice('prov-ssc-physical-c', 'Annexure-XV C', 117, 'C. Physical standards for the Post of Sub-Inspector in National Investigation Agency: a) Height For men - 170 cms. For women - 150 cms.');
-const sscP_physical_d: DataProvenance = sscNotice('prov-ssc-physical-d', 'Annexure-XV D', 117, 'D. Physical standards for the Post of Sub-Inspector/ Junior Intelligence Officer in Narcotics Control Bureau, Ministry of Home Affairs: a) Height For men - 165 cm. For women - 152 cm.');
 const sscP_reopen_window_src: DataProvenance = sscDocument('prov-ssc-reopen-window', 'SSC Important Notice — Reopening of Online Applications Form Window, CGL 2026 (F. No. HQ-C11018/1/2026-C-1, 23.06.2026)', 'CGLE_Reopen_23062026.pdf', '2026-06-23', 1, 'Para 3', 'the Commission has decided to re-open the window for submission of online applications for the Combined Graduate Level Examination, 2026 for two days i.e. from 23.06.2026 (23:00 hours) to 25.06.2026 (23:00 hours).');
 const sscP_reopen_fee_src: DataProvenance = sscDocument('prov-ssc-reopen-fee', 'SSC Important Notice — Reopening of Online Applications Form Window, CGL 2026 (F. No. HQ-C11018/1/2026-C-1, 23.06.2026)', 'CGLE_Reopen_23062026.pdf', '2026-06-23', 1, 'Para 4', 'The last date for making the online fee payment will be 26.06.2026 (23:00 hours).');
 const sscP_reopen_correction_src: DataProvenance = sscDocument('prov-ssc-reopen-correction', 'SSC Important Notice — Reopening of Online Applications Form Window, CGL 2026 (F. No. HQ-C11018/1/2026-C-1, 23.06.2026)', 'CGLE_Reopen_23062026.pdf', '2026-06-23', 1, 'Para 4', 'Accordingly, the ‘Window for Application Form Correction’ will now be opened from 01.07.2026 to 03.07.2026 (23:00 hours).');
-const sscP_reopen_crucial: DataProvenance = sscDocument('prov-ssc-reopen-crucial', 'SSC Important Notice — Reopening of Online Applications Form Window, CGL 2026 (F. No. HQ-C11018/1/2026-C-1, 23.06.2026)', 'CGLE_Reopen_23062026.pdf', '2026-06-23', 1, 'Para 4', 'The relevant part in the Notice of Examination where the closing date was treated as a crucial date for ascertaining eligibility will now be as per the new closing date i.e. 25.06.2026.');
 const sscP_tier1_schedule_src: DataProvenance = sscDocument('prov-ssc-tier1-schedule', 'SSC Important Notice — Schedule of Examination (F.No. HQ-EC033/7/2025-EC, 12.09.2026)', 'Important%20Notice%202026_cgle_2026_12092026.pdf', '2026-09-12', 1, 'Schedule table', 'Combined Graduate Level Examination, 2026 Tier-I (CBE) 30th September, 2026 to 30th October, 2026');
 const sscP_city: DataProvenance = sscDocument('prov-ssc-city', 'SSC — Information regarding the city of examination and Admission Certificate, CGL 2026 (Tier-I) (21.09.2026)', 'cgle_2026_city_live_21092026.pdf', '2026-09-21', 1, 'Para 1', 'The candidates of Tier-I of Combined Graduate level Examination, 2026 will be able to view their examination city details by logging in through the designated login module on the website of the Commission (https://ssc.gov.in/).');
 const sscP_admission: DataProvenance = sscDocument('prov-ssc-admission', 'SSC — Information regarding the city of examination and Admission Certificate, CGL 2026 (Tier-I) (21.09.2026)', 'cgle_2026_city_live_21092026.pdf', '2026-09-21', 1, 'Para 2', 'The ‘Admission Certificate’ for the said examinations will tentatively be available for download prior to two/three (02/03) days of respective date of examination.');
@@ -195,7 +165,7 @@ const [sscP_reopen_window, sscP_close_notice] = sscReplaced(sscP_reopen_window_s
 const [sscP_reopen_fee, sscP_fee_notice] = sscReplaced(sscP_reopen_fee_src, sscP_fee_notice_src);
 const [sscP_reopen_correction, sscP_correction_notice] = sscReplaced(sscP_reopen_correction_src, sscP_correction_notice_src);
 const [sscP_tier1_schedule, sscP_tier1_tentative] = sscReplaced(sscP_tier1_schedule_src, sscP_tier1_tentative_src);
-const [sscP_vacancy_list, sscP_vacancy_notice] = sscReplaced(sscP_vacancy_list_src, sscP_vacancy_notice_src);
+const [sscP_vacancy_list] = sscReplaced(sscP_vacancy_list_src, sscP_vacancy_notice_src);
 /** SSC publishes no topic weightage. These figures are GovOS's own and their basis is not
  *  documented, so they are shown as unverified guidance, never as an official figure. */
 const sscProvenanceWeightage: DataProvenance = {
@@ -3919,10 +3889,6 @@ const upscProvenanceApply = upscNotice('prov-upsc-apply', 'IMPORTANT INFORMATION
   'The Online Application Portal of Union Public Service Commission … has four cards/modules, three of which namely, Account creation, Universal Registration and Common Application Form are common to all examination applications … Applicants are required to apply online by using the website https://upsconline.nic.in.');
 const upscProvenanceAdmit = upscNotice('prov-upsc-admit', 'Section: ISSUANCE OF E-ADMIT CARD (para 4)', 3,
   'The eligible candidates will be issued an e-Admit Card on the last working day of the preceding week of the date of examination … The e-Admit Card will be made available on the website [https://upsconline.nic.in] for downloading by the candidates. No Admit Card will be sent by post or Email.');
-const upscProvenanceVacancy = upscNotice('prov-upsc-vac', 'Section I — Services and Posts; number of vacancies', 2,
-  'The number of vacancies to be filled through the examination is expected to be approximately 933 which include 33 Vacancies reserved for Persons with Benchmark Disability Category … The final number of vacancies may undergo change after getting firm number of vacancies from Cadre Controlling Authorities.');
-const upscProvenanceCentres = upscNotice('prov-upsc-centres', 'Section: Centres of Examination — (i) Preliminary (83 centres), (ii) Main (27 centres)', 9,
-  'The Centres and the date of holding the examination as mentioned above are liable to be changed at the discretion of the Commission.');
 
 // UPSC's rebuilt site (19 Nov 2026) lists the 15 June roll-number result but not this 18 June name list,
 // so it is linked as the Internet Archive's copy of UPSC's own file (captured 01 Oct 2026).
@@ -3945,11 +3911,6 @@ const upscProvenanceCalendar2027 = upscDocument('prov-upsc-cal-2027',
   'UPSC Calendar of Examinations for the year 2027 (published 20 May 2026)',
   'https://www.upsc.gov.in/uploads/2026/06/Calendar-Year-2027-Engl-200526.pdf', '2026-05-20',
   '9. Civil Services (Preliminary) Examination, 2027 — Date of Notification 13.01.2027; Last date for receipt of applications 02.02.2027; Date of commencement of Exam 23.05.2027. 19. Civil Services (Main) Examination, 2027 — 20.08.2027 (Friday), 5 DAYS.');
-const upscProvenanceQP2026 = upscDocument('prov-upsc-qp-2026',
-  'UPSC — Civil Services (Preliminary) Examination, 2026: General Studies Paper-I and Paper-II question booklets (Series A), published 25 May 2026',
-  'https://www.upsc.gov.in/uploads/2026/07/QP_CSP_2026_GENERAL_STUDIES_PAPER-I_25052026.pdf', '2026-05-25',
-  'GENERAL STUDIES PAPER-I: Time Allowed: Two Hours; Maximum Marks: 200; This Test Booklet contains 100 items (questions). GENERAL STUDIES Paper-II: Time Allowed: Two Hours; Maximum Marks: 200; This Test Booklet contains 80 items (questions). For each question for which a wrong answer has been given by the candidate, one-third of the marks assigned to that question will be deducted as penalty.',
-  'Back-cover instructions of each booklet');
 const upscCutoff = (year: number, url: string, publishedDate: string, excerptText: string): DataProvenance => upscDocument(`prov-upsc-cutoff-${year}`,
   `UPSC — Civil Services Examination, ${year}: minimum qualifying marks (official sheet)`, url, publishedDate, excerptText,
   'Table: minimum qualifying standards/marks secured by the last recommended candidate');
@@ -4494,9 +4455,6 @@ const UPSC_APPLICATION_SIMULATOR: ApplicationSimulatorSpec = {
     }
   ]
 };
-
-
-
 
 
 /**
@@ -17736,12 +17694,6 @@ const ibpsReplaced = (newer: DataProvenance, ...older: DataProvenance[]): DataPr
 
 // ---- the notification (01.07.2026)
 const ibpsP_notified = ibpsNotice('prov-ibps-notified', 'S. Disclaimer — signature of the Director', 35, 'Mumbai DIRECTOR Date: 01.07.2026');
-const ibpsP_twoTier = ibpsNotice('prov-ibps-two-tier', 'Introduction', 4,
-  'The online examination will be two tier i.e. the online examination will be held in two phases, Online Preliminary and Online Main.');
-const ibpsP_tentative = ibpsNotice('prov-ibps-tentative', 'Important Dates — Tentative Schedule (cover page)', 1,
-  'will be conducted by the Institute of Banking Personnel Selection (IBPS) as per the tentative schedule provided below');
-const ibpsP_registration = ibpsNotice('prov-ibps-registration', 'Important Dates — Tentative Schedule (cover page)', 1,
-  'Online Registration including Edit/Modification of Application by candidates 01-07-2026 to 21-07-2026');
 const ibpsP_feeWindow = ibpsNotice('prov-ibps-fee-window', 'C. Application Fees & Intimation Charges', 15,
   'Application Fees/ Intimation Charges [Payable from 01.07.2026 to 21.07.2026 (Only online payment), both dates inclusive]');
 const ibpsP_editPlan = ibpsNotice('prov-ibps-edit-plan', 'Important Dates — Tentative Schedule (cover page)', 1,
@@ -17752,8 +17704,6 @@ const ibpsP_prePlan = ibpsNotice('prov-ibps-pre-plan', 'Important Dates — Tent
 const ibpsP_resPrePlan = ibpsNotice('prov-ibps-res-pre-plan', 'Important Dates — Tentative Schedule (cover page)', 1, 'Result of Online examination – Preliminary September, 2026');
 const ibpsP_callMainPlan = ibpsNotice('prov-ibps-call-main-plan', 'Important Dates — Tentative Schedule (cover page)', 1, 'Download of Call letter for Online examination – Main September, 2026');
 const ibpsP_allotPlan = ibpsNotice('prov-ibps-allot-plan', 'Important Dates — Tentative Schedule (cover page)', 1, 'Provisional Allotment January, 2027');
-const ibpsP_banks = ibpsNotice('prov-ibps-banks', 'A. Participating Banks', 5,
-  'Bank of Baroda Bank of India Bank of Maharashtra Canara Bank Central Bank of India Indian Bank Indian Overseas Bank Punjab National Bank Punjab & Sind Bank UCO Bank Union Bank of India');
 const ibpsP_pay = ibpsNotice('prov-ibps-pay', 'A. Compensation — Scale of Pay', 5,
   'Probationary Officer/ Management Trainee Basic: ₹ 48480-2000/7-62480-2340/2-67160-2680/7-85920 The official will be eligible for allowances & perquisites as per rules of the Participating Bank in force from time to time.');
 const ibpsP_nationality = ibpsNotice('prov-ibps-nationality', 'B. I. Nationality / Citizenship', 6,
@@ -17764,17 +17714,8 @@ const ibpsP_relax = ibpsNotice('prov-ibps-relax', 'B. II. Relaxation of Upper ag
   'Scheduled Caste/Scheduled Tribe 5 years 2 Other Backward Classes (Non-Creamy Layer) 3 years 3 Persons With Benchmark Disabilities as defined under “The Rights of Persons with Disabilities Act, 2016” 10 years');
 const ibpsP_relaxEsm = ibpsNotice('prov-ibps-relax-esm', 'B. II. Relaxation of Upper age limit, Sr. No. 4', 6,
   'Ex-Servicemen, Commissioned Officers including Emergency Commissioned Officers (ECOs)/ Short Service Commissioned Officers (SSCOs) who have rendered at least 5 years military service and have been released on completion of assignment');
-const ibpsP_relaxNote = ibpsNotice('prov-ibps-relax-note', 'B. II. Note (i) and (ii)', 7,
-  'The relaxation in upper age limit to SC/ST/OBC (Non-Creamy Layer) candidates is allowed on cumulative basis with only one of the remaining categories for which age relaxation is permitted as mentioned above in Point No. II (3) and II (4). (ii) The maximum age limit specified is applicable to General Category candidates and Economically Weaker Section (EWS) Category Candidates.');
 const ibpsP_obcCert = ibpsNotice('prov-ibps-obc-cert', 'B. II. Note (v)', 7,
   'OBC category candidates should submit the OBC certificate on the format prescribed by Govt. of India containing the \'non-creamy layer\' clause, issued on or after 01.04.2026 till the date of interview.');
-const ibpsP_noEsmReservation = ibpsNotice('prov-ibps-no-esm-reservation', 'B. II. Note (vi)', 7, 'There is no reservation for Ex-servicemen in Officers’ Cadre.');
-const ibpsP_pwbdPost = ibpsNotice('prov-ibps-pwbd-post', 'B. III. Reservation for Persons with Benchmark Disabilities', 8,
-  'The post is identified suitable for the Persons with undernoted categories of disabilities as defined in the Schedule of RPWD Act 2016');
-const ibpsP_udid = ibpsNotice('prov-ibps-udid', 'B. III. Reservation for Persons with Benchmark Disabilities', 10,
-  'PwBD/PwSD candidates may be subjected to authentication of UDID cards and disability certificates through the UDID portal or the concerned State issuing authority.');
-const ibpsP_scribe = ibpsNotice('prov-ibps-scribe', 'B. III (i). Guidelines for Persons with Benchmark Disabilities/ Specified Disabilities using a Scribe', 10,
-  'The scribe will be allowed to be used as per the guidelines issued vide Office Memorandum F. No. 16-110/2003-DDIII dated February 26, 2013');
 const ibpsP_compTime = ibpsNotice('prov-ibps-comp-time', 'B. III (i). Guidelines for Persons with Benchmark Disabilities/ Specified Disabilities using a Scribe', 11,
   'Those candidates who are eligible to use scribe facility shall be eligible for compensatory time of 20 minutes or otherwise advised for every hour of the examination.');
 const ibpsP_ews = ibpsNotice('prov-ibps-ews', 'B. IV. Economically Weaker Section (EWS)', 13,
@@ -17802,61 +17743,28 @@ const ibpsP_mainEnglish = ibpsNotice('prov-ibps-main-english', 'D. b. Main Exami
 const ibpsP_mainDI = ibpsNotice('prov-ibps-main-di', 'D. b. Main Examination, Sr. No. 4', 15, '4 Data Analysis & Interpretation 40 60 English & Hindi 45 minutes');
 const ibpsP_descriptive = ibpsNotice('prov-ibps-descriptive', 'D. b. Main Examination, Sr. No. 5', 16,
   '5 Descriptive Paper* (Essay and Comprehension) 02 25 English 30 minutes * May be broadly based on Economic and Social issues, emerging trends in Banking and Technology, Current events, Ethics etc.');
-const ibpsP_autoScoring = ibpsNotice('prov-ibps-auto-scoring', 'D. b. Main Examination', 16,
-  'Descriptive Paper may be evaluated by an automated scoring mechanism for identifying features related to writing proficiency.');
 const ibpsP_personality = ibpsNotice('prov-ibps-personality', 'D. c. Personality Test', 16,
   'The Personality Test will be non-qualifying in nature. However, appearing in the Personality Test will be mandatory for being eligible for appearing for the Interview process.');
-const ibpsP_preDuration = ibpsNotice('prov-ibps-pre-duration', 'D. Please note (4)', 16,
-  'Though the duration of the Online Preliminary examination is 1 hour, candidates may be required to be at the venue for about 2 hours or more');
-const ibpsP_mainDuration = ibpsNotice('prov-ibps-main-duration', 'D. Please note (5)', 16,
-  'For the Online Main examination the duration of the examination is 3 hours 10 minutes, candidates may be required to be at the venue for about 4 hours or more');
 const ibpsP_lateReporting = ibpsNotice('prov-ibps-late', 'D. Please note (3)', 16,
   'Candidates reporting late i.e. after the reporting time specified on the call letter for Examination will not be permitted to take the examination.');
 const ibpsP_penalty = ibpsNotice('prov-ibps-penalty', 'E. Penalty for wrong answers (Online Preliminary and Online Main Examination)', 17,
   'For each question for which a wrong answer has been given by the candidate one fourth or 0.25 of the marks assigned to that question will be deducted as penalty to arrive at corrected score.');
-const ibpsP_mainCutoff = ibpsNotice('prov-ibps-main-cutoff', 'F. Cut-off Score (Online Main Examination)', 17,
-  'Each candidate will be required to obtain a minimum score in each test of Online Main examination and also a minimum total score to be considered to be shortlisted for personality test and interview.');
 const ibpsP_mainsOnly = ibpsNotice('prov-ibps-mains-only', 'F. Cut-off Score (Online Main Examination)', 17,
   'MARKS OBTAINED IN THE ONLINE MAIN EXAMINATION ONLY WILL BE CONSIDERED FOR SHORTLISTING FOR PERSONALITY TEST & INTERVIEW AND ALSO FOR FINAL MERIT LISTING');
-const ibpsP_noScoresBefore = ibpsNotice('prov-ibps-no-scores-before', 'F. Cut-off Score (Online Main Examination)', 17,
-  'Prior to the completion of the interview process, scores obtained in the Online Main examination will not be shared with the candidates shortlisted for personality test and interview.');
-const ibpsP_normalised = ibpsNotice('prov-ibps-normalised', 'G. Scores', 17,
-  'The corrected scores obtained by each of the candidates in different sessions (if held) will be normalized using equi-percentile method.');
-const ibpsP_centres = ibpsNotice('prov-ibps-centres', 'H. Examination Centres (ii)–(iv)', 17,
-  'No request for change of centre for Examination shall be entertained.');
-const ibpsP_pet = ibpsNotice('prov-ibps-pet', 'I. Pre-Examination Training', 17,
-  'Pre-Examination Training may be arranged in Online Mode to a limited number of candidates belonging to Scheduled Caste/ Scheduled Tribes/ Other Backward Classes/ Minority Communities.');
 const ibpsP_interview = ibpsNotice('prov-ibps-interview', 'J. Interview', 18,
   'The total marks allotted for Interview are 100. The minimum qualifying marks in interview will not be less than 40% (35% for SC/ST/OBC/PwBD candidates).');
 const ibpsP_ratio = ibpsNotice('prov-ibps-ratio', 'J. Interview', 18,
   'The relative weightage (ratio) of Online Main Exam and interview will be 80:20 respectively.');
-const ibpsP_upload = ibpsNotice('prov-ibps-upload', 'J. Interview', 18,
-  'Candidates will be required to upload softcopy of requisite documents (in PDF format) Online in support of their eligibility through a link which will be available on official IBPS website.');
 const ibpsP_interviewDocs = ibpsNotice('prov-ibps-interview-docs', 'J. List of Documents to be produced at the time of interview', 19,
   'The following documents in original and self-attested photocopies in support of the candidate’s eligibility and identity arranged in seriatim are to be invariably submitted at the time of interview');
 const ibpsP_noc = ibpsNotice('prov-ibps-noc', 'J. List of Documents (xi)', 19,
   'are required to produce a “No Objection Certificate” in original from their employer at the time of interview');
 const ibpsP_esmCert = ibpsNotice('prov-ibps-esm-cert', 'J. List of Documents (x)', 19,
   'Those who are still in defence service should submit a certificate from a competent authority that they will be relieved from defence services, on or before 20.07.2027.');
-const ibpsP_noDocsSent = ibpsNotice('prov-ibps-no-docs-sent', 'J. Note 3', 20, 'No documents shall be directly sent to IBPS/ Nodal Banks by candidates before or after the interview.');
-const ibpsP_verifiedWithIssuer = ibpsNotice('prov-ibps-verified-with-issuer', 'J. Note 4', 20,
-  'All documents like Educational Qualification, Caste Certificates including OBC Non Creamy Layer certificate, EWS Certificate, Disability Certificate etc. will be verified with the concerned issuing authority');
-const ibpsP_competent = ibpsNotice('prov-ibps-competent', 'J. Competent Authority for the issue of certificates', 20,
-  'The Competent Authority for the issue of the certificate to SC / ST / OBC (NCL) / Economically Weaker Section/ PERSONS WITH BENCHMARK DISABILITIES is as under');
 const ibpsP_medicalBoard = ibpsNotice('prov-ibps-medical-board', 'J. Competent Authority — Persons with Benchmark Disabilities', 21,
   'Authorised certifying authority will be the Medical Board at the District level consisting of Chief Medical Officer, Sub-Divisional Medical Officer in the District and an Orthopaedic / Ophthalmic / ENT Surgeon');
-const ibpsP_allotment = ibpsNotice('prov-ibps-allotment', 'K. Provisional Allotment', 21,
-  'Vacancies given in this notification are indicative. Provisional allotment shall be done on the basis of actual vacancies to be reported by the Participating Banks.');
-const ibpsP_tie = ibpsNotice('prov-ibps-tie', 'K. Provisional Allotment', 21,
-  'In the event of two or more candidates having obtained the same score, merit order is decided as per date of birth (the candidate senior in age is placed before/ above the candidate junior in age)');
-const ibpsP_reserveList = ibpsNotice('prov-ibps-reserve-list', 'K. Provisional Allotment', 22,
-  'A reserve list to the extent of approximately 20 percent of the vacancies under each category may be kept, subject to the availability of candidates.');
-const ibpsP_allIndia = ibpsNotice('prov-ibps-all-india', 'K. Provisional Allotment', 22,
-  'This is an All India cadre and provisionally allotted candidates (subject to fulfilling all required criteria) may be posted anywhere in India/ outside India as per discretion of the Participating Bank.');
 const ibpsP_idProof = ibpsNotice('prov-ibps-id-proof', 'L. Identity Verification (i)', 22,
   'In the examination hall as well as at the time of interview, the call letter along with a photocopy of the candidate’s currently valid photo identity (bearing exactly the same name as it appears on the call letter)');
-const ibpsP_rationCard = ibpsNotice('prov-ibps-ration-card', 'L. Identity Verification (i)', 23,
-  'Ration Card and Learner’s Driving License will not be accepted as valid id proof for this selection process.');
 const ibpsP_biometric = ibpsNotice('prov-ibps-biometric', 'L. Identity Verification (ii) — Biometric Verification', 23,
   'Refusal to participate in the process of Biometric Thumb Impression capture/verification on any occasion may lead to cancellation of candidature.');
 const ibpsP_extraPhoto = ibpsNotice('prov-ibps-extra-photo', 'Instructions for candidates at the exam venue', 24,
@@ -17867,38 +17775,18 @@ const ibpsP_procedure = ibpsNotice('prov-ibps-procedure', 'M. How to Apply — P
   'Candidates are first required to go to the official IBPS website www.ibps.in and click on the Home Page to open the link “CRP PO/MT”');
 const ibpsP_uploads = ibpsNotice('prov-ibps-uploads', 'M. How to Apply — Procedure for applying online (3)', 25,
   'Candidates will also be required to capture and upload their live photograph through webcam or mobile phone during the registration process.');
-const ibpsP_saveNext = ibpsNotice('prov-ibps-save-next', 'M. How to Apply — Procedure for applying online (4)', 25,
-  'No change is permitted after clicking on COMPLETE REGISTRATION Button.');
 const ibpsP_payModes = ibpsNotice('prov-ibps-pay-modes', 'M. Mode of Payment (iii)', 26,
   'The payment can be made by using Debit Cards (RuPay/Visa/MasterCard/Maestro), Credit Cards, Internet Banking, IMPS, Cash Cards/ Mobile Wallets/ UPI by providing information as asked on the screen.');
-const ibpsP_noEditFields = ibpsNotice('prov-ibps-no-edit-fields', 'M. How to Apply', 27,
-  'Please note that the particulars mentioned in the online application for ’Name’, ‘Email ID’, ‘Mobile Number’, ‘State/UT’ field in correspondence address and Permanent Address, ‘Post’, and ‘Nationality’ fields cannot be edited');
-const ibpsP_incomplete = ibpsNotice('prov-ibps-incomplete', 'M. How to Apply', 27,
-  'An online application which is incomplete in any respect such as without proper passport size photograph, signature, left thumb impression, the hand written declaration and certificate as mentioned in clause J (ix) (if applicable) uploaded in the online application form/ unsuccessful fee /intimation charges payment will not be considered as valid.');
 const ibpsP_editWindow = ibpsNotice('prov-ibps-edit-window', '‘Edit Window’ for Candidates to Modify/ Correct Application Form', 28,
   'After the closing date for receipt of online applications, candidates will be provided for a period of 2 days’ edit window to enable candidates to correct/ modify online application form');
 const ibpsP_editFee = ibpsNotice('prov-ibps-edit-fee', '‘Edit Window’, point 6', 28,
   'Fee applicable for Modifying/ Correcting the Application form through ‘Edit Window’ is Rs. 200/- (inclusive of GST).');
-const ibpsP_oneApplication = ibpsNotice('prov-ibps-one-application', 'N. General Instructions (12) and (14)', 30,
-  'Not more than one application should be submitted by any candidate. In case of multiple applications, only the latest valid (completed) application will be retained');
-const ibpsP_noRefund = ibpsNotice('prov-ibps-no-refund', 'N. General Instructions (14)', 30,
-  'Online applications once registered will not be allowed to be withdrawn and/or the application fee/ intimation charges once paid will not be refunded nor be held in reserve for any other examination.');
-const ibpsP_twin = ibpsNotice('prov-ibps-twin', 'N. General Instructions (24)', 30,
-  'In case a candidate has a twin/triplet/quadruplet brother/sister, such information must be mandatorily provided in the application form under Twin Status.');
-const ibpsP_travel = ibpsNotice('prov-ibps-travel', 'N. General Instructions (26)', 31,
-  'eligible outstation SC/ST/Persons with Benchmark Disabilities category candidates called for interview will be paid II class to & fro railway/ bus fare or actual expenses incurred, whichever is less, by shortest route on production of proof of travel');
 const ibpsP_bankPreference = ibpsNotice('prov-ibps-bank-preference', 'N. General Instructions (32)', 31,
   'Order of preference for Participating Banks has been inbuilt in the online application form. Candidates should necessarily indicate their order of preferences at this stage. No request for change in this connection shall be entertained.');
 const ibpsP_banned = ibpsNotice('prov-ibps-banned', 'O. Items not allowed inside the examination centre', 32,
   '(b) Any communication device like Mobile Phone, Bluetooth, Earphones, Microphone, Pager, Health Band etc.');
 const ibpsP_stationery = ibpsNotice('prov-ibps-stationery', 'O. Items not allowed inside the examination centre (a)', 32,
   'Any stationery item like textual material (printed or written), bits of papers, Geometry/Pencil Box, Plastic Pouch, Calculator, Scale, Writing Pad, Pen Drives, Log Table, Electronic Pen/Scanner etc.');
-const ibpsP_callLetters = ibpsNotice('prov-ibps-call-letters', 'Q. Call Letters', 34,
-  'An eligible candidate should download his/her call letter from the official IBPS website www.ibps.in by entering his/ her details i.e. Registration Number and Password/Date of Birth.');
-const ibpsP_callLetterVenue = ibpsNotice('prov-ibps-call-letter-venue', 'Q. Call Letters', 34,
-  'The Centre, venue address, date and time for Online Preliminary, Online Main examinations, Personality Test and interview shall be intimated in the respective Call Letter.');
-const ibpsP_prelimsCallLetterKept = ibpsNotice('prov-ibps-prelims-call-letter-kept', 'Q. Call Letters — Please note', 35,
-  'Call letter of Preliminary Exam will not be collected at the examination venue. However, it will be duly authenticated/ Stamped by the exam venue staff.');
 const ibpsP_announcements = ibpsNotice('prov-ibps-announcements', 'R. Announcements', 35,
   'All further announcements/ details pertaining to this Recruitment process will only be published/ provided on official IBPS website www.ibps.in from time to time.');
 const ibpsP_complaints = ibpsNotice('prov-ibps-complaints', 'Cover page', 1, 'In case of queries / complaints please log in to http://cgrs.ibps.in');
@@ -17908,21 +17796,11 @@ const ibpsP_photo = ibpsNotice('prov-ibps-photo', 'Annexure III — Photograph I
   'Dimensions 200 x 230 pixels (preferred). Size of file should be between 20kb–50 kb.');
 const ibpsP_signature = ibpsNotice('prov-ibps-signature', 'Annexure III — Signature', 40,
   'The applicant has to sign on white paper with Black Ink pen. o Dimensions 140 x 60 pixels (preferred). o Size of file should be between 10kb – 20kb.');
-const ibpsP_tenth = ibpsNotice('prov-ibps-tenth', 'Annexure III — SSC/ SSLC/ 10th Standard or Equivalent Certificate', 41,
-  'Document must be in PDF format. o Page size of the document to be A4. o Size of the file should not be exceeding 500 KB.');
 
 // ---- the Window Notification (01.07.2026): the same plan, beside CRP SPL-XVI's
-const ibpsP_windowPersonality = ibpsDoc('prov-ibps-window-personality', 'window', 1, 'Important Dates — PO/MT column', 'Personality Test November 2026');
-const ibpsP_windowInterview = ibpsDoc('prov-ibps-window-interview', 'window', 1, 'Important Dates — PO/MT column', 'Conduct of interview November / December 2026');
-const ibpsP_windowMain = ibpsDoc('prov-ibps-window-main', 'window', 1, 'Important Dates — PO/MT column', 'Online Examination – Main October 2026');
-const ibpsP_windowMainResult = ibpsDoc('prov-ibps-window-main-result', 'window', 1, 'Important Dates — PO/MT column', 'Declaration of Result – Main Examination November 2026');
 
 // ---- the vacancy updates: 6,715 (01.07) -> 7,365 (20.07) -> 7,565 (27.08)
-const ibpsP_corr1 = ibpsDoc('prov-ibps-corr1', 'corr1', 1, 'Corrigendum — Important Notice',
-  'Detailed Notification dated 01.07.2026 with indicative vacancies was issued for recruitment of CRP PO/MT XVI. The indicative Vacancies as on 20.07.2026 have been updated in Annexure I.');
 const ibpsP_annex1 = ibpsDoc('prov-ibps-annex1', 'annex1', 1, 'Annexure I — updated vacancies as on 20-07-2026', 'UPDATED VACANCIES AS ON 20-07-2026 … TOTAL 1131 562 2015 721 2936 7365');
-const ibpsP_corr2 = ibpsDoc('prov-ibps-corr2', 'corr2', 1, 'Corrigendum — Important Notice',
-  'Detailed Notification dated 01.07.2026 with indicative vacancies was issued for recruitment of CRP PO/MT XVI. The indicative Vacancies as on 27.08.2026 have been updated in Annexure I.');
 const ibpsP_annex2 = ibpsDoc('prov-ibps-annex2', 'annex2', 1, 'Annexure I — updated vacancies as on 27.08.2026', 'UPDATED VACANCIES AS ON 27.08.2026 … TOTAL 1161 577 2069 741 3017 7565');
 const ibpsP_vacancies = ibpsReplaced(ibpsP_annex2, ibpsP_annex1, ibpsP_annex0);
 const ibpsP_pwbdNotice = ibpsDoc('prov-ibps-pwbd-notice', 'pwbd', 1, 'Important Notice for PwBD Category Candidates',
@@ -17935,12 +17813,6 @@ const ibpsP_personalityExpected = ibpsDoc('prov-ibps-personality-expected', 'mai
   'Online Personality Test is expected to be conducted on 30th November, 2026.');
 const ibpsP_interviewsPlanned = ibpsDoc('prov-ibps-interviews-planned', 'mainResult', 1, 'Para 3',
   'The Interviews are planned from 08th December, 2026 onwards.');
-const ibpsP_personalityGate = ibpsDoc('prov-ibps-personality-gate', 'mainResult', 1, 'Para 4',
-  'Only those candidates who appear in the Personality Test will be allowed to appear for the interview.');
-const ibpsP_originals = ibpsDoc('prov-ibps-originals', 'mainResult', 1, 'Para 5',
-  'All original documents as prescribed in the notification and/ or call letter should be produced without any exception at the time of interview.');
-const ibpsP_mainsBiometric = ibpsDoc('prov-ibps-mains-biometric', 'mainResult', 1, 'Para 7',
-  'Photo, Biometric Thumb Impression and Aadhaar captured at the time of Online Main Examination (CRP- PO/MT-XVI) shall be verified at the time of interview.');
 const ibpsP_scoresProcess = ibpsDoc('prov-ibps-scores-process', 'scores', 1, 'I. Process for Arriving at Scores',
   'Number of questions answered correctly by a candidate in each objective test is considered for arriving at the Corrected Score after applying penalty for wrong answers.');
 const ibpsP_totalOf225 = ibpsDoc('prov-ibps-total-225', 'scores', 1, 'III. Cut-offs on Total Weighted Scores', 'Category Cut-offs on Total (Out of 225)');
@@ -17956,7 +17828,6 @@ const ibpsP_scoresLink = ibpsDoc('prov-ibps-scores-link', 'page', undefined, 'Li
   '27 Nov 2026 Scores of Online Main Examination for CRP-PO/MT-XVI', 'from the Institute’s own page');
 const IBPS_INTERVIEW_CALL_LETTER_URL = 'https://ibpsreg.ibps.in/crppoxvijun26/intcla_nove26/login.php?appid=df2c4d47a33e8a7ef438c4057fe33cc1';
 const IBPS_SCORES_URL = 'https://ibpsreg.ibps.in/crppoxvijun26/scda_nov26/login.php?appid=2a7dd5add93ea67b756b92d1034e5daf';
-const IBPS_DOC_UPLOAD_URL = 'https://ibpsreg.ibps.in/crppoxvijun26/docupload26';
 
 /**
  * IBPS PO's mock application form, authored from IBPS's own notification on 2026-09-22.
@@ -19613,16 +19484,8 @@ const apg1P_window = apg1('prov-apg1-window', 1, 'Para 1.1',
   'The applicants shall apply online through Commission’s Website https://psc.ap.gov.in from 06/10/2026 to 27/10/2026 up to 11:59 P.M.');
 const apg1P_total = apg1('prov-apg1-total', 1, 'Para 1.2 — table of vacancies',
   '13 Divisional Development Officer in A.P. Panchayat Raj Service. 35 18-44 65,360- 1,54,980 TOTAL 166');
-const apg1P_cf = apg1('prov-apg1-cf', 2, 'Para 1.2, Note (i)',
-  'The above carried forward vacancies brought forward from previous recruitments. Selection/Appointment to such reserved vacancies as the case will be made first before the fresh vacancies');
-const apg1P_variation = apg1('prov-apg1-variation', 2, 'Para 1.2, Note (ii)',
-  'The number of vacancies and Departments are subject to variation on intimation being received from the Department concerned. Addition of vacancies if any will be accepted only before the date of Screening Test and an addendum to that effect will be issued.');
 const apg1P_otpr = apg1('prov-apg1-otpr', 2, 'Para 1.4',
   'In case, applying for the first time to the posts notified by APPSC, he/she shall register his/her bio-data particulars through One Time Profile Registration (OTPR) on the Commission’s Website viz., https://psc.ap.gov.in');
-const apg1P_mode = apg1('prov-apg1-mode', 2, 'Para 1.5',
-  'The Screening test (objective type) will be held in offline mode (OMR based) and the Main Examination would be in Descriptive type.');
-const apg1P_mainsOptions = apg1('prov-apg1-mains-options', 2, 'Para 1.6',
-  'Option of medium for writing Main Examination and Post/Multi-Zonal/Zonal preferences etc., will be taken through online from the candidates before Main Examination.');
 const apg1P_dates = apg1('prov-apg1-dates', 2, 'Para 1.7', 'The Screening Test will be held on 24/01/2027. The Dates for the Main Examination will be announced later.');
 const apg1P_hallTicket = apg1('prov-apg1-hall-ticket', 2, 'Para 1.9',
   'HALL TICKETS For Screening and Main Examination will be hosted on the Commission’s website. Instructions would be given through the website regarding downloading of Hall Tickets.');
@@ -19635,19 +19498,10 @@ const apg1P_qual04 = apg1('prov-apg1-qual-04', 3, 'Para 3 — Post Code No. 04',
   'Must possesses B.E/ B.Tech in Electronics and Communication Engineering or Electronics and Telecommunication Engineering or Radio Engineering of a University in India established or incorporated by or under a Central Act, State Act or a Provincial Act or of an Institution recognized by the University Grants Commission or an equivalent qualification.');
 const apg1P_physical = apg1('prov-apg1-physical', 4, 'Para 3 — Physical Requirements',
   'For Post Code No. 03 & 04: Must not be less than 167.6 Cms in height and must not be less than 86.3 Cms round the Chest on full inspiration and has a chest expansion of not less than 5 Cms on full inspiration. For S.T: Must not be less than 164 Cms in height and is not less than 83.8 Cms round the Chest with a minimum expansion of not less than 5 Cms on full inspiration. For Post Code No. 03 & 04 (Women): Shall not be less than 152.5 Cms in height and shall not be less than 45.5 Kgs in weight.');
-const apg1P_colour03 = apg1('prov-apg1-colour-03', 5, 'Para 3 — Vision, Post Code No. 03 (e)',
-  'Inability to distinguish the Principal colours will not be regarded as cause for rejection, but the fact will be noted in the proceedings and the candidate will be informed.');
-const apg1P_colour04 = apg1('prov-apg1-colour-04', 5, 'Para 3 — Vision, Post Code No. 04 (iii)',
-  'Cololur blindness, squint or any morbid condition of the eye or lids of either eye knock knees, and pigeon chest, flat foot vericose veins, hammer toes, fractured limbs and decayed tooth shall be deemed to be disqualification.');
-const apg1P_women = apg1('prov-apg1-women', 6, 'Para 4.2', 'There shall be Reservation to Women horizontally to an extent of 33 1/3%');
-const apg1P_msp = apg1('prov-apg1-msp', 6, 'Para 4.3', 'There shall be Reservation to Meritorious Sports Persons to an extent of 3%');
-const apg1P_pbd = apg1('prov-apg1-pbd', 6, 'Para 4.4',
-  'There shall be Reservations in respect of Persons with Benchmark Disabilities (PBD) as per Rule 22, 22 (A) and 22 (B) of State and Subordinate Service Rules and read with Departmental Special Rules except Post Code Nos. 03, 04.');
 const apg1P_bcNcl = apg1('prov-apg1-bc-ncl', 7, 'Para 4.9',
   'The candidates belonging to Backward classes (BC’s) applying for this Notification must produce Non Creamy layer certificate … from the competent authority (Tahsildar) and issued on or after 01.04.2026 (after the completion of FY 2025-2026) but not later than the closing date of the submission of Application Form for this Notification');
 const apg1P_ews = apg1('prov-apg1-ews', 7, 'Para 4.10',
   'whose gross annual family income is below Rs.8.00 lakh. … The applicants/candidates who claim the EWS Reservation must possess the EWS certificate based on the income for FY 2025-2026 a issued by the competent Revenue Authority in the rank of Tahsildar in digital format only on / after 01.04.2026 (after the completion of FY 2025-2026) but not later than the closing date of the submission of Application Form for this Notification');
-const apg1P_otherStates = apg1('prov-apg1-other-states', 7, 'Para 4.12', 'BCs, SCs, STs & EWS belonging to other States are not entitled for reservation.');
 const apg1P_age = apg1('prov-apg1-age', 8, 'Para 5.1', 'Minimum 18/21 years & Maximum 30/44 years as on 01/07/2026, as per Rule 12 of APS&SS, Rules,1996');
 const apg1P_relax = apg1('prov-apg1-relax', 8, 'Para 5.2 — Age Relaxation',
   '1 SC, ST, BCs and EWS 5 Years 2 Persons with Benchmark Disabilities (PBD) 10 years');
@@ -19659,21 +19513,14 @@ const apg1P_relaxCensus = apg1('prov-apg1-relax-census', 8, 'Para 5.2 — Age Re
   'Retrenched temporary employees in the State Census Department with a minimum service of 6 months. 3 Years');
 const apg1P_local = apg1('prov-apg1-local', 9, 'Para 6.1–6.3',
   'The benefit of 95 % of Local Reservation as provided in Presidential Order 2025 will go to local candidates of each Multi Zone mentioned hereunder.');
-const apg1P_stateCadre = apg1('prov-apg1-state-cadre', 9, 'Para 6.2', 'Post Code No.04: The Rule of Reservation is not applicable as the post is State cadre.');
 const apg1P_localDef = apg1('prov-apg1-local-def', 10, 'Para 7.2 A.1 — Definition of Local Candidate',
   'a candidate for direct recruitment to any post shall be regarded as a local candidate in relation to a local areas where he/ she has studied in Educational Institution(s) for not less than four consecutive academic years prior to and including the year in which he/she appeared for 7th class or its equivalent Examination.');
 const apg1P_steps = apg1('prov-apg1-steps', 11, 'Para 8 — How to Apply, STEP-I and STEP-II',
   'STEP-I: The applicant desires to apply for this Notification shall login to the Commission’s Website with his/her registered OTPR number. … STEP-II: … After Login, the Applicant has to click on the “Online Application Submission” present in the bottom right corner of the Commission’s website.');
 const apg1P_saveSubmit = apg1('prov-apg1-save-submit', 11, 'Para 8, NOTE 3',
   'Saving the application alone will not be sufficient. The application will be considered complete only when the candidate clicks the Save & Submit button and successfully completes the submission process.');
-const apg1P_otprFrozen = apg1('prov-apg1-otpr-frozen', 11, 'Para 8, NOTE 4',
-  'Applicant shall note that the data displayed from OTPR at the time of submitting the application will be considered for the purpose of this notification only. Any changes made by the applicant in OTPR data at a later date shall not be considered for Recruitment Notification.');
-const apg1P_payment = apg1('prov-apg1-payment', 12, 'Para 8 — Payment Process',
-  'Once the payment form is submitted, the respective details (used for Calculation of fee and age relaxation) will not be altered in any stage of application processing.');
 const apg1P_correction = apg1('prov-apg1-correction', 12, 'Para 8, STEP-V',
   'corrections in the application will be enabled after the last date of the submission of application and will be allowed up to 7 days only from the last date of applications. … The corrections can be made in the application form itself by making a payment of Rs.100/- for each correction in said stipulated time. Fields which affect the Name, fee, age relaxations are not enabled for corrections.');
-const apg1P_blank = apg1('prov-apg1-blank', 12, 'Para 8, NOTE D and E',
-  'Incomplete / incorrect application form will be summarily rejected. … No relevant column of the application form should be left blank; otherwise, application form will not be accepted.');
 const apg1P_fee = apg1('prov-apg1-fee', 12, 'Para 9.1',
   'Applicant must pay Rs. 250/- (Rupees two hundred and fifty only) towards application processing fee and Rs.120/- (Rupees One hundred and twenty only) towards examination fee.',
   'from the page image of the Commission’s PDF (its text layer drops the amounts)');
@@ -19683,24 +19530,10 @@ const apg1P_feeExempt = apg1('prov-apg1-fee-exempt', 13, 'Para 9.2',
 const apg1P_feeOther = apg1('prov-apg1-fee-other', 13, 'Para 9.2 (iv)–(v)',
   'Applicants belonging to other States shall pay the prescribed fee of Rs. 120/- (Rupees One twenty only), along with processing fee of Rs. 250/- (Rupees Two Hundred and Fifty only).',
   'from the page image of the Commission’s PDF (its text layer drops the amount)');
-const apg1P_feeMode = apg1('prov-apg1-fee-mode', 13, 'Para 9.3 — Mode of Payment of Fee',
-  'The Fee mentioned in the above paragraph is to be paid online using payment gateway using Net Banking/ Credit card / Debit Card. … The fee once remitted shall not be refunded or adjusted under any circumstances. … IPOs / Demand Drafts are not accepted.');
-const apg1P_negative = apg1('prov-apg1-negative', 13, 'Para 10.2',
-  'As per G.O. Ms. No.235, Finance (HR-I, Plg & Policy) Dept., Dt. 06/12/2016, each wrong answer will be penalized with 1/3rd of the marks prescribed for the question.');
-const apg1P_screeningMin = apg1('prov-apg1-screening-min', 13, 'Para 10.3',
-  'the Andhra Pradesh Public Service Commission is empowered to pick up candidates, who obtains such minimum qualifying marks in Screening Test as may be fixed by the Commission at its discretion to the Main Examination in all direct recruitment examinations.');
-const apg1P_centres = apg1('prov-apg1-centres', 13, 'Para 11.1',
-  'Screening Test will be held in all District Centers including newly organized Districts. However, the Commission reserves the right either to increase or decrease the number of Centers.');
-const apg1P_centrePrefs = apg1('prov-apg1-centre-prefs', 14, 'Para 11.2',
-  'the applicant may choose the Test center from the above with three preferences for Screening Test. However, the Commission reserves the right to allot the applicant to any center of examination depending on the availability of the resources.');
-const apg1P_mainsCentres = apg1('prov-apg1-mains-centres', 14, 'Para 11.3–11.4',
-  'The Main Written Examination will be held at the following Four Centers only. … 1. VISAKHAPATNAM 2. VIJAYAWADA 3. TIRUPATI 4. ANANTHAPURAMU … Applicants should choose only one of the above centers for Main examination. Centre once chosen shall be final.');
 const apg1P_omr = apg1('prov-apg1-omr', 14, 'Para 12.1 (a)–(b)',
   'If any applicant fails to bubble or wrongly bubble the Booklet Series in the OMR Answer Sheet, such Answer sheets are invariably invalidated … Tampering of OMR answer sheet by using whitener, eraser, blade and chalk powder etc., and also tampering of barcode by any means leads to invalidation.');
 const apg1P_key = apg1('prov-apg1-key', 14, 'Para 12.2 and 12.4',
   'If the candidates have any objections with regard to the initial key / questions they shall have to file the objections within three days after publication of the initial key in the prescribed proforma available in the website. … The candidate shall pay Rs.100/- per objection raised by him/her against question / initial answer key');
-const apg1P_englishAuth = apg1('prov-apg1-english-auth', 15, 'Para 12.5',
-  'The question paper is set in English and translated in to Telugu language. English version will be considered as the authentic version for valuation purpose.');
 const apg1P_languages = apg1('prov-apg1-languages', 15, 'Para 12.8',
   'In the main examination, the papers of Telugu and English are in qualifying in nature and the marks secured in these papers are not counted for merit. The minimum qualifying marks for Telugu & English for each individual paper is 40 % for OC’s/Sports Persons/EWS; 35 % for B. C’s; 30% for SC/ST/ PBD.');
 const apg1P_medium = apg1('prov-apg1-medium', 15, 'Para 12.9',
@@ -19708,30 +19541,12 @@ const apg1P_medium = apg1('prov-apg1-medium', 15, 'Para 12.9',
 const apg1P_interview = apg1('prov-apg1-interview', 15, 'Para 12.10',
   'After Main written examination, eligible candidates will be called for an Interview (Personality Test) as per G.O.Ms.No.100, GA (SER-A) Department, dt: 30/09/2022 at the ratio of 1:2 with reference to the number of vacancies');
 const apg1P_noWaitingList = apg1('prov-apg1-no-waiting-list', 15, 'Para 13.1', 'The recruitment will be made to the vacancies notified only. There shall be no waiting list');
-const apg1P_distance = apg1('prov-apg1-distance', 17, 'Para 13.8',
-  'The Degrees through Open Universities / Distance Education mode shall required to have recognition by the Distance Education Council, Government of India. Unless such Degrees have been recognised by the D.E.C. they will not be accepted for purpose of Educational Qualification.');
 const apg1P_screening = apg1('prov-apg1-screening', 18, 'Para 15.1',
   'There will be a Screening Test (Objective Type) comprising of two papers (Paper-I and Paper-II). The test is meant for shortlisting the number of candidates to be admitted to the Main Written (Conventional) Type Examination. The number of candidates to be admitted to the Written Examination (Conventional Type) would be 50 times to the vacancies available irrespective of communities.');
-const apg1P_allScreening = apg1('prov-apg1-all-screening', 18, 'Para 15.2',
-  'The candidates must appear in all the papers of Screening Test. Absence in any of the papers will render him / her liable for disqualification.');
-const apg1P_selection = apg1('prov-apg1-selection', 18, 'Para 15.3',
-  'The selection of candidates for appointment to the posts shall be based on the merit in the Main Written examination and Interview (Personality Test) as per G.O.Ms.No.100, GA (Ser-A) Department, dt: 30/09/2022');
-const apg1P_allMains = apg1('prov-apg1-all-mains', 18, 'Para 15.4',
-  'Appearance in all the papers of Main Written examination (descriptive) is compulsory. Absence in any of the papers will automatically render the disqualification of the candidature.');
 const apg1P_minMarks = apg1('prov-apg1-min-marks', 18, 'Para 15.5',
   'The minimum qualifying marks on aggregate for the vacancies notified under different categories are as follows … 1. OC, Sportspersons & EWS : 40% 2. Backward Class : 35% 3. SCs, STs & PBDs : 30%');
-const apg1P_ties = apg1('prov-apg1-ties', 18, 'Para 15.8',
-  'if two or more candidates get equal total number of marks, those candidates shall be bracketed. Candidates within the same bracket shall then be ranked 1, 2, 3 etc., according to age i.e., oldest being considered for admission.');
-const apg1P_prefs = apg1('prov-apg1-prefs', 19, 'Para 15.9',
-  'However, the submission of option for Post preferences and Multizonal/Zonal preferences at the time of verification of certificates is mandatory and will be considered as final.');
-const apg1P_marksMemo = apg1('prov-apg1-marks-memo', 19, 'Para 15.12',
-  'After publication of final selection list,the marks list (total marks) of the successful candidates will be displayed on the Commission’s website. However, the marks of all the candidates who have attended the Written Examination will be available in their individual logins.');
-const apg1P_debar = apg1('prov-apg1-debar', 19, 'Para 16.1',
-  'Any applicant furnishing in-correct information or making false declaration regarding his/her eligibility at any stage or suppressing any information is liable TO BE DEBARRED UPTO FIVE YEARS FROM APPEARING FOR ANY OF THE EXAMINATIONS CONDUCTED BY THE COMMISSION');
 const apg1P_gadgets = apg1('prov-apg1-gadgets', 20, 'Para 16.5 — Electronic Gadgets Banned',
   'The use of any mobile (even in switched off mode), calculator or any electronic equipment or programmable device or storage media like pen drive, smart watches etc., or camera or blue tooth devices … during the examination is strictly prohibited.');
-const apg1P_horizontal = apg1('prov-apg1-horizontal', 24, 'Annexure-I, Note A — Women & PBD’s',
-  'Since the above vacancies shown at Note A is under Horizontal Reservation. All eligible candidates irrespective category/ Community/ Gender may apply.');
 const apg1P_scheme1 = apg1('prov-apg1-scheme-1', 26, 'Annexure-II — Screening Test, Paper-I',
   'Screening Test (Objective Type) Paper -I General Studies. This paper consists of 04 parts i.e., ABCD each part carries 30 marks. A. History and Culture. B. Constitution, Polity, Social Justice and international relations. C. Indian and Andhra Pradesh Economy and Planning. D. Geography. 120 Questions 120 Minutes 120 Marks');
 const apg1P_scheme2 = apg1('prov-apg1-scheme-2', 26, 'Annexure-II — Screening Test, Paper-II',
@@ -19753,14 +19568,8 @@ const apg1P_fullTime = apg1('prov-apg1-full-time', 41, 'Annexure-III, C.3',
   'Candidates will not be permitted to leave the examination hall till the expiry of full time. If any candidate leaves the examination hall in the middle, he would be disqualified.');
 const apg1P_carry = apg1('prov-apg1-carry', 41, 'Annexure-III, C.6',
   'In case you are carrying articles other than the admit card, photo identity proof and pen, please leave them outside the exam room.');
-const apg1P_calculator = apg1('prov-apg1-calculator', 42, 'Annexure-III, D.5',
-  'Non programmable calculators would be permitted, wherever necessary.');
 const apg1P_scribe = apg1('prov-apg1-scribe', 42, 'Annexure-III, D.9 (a) and (c)',
   'Wherever the candidates are totally blind, they will be provided a scribe to write the examination and 20 minutes extra time is permitted to them per hour. … An extra time of 20 minutes per hour is also permitted for the candidates with locomotor disability and CEREBRAL PALSY where dominant (writing) extremity is affected');
-const apg1P_htPhoto = apg1('prov-apg1-ht-photo', 42, 'Annexure-III, D.10',
-  'In case the Hall-Ticket is without photo or too small, he/she should affix a passport size photo on Hall-ticket and appear by duly getting attested by Gazetted Officer.');
-const apg1P_htDiscrepancy = apg1('prov-apg1-ht-discrepancy', 41, 'Annexure-III, D.1',
-  'If the candidate notices any discrepancy printed on the Hall ticket, as to community, date of birth etc., he/she may immediately bring it to the notice of Commission’s officials/Chief Superintendent in the examination centre');
 
 /** One row of the vacancy table on p.1, as printed. */
 /** One row of the vacancy table on p.1, as printed: the post's name in the notice's own words (so its Evidence
@@ -20919,7 +20728,7 @@ const [apg2P_window, apg2P_briefWindow] = apg2Replaced(
     'The applicants shall apply online through Commission’s Website https://psc.ap.gov.in from 10/11/2026 to 11/12/2026 up to 11:59 P.M.'),
   apg2Doc('brief', 'prov-apg2-brief-window', 1, 'Opening paragraph',
     'Applications are invited online through Commission’s Website (https://psc.ap.gov.in) from eligible candidates from 10/11/2026 to 30/11/2026 up to 11:59 P.M for Recruitment to various categories of posts under Group-II Services.'));
-const [apg2P_total, apg2P_briefTotal] = apg2Replaced(
+const [apg2P_total] = apg2Replaced(
   apg2('prov-apg2-total', 2, 'Para 1.2 — table of vacancies (pp. 1–2)',
     'Executive Posts … Total 471 … Non-Executive Posts … Total 249 GRAND TOTAL 720'),
   apg2Doc('brief', 'prov-apg2-brief-total', 2, 'Para 2 — table of provisional vacancies',
@@ -20935,8 +20744,6 @@ const apg2P_qualDate = apg2('prov-apg2-qual-date', 3, 'Para 3 — Educational Qu
   'Applicants must possess the prescribed academic qualification from the recognized University as on the date of this detailed notification.');
 const apg2P_qual08 = apg2('prov-apg2-qual-08', 4, 'Para 3 — Post Code No. 08',
   'Must Possess a Bachelor’s Degree from any University in India established or incorporated by or under a Central Act, Provincial Act or a State Act or an Institution recognized by the University Grants Commission or an equivalent qualification.');
-const apg2P_qual05 = apg2('prov-apg2-qual-05', 4, 'Para 3 — Post Code No. 05, Note',
-  'Preference shall be given to persons, who in addition to the above qualification possess a Degree in Law of a University in India established or incorporated by or under a Central Act, State Act or a Provincial Act or an Institution recognized by the University Grants Commission or any other equivalent qualification.');
 const apg2P_qual09 = apg2('prov-apg2-qual-09', 4, 'Para 3 — Post Code No. 09',
   'Must Possess a Bachelor’s Degree in Mathematics or Economics or Commerce from any University in India established or incorporated by or under a Central Act, Provincial Act or a State Act or an Institution recognized by the University Grants Commission or an equivalent qualification.');
 const apg2P_qual10 = apg2('prov-apg2-qual-10', 4, 'Para 3 — Post Code No. 10',
@@ -20947,8 +20754,6 @@ const apg2P_qual12 = apg2('prov-apg2-qual-12', 5, 'Para 3 — Post Code No. 12',
   'Must have passed a Degree in Commerce or Economics or Mathematics of any University recognized by the University Grants Commission. Provided that a person who possesses any Degree of any University in India … shall also be eligible for appointment by direct recruitment on and from the 25th June, 1979 to the post of Senior Accountant. AND Pass in any one of the following Certificate Course Examination conducted by the State Board of Technical Education and Training, A.P. (a) Office Automation (b) PC Maintenance and Trouble Shooting (c) Web designing OR Must hold a Degree in Bachelor of Computer Application (B.C.A.) or B.Sc.(Comp.) or B.Com.(Comp.) or B.A. (Comp.) or B. Tech / B.E. with Computer Science or Information Technology');
 const apg2P_qual13 = apg2('prov-apg2-qual-13', 5, 'Para 3 — Post Code No. 13',
   'Must hold a degree from any university in India … preferably Graduate in Commerce or Mathematics or Economics. Provided that a person who possess any Degree of any University in India … shall also be eligible for appointment by direct recruitment on and from the 25th June, 1979 to the posts of Junior Accountant. AND Pass in any one of the following Certificate Course Examination conducted by the State Board of Technical Education and Training, A.P. (a) Office Automation (b) PC Maintenance and Trouble Shooting (c) Web designing OR Must hold a Degree in Bachelor of Computer Application (BCA) or B.Sc.(Comp.) or B.Com. (Comp) or B.A.(Comp.) or B. Tech /B.E with Computer Science or Information Technology');
-const apg2P_qual14 = apg2('prov-apg2-qual-14', 5, 'Para 3 — Post Code Nos. 14 to 30',
-  'Must hold a Bachelor’s Degree of any University in India established or incorporated by or under a Central Act, State Act or Provincial Act or an Institution recognized by the University Grants Commission or any equivalent qualification.');
 const apg2P_equivalent = apg2('prov-apg2-equivalent', 5, 'Para 3, Note',
   'If the applicant possesses an equivalent qualification, other than the prescribed Qualification, in the Commission’s notification, applicant should produce a copy of the Government Orders to the Commission in advance within 10 days of last date for submitting applications. Failing which their application will be rejected');
 const apg2P_physical = apg2('prov-apg2-physical', 6, 'Physical Requirements for Post Code No. 07',
@@ -22444,12 +22249,8 @@ const tgP_results = tgtet('prov-tgtet-results', 'NOTIF', 5, 'Para 14 — Importa
 const tgP_helpdesk = tgtet('prov-tgtet-helpdesk', 'NOTIF', 5, 'Para 14 — Important dates', 'Help Desk services on all working days 01.10.2026 to 11.12.2026');
 const tgP_who = tgtet('prov-tgtet-who', 'NOTIF', 3, 'Para 5 (i) — TET for in-service teachers',
   'All In-service Teachers working in Government / Local Body / TGREIS / Government Welfare Societies Residential / Telangana Model Schools / Teachers working in other Government departments ONLY are permitted to appear for Special-TGTET-In-service Teachers-2026-II.');
-const tgP_purpose = tgtet('prov-tgtet-purpose', 'NOTIF', 3, 'Para 5 (ii) — TET for in-service teachers',
-  'Pass in Special-TGTET-In-service Teachers-2026-II shall be considered as qualified only for fulfillment of the mandatory condition of passing in TET by all teachers either for continuing in their present post of working or promotion to the next higher post from the present post of working');
 const tgP_noRecruit = tgtet('prov-tgtet-no-recruitment', 'NOTIF', 3, 'Para 5 (iii) — TET for in-service teachers',
   'Pass in Special-TGTET-In-service Teachers-2026-II CANNOT be used for appearing in any direct recruitment in future. For appearing in any direct recruitments’ candidates need to appear for the regular TETs to be conducted twice in a year by the State Government or CTET.');
-const tgP_paper1Who = tgtet('prov-tgtet-paper1-who', 'NOTIF', 3, 'Para 5 (iv)',
-  'Secondary Grade Teachers and LFL Head Masters working in Government and Local Body Schools appointed with both D.El.Ed. and B.Ed. qualification are permitted to appear for Paper I.');
 const tgP_paper2Who = tgtet('prov-tgtet-paper2-who', 'NOTIF', 3, 'Para 5 (v)',
   'School Assistants, TGTs, Language Pandits, Head Masters of High Schools are permitted to appear for Paper II.');
 const tgP_papers = tgtet('prov-tgtet-papers', 'NOTIF', 3, 'Para 4',
@@ -24019,17 +23820,10 @@ const jeeP_s1Fee = jee('prov-jee-s1-fee', 'IB', 2, 'Important Dates — Session 
 const jeeP_s1City = jee('prov-jee-s1-city', 'IB', 2, 'Important Dates — Session 1 (January 2026)', 'City Intimation Slip First Week of January 2026 (Tentatively)');
 const jeeP_admitRule = jee('prov-jee-admit-rule', 'IB', 2, 'Important Dates — Session 1 and Session 2',
   'Downloading Admit Cards from the NTA website 03-04 days before the date of the Examination');
-const jeeP_s1Exam = jee('prov-jee-s1-exam', 'IB', 2, 'Important Dates — Session 1 (January 2026)', 'Dates of Examination Between 21 January 2026 to 30 January 2026');
 const jeeP_s1Result = jee('prov-jee-s1-result', 'IB', 2, 'Important Dates — Session 1 (January 2026)', 'Declaration of Result By 12 February, 2026');
 const jeeP_s2Window = jee('prov-jee-s2-window', 'IB', 2, 'Important Dates — Session 2 (April 2026)',
   'Session 2 (April 2026): JEE (Main) - 2026 Online Submission of Application Form Last week of January 2026 Onwards');
 const jeeP_s2City = jee('prov-jee-s2-city', 'IB', 2, 'Important Dates — Session 2 (April 2026)', 'City Intimation Slip Second Week of March 2026 (Tentatively)');
-const jeeP_s2Exam = jee('prov-jee-s2-exam', 'IB', 2, 'Important Dates — Session 2 (April 2026)', 'Dates of Examination Between 02 April 2026 to 09 April 2026');
-const jeeP_s2Result = jee('prov-jee-s2-result', 'IB', 2, 'Important Dates — Session 2 (April 2026)', 'Declaration of Result By 20 April, 2026');
-const jeeP_duration = jee('prov-jee-duration', 'IB', 2, 'Duration and timing of examination for each session',
-  'Paper 1 (B. E/ B. Tech.) Or Paper 2A (B. Arch.) Or Paper 2B (B. Planning) 03 Hours B. Arch & B. Planning (Both) 03 Hours 30 Minutes');
-const jeeP_shifts = jee('prov-jee-shifts', 'IB', 2, 'Timing of Examination for each Session',
-  'For 03 Hours Paper 09:00 A.M. to 12:00 Noon (IST) 03:00 P.M. to 06:00 P.M. (IST) For 03 Hours 30 Minutes Paper 09:00 A.M. to 12:30 P.M. (IST) 03:00 P.M. to 06:30 P.M. (IST)');
 const jeeP_fee = jee('prov-jee-fee', 'IB', 3, 'Para 2 — Fee payable for JEE (Main) – 2026 for each Session',
   'Paper 1: B.E./B. Tech OR Paper 2A: B. Arch OR Paper 2B: B. Planning General Male 1000 5000 Female 800 4000 Gen-EWS/ OBC (NCL) Male 900 4500 Female 800 4000 SC/ST/ PwD/PwBD Male 500 2500 Female 500 2500 Third Gender 500 3000');
 const jeeP_feeTwo = jee('prov-jee-fee-two', 'IB', 3, 'Para 2 — Fee payable for JEE (Main) – 2026 for each Session',
@@ -24052,40 +23846,20 @@ const jeeP_idProof = jee('prov-jee-id-proof', 'IB', 4, 'Para 3 — Application P
   'Scanned copy of Identity Proof (for those candidates who will verify their identities through methods other than Aadhaar or DigiLocker) should be in format JPG/JPEG between 10 kb to 200 kb (clearly legible). Scanned copy of Disability/UDID certificate should be a pdf between 50 kb to 300 kb (clearly legible).');
 const jeeP_payStep = jee('prov-jee-pay-step', 'IB', 5, 'Para 3 — Application Procedure, Step 3',
   'After successful payment, candidate will be able to print the Confirmation Page. In case the Confirmation Page is not generated after payment of fee then the transaction is cancelled and the candidates have to approach the concerned bank for refund of amount.');
-const jeeP_mode = jee('prov-jee-mode', 'IB', 10, 'Para 2.1 — Mode of Examination',
-  'Paper 2A (B. Arch): Mathematics (Part-I) and Aptitude Test (Part-II) in “Computer Based Test (CBT)” mode and Drawing Test (Part-III) in pen and paper (offline) mode, to be attempted on a drawing sheet of A4 size.');
-const jeeP_medium = jee('prov-jee-medium', 'IB', 10, 'Para 2.2 — Choice of Medium of Question Papers',
-  'the JEE (Main) - 2026 will be conducted in thirteen languages i.e. English, Hindi, Assamese, Bengali, Gujarati, Kannada Malayalam, Marathi, Odia, Punjabi, Tamil, Telugu and Urdu');
 const jeeP_mediumFixed = jee('prov-jee-medium-fixed', 'IB', 10, 'Note 2.2',
   'The option of language for Question Paper should be exercised carefully while filling up the online Application Form and it cannot be changed at a later stage. The Question Paper will be in both English and the language opted by the candidate. English version will prevail in the event of any difference of opinion.');
-const jeeP_scheme = jee('prov-jee-scheme', 'IB', 11, 'Para 2.3 — Scheme of Examination',
-  'Paper 1: B.E. / B. Tech. Mathematics, Physics and Chemistry Objective Type - Multiple Choice Questions (MCQs) and Questions for which the answer is a numerical value, with equal weightage to Mathematics, Physics and Chemistry “Computer Based Test (CBT)” mode only');
 const jeeP_p1 = jee('prov-jee-p1', 'IB', 11, 'Para 2.4 — Paper 1: B.E./ B. Tech.',
   'Subject Number of Questions Marks Section A Section B Mathematics 20 05 100 Physics 20 05 100 Chemistry 20 05 100 Total 75 300');
-const jeeP_p1Sections = jee('prov-jee-p1-sections', 'IB', 11, 'Para 2.4 — Paper 1',
-  'Each Subject will have two sections. Section A will be of Multiple-Choice Questions (MCQs) and Section B will contain Questions whose answers are to be filled in as a numerical value. There will be negative marking for incorrect answer in Section A and Section B.');
 const jeeP_marking = jee('prov-jee-marking', 'IB', 12, 'Para 2.4 — Paper 1, Marking Scheme',
   'Marking Scheme for MCQs Correct Answer or the Most Appropriate Answer Four marks (+4) Incorrect Answer Minus one mark (-1) Unanswered / Marked for Review (without selecting any option) No mark (0)');
-const jeeP_markingNum = jee('prov-jee-marking-num', 'IB', 12, 'Para 2.4 — Paper 1, Marking Scheme',
-  'Marking Scheme for questions for which the answer is a Numerical value Correct Answer Four marks (+4) Incorrect Answer Minus one mark (-1) Unanswered / Marked for Review (without filling any Numerical value) No mark (0)');
-const jeeP_merit = jee('prov-jee-merit', 'IB', 12, 'Para 2.4 — Paper 1, Method of determining merit',
-  'Conversion of the raw score in Mathematics, Physics and Chemistry and total into NTA scores. Overall merit shall be prepared by merging NTA scores of all shifts of both sessions.');
-const jeeP_ties = jee('prov-jee-ties', 'IB', 12, 'Para 2.4 — Paper 1, Method of resolving ties',
-  'Tie between candidates obtaining same Total NTA scores will be resolved in the following order: 1. NTA score in Mathematics, followed by; 2. NTA score in Physics, followed by; 3. NTA score in Chemistry');
 const jeeP_p2a = jee('prov-jee-p2a', 'IB', 12, 'Para 2.4 — Paper 2A (B. Arch)',
   'Part I: Mathematics 20 (Section A) and 05 (Section B) 100 Part II: Aptitude test 50 200 Part III: Drawing Test 02 100 Total 77 400');
 const jeeP_drawing = jee('prov-jee-drawing', 'IB', 13, 'Para 2.4 — Paper 2A, Marking Scheme',
   '(b)Marking Scheme for Drawing Test (Part III) Two questions are to be evaluated out of 100 marks.');
 const jeeP_p2b = jee('prov-jee-p2b', 'IB', 13, 'Para 2.4 — Paper 2B (B. Planning)',
   'Part-I: Mathematics 20 (Section A) and 05 (Section B) 100 Part-II: Aptitude Test 50 200 Part-III: Planning 25 100 Total 100 400');
-const jeeP_p2Marking = jee('prov-jee-p2-marking', 'IB', 14, 'Para 2.4 — Paper 2B, Marking Scheme',
-  'Correct Answer or the most appropriate Answer Four marks (+4) Incorrect Answer/Multiple Answer Minus one mark (-1)');
-const jeeP_dropped = jee('prov-jee-dropped', 'IB', 15, 'Para 2.4.1 — Multiple Choice Questions',
-  'in the event that a question(s) needs to be dropped, full marks for that question(s) will be awarded to ALL candidates who appear for that particular shift.');
 const jeeP_rounding = jee('prov-jee-rounding', 'IB', 15, 'Para 2.4.2 — Numerical Value Questions',
   'Candidates are advised to do the calculations with the constants given (if any) in the questions. The answer should be rounded off to the nearest integer.');
-const jeeP_pwdTime = jee('prov-jee-pwd-time', 'IB', 16, 'Para 2.5 and Note 2.5 — Duration of Test',
-  'Paper 2A (B. Arch) & Paper 2B (B. Planning) both Mathematics, Aptitude Test, Drawing Test, and Planning Based Questions 03 hours 30 minutes 04 hours 10 minutes Note – 2.5: *Compensatory time for PwD/PwBD Candidates of 20 minutes per hour of Examination will be given to those who are eligible for Scribe.');
 const jeeP_syllabus = jee('prov-jee-syllabus', 'IB', 16, 'Para 2.6 — Syllabus of Examination',
   'The detailed syllabus for JEE (Main) is available on the website: https://jeemain.nta.nic.in/');
 const jeeP_age = jee('prov-jee-age', 'IB', 18, 'Para 3.1 — Age Criteria',
@@ -24096,14 +23870,10 @@ const jeeP_year = jee('prov-jee-year', 'IB', 19, 'Para 3.3 — Year of Appearanc
   'Candidates those who have passed the Class XII / Equivalent Examination in 2024, 2025 or those who are appearing in the Class XII / equivalent Examination in 2026, are eligible to appear in JEE (Main) - 2026. Candidates who passed the Class XII / equivalent Examination in 2023 or before are not eligible to appear in JEE (Main) - 2026.');
 const jeeP_stateCode = jee('prov-jee-state-code', 'IB', 19, 'Para 3.4 — State of Eligibility',
   'State code of eligibility means the code of the State from where the candidate has passed the Class XII (or Equivalent) qualifying Examination by virtue of which the candidate becomes eligible to appear in JEE (Main) - 2026. It is important to note that the State code of eligibility does NOT depend upon the native place or the place of residence of the candidate.');
-const jeeP_reservation = jee('prov-jee-reservation', 'IB', 21, 'Para 4.1 — Reservations',
-  'General category belonging to Economically Weaker Section (GEN- EWS) – 10% of seats in every course.');
 const jeeP_cities = jee('prov-jee-cities', 'IB', 26, 'Para 5.1 — Choice of Cities',
   'While filling up the Online Application Form, candidates can select maximum four Convenient Cities from Appendix - VI as their Choice of Cities for the exam Centre in order of their priority. Choice of Centre Cities will be limited to the State of Permanent Address or State of Present Address only');
 const jeeP_admit = jee('prov-jee-admit', 'IB', 27, 'Para 5.2 — Admit Card',
   'The e-Admit Card will be issued provisionally to the candidates through the NTA website: https://jeemain.nta.nic.in/, subject to the fulfillment of the eligibility conditions and receipt of the prescribed application fee by NTA.');
-const jeeP_timing = jee('prov-jee-timing', 'IB', 28, 'Para 5.3 — Schedule of Examination',
-  'Entry in the Examination Centre/ Hall/ Room, frisking, biometric registration/ record of manual attendance by Invigilator, document verification/ cross-checking of Admit Card, signature, and photo match to be completed by Invigilator, etc. 07.00 A.M. to 08.30 A.M. 01.00 P.M. to 02.30 P.M.');
 const jeeP_report = jee('prov-jee-report', 'IB', 29, 'Para 5.4 (1)–(2) — Important Instructions for the Candidates',
   'Candidates are advised to report at the Examination Center well on time i.e. 02 hours before the commencement of the Examination.');
 const jeeP_noRetest = jee('prov-jee-no-retest', 'IB', 29, 'Para 5.4 (9)',
@@ -24122,16 +23892,10 @@ const jeeP_rough = jee('prov-jee-rough', 'IB', 30, 'Para 5.4 (14) — For Rough 
   'All calculations/writing work is to be done only in the Rough Sheet provided at the Test Centre in the Examination Room/Hall and on completion of the test, candidates must hand over the Rough Sheets to the Invigilator on duty in the Room/Hall.');
 const jeeP_debar = jee('prov-jee-debar', 'IB', 32, 'Para 5.5.2 — Punishment for using Unfair Means Practices',
   'The candidate may be debarred up to 3 years in the future and shall also be liable for criminal action and /or any other action as deemed fit.');
-const jeeP_challenge = jee('prov-jee-challenge', 'IB', 32, 'Para 5.6.1 — Display of Answer Key for Challenges',
-  'to provide an opportunity to the candidates to challenge the Provisional Answer Keys with a non-refundable online payment of ₹ 200/- per question challenged as processing charges.');
-const jeeP_best = jee('prov-jee-best', 'IB', 34, 'Para 5.7.1 (c)',
-  'The best of the two NTA Scores in Total (and not in individual subject) will be considered for further processing for those candidates who appeared in both sessions.');
 const jeeP_noReeval = jee('prov-jee-no-reeval', 'IB', 36, 'Para 5.7.3 — Re-evaluation / Re-checking of Result',
   'There shall be no re-evaluation/re-checking of the result.');
 const jeeP_nit = jee('prov-jee-nit', 'IB', 36, 'Para 5.8.1 — Eligibility for Admission to NIT+ System',
   'The candidates seeking admission to NIT+ System must have passed class XII (or equivalent) Board examination with a minimum of five subjects and secured at least 75% aggregate marks [for SC, ST, and PwD candidates should be at least 65%] of these five subjects OR must have passed class XII (or equivalent) Board examination with a minimum of five subjects and be within the category-wise (category as per the central list https://www.ncbc.nic.in, https://socialjustice.gov.in, and https://ncst.nic.in) top 20 percentile of successful candidates in their respective Class XII (or equivalent) board examination.');
-const jeeP_air = jee('prov-jee-air', 'IB', 35, 'Note 5.7.2 (3) and (5)',
-  'Only the All India Rank (AIR) is used for admissions through Central Seat Allocation Board (CSAB)/Joint Seat Allocation Authority (JoSAA) to NITs/ IIITs/ CFTIs/ SFIs/ Others.');
 const jeeP_advanced = jee('prov-jee-advanced', 'IB', 38, 'Para 5.8.4 — Eligibility Criteria for Indian Nationals Appearing in JEE (Advanced) – 2026',
   'Candidates should be among the top 2, 50, 000 successful candidates (including all categories) in B.E./B.Tech. Paper of JEE (Main) – 2026.');
 const jeeP_percentile = jee('prov-jee-percentile', 'IB', 55, 'Appendix-VII — Normalization procedure based on Percentile Score',
@@ -24143,21 +23907,14 @@ const jeeP_faqCategory = jee('prov-jee-faq-category', 'FAQ', 4, 'FAQ 25',
 const jeeP_faqCentre = jee('prov-jee-faq-centre', 'FAQ', 5, 'FAQ 32', 'The allotted Examination Centre cannot be changed, in any case.');
 const jeeP_faqCancel = jee('prov-jee-faq-cancel', 'FAQ', 5, 'FAQ 30', 'The online application form, once submitted successfully, cannot be cancelled or withdrawn.');
 const jeeP_faqLeave = jee('prov-jee-faq-leave', 'FAQ', 5, 'FAQ 34', 'No, candidates are not allowed to leave the examination centre before the test concludes.');
-const jeeP_faqClash = jee('prov-jee-faq-clash', 'FAQ', 4, 'FAQ 27', 'If such a clash occurs, then NTA will not change the allotted date or shift of the examination for the candidates.');
 const jeeP_resDeclared = jee('prov-jee-res-declared', 'RES', 1, 'Press Release, subject line',
   'Press Release 20 April 2026 Subject.: Declaration of the Result/NTA Scores for the Joint Entrance Examination [JEE (Main) - 2026] of Paper 1 (B.E. / B.Tech.) – reg.');
 const jeeP_resS1Held = jee('prov-jee-res-s1-held', 'RES', 1, 'Press Release, table of examination dates',
   'Session 1 Paper 1 (B.E. / B.Tech.) 21, 22, 23, 24 and 28 January 2026');
 const jeeP_resS2Held = jee('prov-jee-res-s2-held', 'RES', 1, 'Press Release, table of examination dates',
   'Session 2 Paper 1 (B.E. / B.Tech.) 02, 04, 05, 06 and 08 April 2026');
-const jeeP_resShifts = jee('prov-jee-res-shifts', 'RES', 1, 'Press Release',
-  'JEE (Main) 2026 Session-1 Examination was conducted in ten (10) shifts and in Session-2 (April 2026), it was conducted in nine (09) shifts.');
 const jeeP_resKeys = jee('prov-jee-res-keys', 'RES', 3, 'Press Release',
   'The NTA Scores/ Results of JEE (Main) 2026 Session 2, Paper 1 (B.E./B.Tech.) computed using the Final Answer keys released on 20 April 2026 are being declared today. For those candidates who appeared in both the Sessions of the Examination, the best NTA score of both the Sessions has been declared.');
-const jeeP_resCount = jee('prov-jee-res-count', 'RES', 3, 'Press Release, candidates registered and appeared in both sessions',
-  'Total Number of Unique Candidates Appeared in both Sessions (January/April) of the JEE (Main) - 2026 Examination. 15,38,468');
-const jeeP_resPaper2 = jee('prov-jee-res-paper2', 'RES', 13, 'Press Release',
-  'The NTA Scores for Paper 2A (B.Arch.) and 2B (B. Planning) for the JEE (Main) – 2026 Session 2 will be issued separately.');
 const jeeCut = (n: number, category: string, from: string, to: string, candidates: string) =>
   jee(`prov-jee-cutoff-${n}`, 'RES', 3, 'Press Release — Category-wise Cut-off of NTA Score for candidates to become eligible for JEE (Advanced) - 2026 for Paper 1 (B.E/ B.Tech.)',
     `${n} ${category} ${from} ${to} ${candidates}`);
@@ -25965,14 +25722,6 @@ const jee27P_s2Correction = jee27('prov-jee27-s2-correction', 'IB', 5, 'Importan
 const jee27P_s2City = jee27('prov-jee27-s2-city', 'IB', 5, 'Important Dates — Session 2 (April 2027)', 'City Intimation Slip 12 March 2027');
 const jee27P_s2Admit = jee27('prov-jee27-s2-admit', 'IB', 5, 'Important Dates — Session 2 (April 2027)', 'Downloading Admit Cards from the NTA website 25 March 2027');
 const jee27P_s2Exam = jee27('prov-jee27-s2-exam', 'IB', 5, 'Important Dates — Session 2 (April 2027)', 'Dates of Examination 2,3,4,5,6 and 7 April 2027');
-const jee27P_s2Tentative = jee27('prov-jee27-s2-tentative', 'NOTICE', 2, 'Public Notice, 24.10.2026',
-  'The tentative schedule for online Application Form of Session 2 is available in the Information Bulletin of JEE (Main) - 2027.');
-const jee27P_s2Notified = jee27('prov-jee27-s2-notified', 'IB', 7, 'Fee, para (iii)',
-  'The application window for Session 2 will be opened as per the details available in the Information Bulletin and will also be notified separately through a Public Notice.');
-const jee27P_keysDisplay = jee27('prov-jee27-keys-display', 'IB', 6, 'Important Dates — Session 2 (April 2027)',
-  'Display of Question Paper attempted by the Candidate and Answer Keys for inviting challenges Will be displayed on the NTA website');
-const jee27P_shifts = jee27('prov-jee27-shifts', 'IB', 6, 'Timing of Examination for each Session',
-  'For 03 Hours Paper 09:00 A.M. to 12:00 Noon (IST) 03:00 P.M. to 06:00 P.M. (IST) For 03 Hours 30 Minutes Paper 09:00 A.M. to 12:30 P.M. (IST) 03:00 P.M. to 06:30 P.M. (IST)');
 const jee27P_fee = jee27('prov-jee27-fee', 'IB', 6, 'Para 2 — Fee payable for JEE (Main) – 2027 for each Session',
   'Paper 1: B.E./B. Tech OR Paper 2A: B. Arch OR Paper 2B: B. Planning General Male ₹1,000 ₹ 5,000 Female ₹ 800 ₹ 4,000 Gen-EWS/ OBC (NCL) Male ₹ 900 ₹ 4,500 Female ₹ 800 ₹ 4,000 SC/ST/ PwD/PwBD Male ₹ 500 ₹ 2,500 Female ₹ 500 ₹ 2,500 Third Gender ₹ 500 ₹ 2,500');
 const jee27P_feeTwo = jee27('prov-jee27-fee-two', 'IB', 6, 'Para 2 — Fee payable for JEE (Main) – 2027 for each Session',
@@ -25991,8 +25740,6 @@ const jee27P_meriPehchaan = jee27('prov-jee27-meripehchaan', 'IB', 8, 'MeriPehch
   'Application form registration has been enabled through the single sign on service-Meri Pehchaan of Ministry of Electronics and Information Technology, for the convenience of the applicants.');
 const jee27P_steps = jee27('prov-jee27-steps', 'IB', 8, 'Step 1: Registration Form',
   'Register for the Online Application Form and note down the system-generated Application Number.');
-const jee27P_bothSessionsNumber = jee27('prov-jee27-both-sessions-number', 'IB', 8, 'Step 1: Registration Form',
-  'The generated Application Number will be used/referred for both Sessions of JEE (Main) - 2027.');
 const jee27P_livePhoto = jee27('prov-jee27-live-photo', 'IB', 8, 'Step 2: Application Form — 1. Photograph',
   'The candidate will have to upload his/her live photograph at the time of filling of the application form and will also have to upload his/her recent Scanned passport size photograph which should be in colour with 80% face (including ears, without a mask) against white background.');
 const jee27P_uploads = jee27('prov-jee27-uploads', 'IB', 8, 'Step 2: Application Form — 1. Photograph, 2. Signature, 3. Class 10 certificate',
@@ -26001,54 +25748,22 @@ const jee27P_udid = jee27('prov-jee27-udid', 'IB', 9, 'Step 2: Application Form 
   'Scanned copy of Disability/UDID certificate should be a pdf between 50 kB to 300 kB (clearly legible).');
 const jee27P_passport = jee27('prov-jee27-passport', 'IB', 9, 'Step 2: Application Form — 6. Non-Indian Passport',
   'Scanned copy of Non-Indian passport should be a pdf between 50 kB to 300 kB (clearly legible).');
-const jee27P_qrPhoto = jee27('prov-jee27-qr-photo', 'IB', 9, 'Step 2: Application Form — Note',
-  'For capturing Live Photograph, candidates should switch on their camera or connect their webcam to the device used for filling the Application Form. If your device does not support a webcam, QR code can be scanned by the candidate using a mobile device/tablet etc.');
-const jee27P_payStep = jee27('prov-jee27-pay-step', 'IB', 9, 'Step 3: Fee Payment',
-  'After successful payment, candidate will be able to print the Confirmation Page.');
 const jee27P_payRetry = jee27('prov-jee27-pay-retry', 'IB', 10, 'Step 3: Fee Payment',
   'if the bank confirms the payment was not successful, make a fresh payment before the deadline, and (iii) if the bank confirms the payment was successful, contact the NTA helpline so that the Confirmation Page can be regenerated.');
-const jee27P_noRefund = jee27('prov-jee27-no-refund', 'IB', 10, 'Step 3: Fee Payment',
-  'No request for refund of fee once remitted by the candidate will be entertained by NTA under any circumstances.');
-const jee27P_password = jee27('prov-jee27-password', 'IB', 10, 'Important Instruction about PASSWORD',
-  'i. Password must be 8 to 13 characters long. ii. Password must have at least one Upper case alphabet. iii. Password must have at least one Lower case alphabet. iv. Password must have at least one numeric value. v. Password must have at least one special character (! @#$%^&*-)');
-const jee27P_oneTimeCorrection = jee27('prov-jee27-one-time-correction', 'IB', 11, 'General Instruction to the Candidate (ii)',
-  'NTA does not modify candidates’ entered information. However, to facilitate the candidate one time correction facility is provided after submission of online application form. During the correction window, candidates may edit only those fields enabled for correction; the operative list of correctable fields will be published on the website at the time of live of correction window.');
-const jee27P_duplicates = jee27('prov-jee27-duplicates', 'IB', 12, 'General Instruction to the Candidate (xi) — Multiple Application Number(s)',
-  'If a candidate submits more than one Application Form: (i) where it is established that the duplicate submission was made in good faith (e.g., the first form was incomplete or the candidate believed the first payment had failed), NTA will retain the form on which the fee was successfully paid; (ii) where the candidate has actively appeared in the examination under more than one Application Number, the act will be treated as Unfair Means and proceeded with under Chapter 9.');
-const jee27P_mode = jee27('prov-jee27-mode', 'IB', 15, 'Para 2.1 — Mode of Examination',
-  'Paper 2A (B. Arch): Mathematics (Part-I) and Aptitude Test (Part-II) in “Computer Based Test (CBT)” mode and Drawing Test (Part-III) in pen and paper (offline) mode, to be attempted on a drawing sheet of A4 size.');
-const jee27P_medium = jee27('prov-jee27-medium', 'IB', 15, 'Para 2.2 — Choice of Medium of Question Papers',
-  'the JEE (Main) - 2027 will be conducted in (13) thirteen languages i.e. English, Hindi, Assamese, Bengali, Gujarati, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil, Telugu and Urdu');
 const jee27P_mediumFixed = jee27('prov-jee27-medium-fixed', 'IB', 15, 'Note 2.2 (1)–(2)',
   'The option of language for Question Paper should be exercised carefully while filling up the online Application Form and it cannot be changed after the closure of the correction window (as notified). Candidates while attempting the QP must choose the same medium as opted while registering in the Application form.');
 const jee27P_p1 = jee27('prov-jee27-p1', 'IB', 16, 'Para 2.4 — Paper 1: B.E./ B. Tech.',
   'Subject Number of Questions Marks Section A Section B Mathematics 20 05 100 Physics 20 05 100 Chemistry 20 05 100 Total 75 300');
-const jee27P_p1Sections = jee27('prov-jee27-p1-sections', 'IB', 16, 'Para 2.4 — Paper 1',
-  'Each Subject will have two sections. Section A will be of Multiple-Choice Questions (MCQs) and Section B will contain Questions whose answers are to be filled in as a numerical value. There will be negative marking for incorrect answer in Section A and Section B.');
 const jee27P_marking = jee27('prov-jee27-marking', 'IB', 17, 'Para 2.4 — Paper 1, Marking Scheme for MCQs',
   'Marking Scheme for MCQs Correct Answer or the Most Appropriate Answer Four marks (+4) Incorrect Answer Minus one mark (-1) Unanswered / Marked for Review (without selecting any option) No mark (0)');
-const jee27P_markingNum = jee27('prov-jee27-marking-num', 'IB', 17, 'Para 2.4 — Paper 1, Marking Scheme for numerical-value questions',
-  'Marking Scheme for questions for which the answer is a Numerical value Correct Answer Four marks (+4) Incorrect Answer Minus one mark (-1) Unanswered / Marked for Review (without filling any Numerical value) No mark (0)');
-const jee27P_merit = jee27('prov-jee27-merit', 'IB', 17, 'Para 2.4 — Paper 1, Method of determining merit',
-  'Conversion of the raw score in Mathematics, Physics and Chemistry and total into NTA scores. Overall merit shall be prepared by merging NTA scores of all shifts of both sessions.');
-const jee27P_ties = jee27('prov-jee27-ties', 'IB', 17, 'Para 2.4 — Paper 1, Method of resolving ties',
-  'Tie between candidates obtaining same Total NTA scores will be resolved in the following order: 1. NTA score in Mathematics, followed by; 2. NTA score in Physics, followed by; 3. NTA score in Chemistry, followed by; 4. Candidate with less proportion of a number of attempted incorrect answers and correct answers in all the subjects in the Test, followed by;');
 const jee27P_p2a = jee27('prov-jee27-p2a', 'IB', 17, 'Para 2.4 — Paper 2A (B. Arch)',
   'Part I: Mathematics 20 (Section A) and 05 (Section B) 100 Part II: Aptitude test 50 200 Part III: Drawing Test 02 100 Total 77 400');
 const jee27P_drawing = jee27('prov-jee27-drawing', 'IB', 18, 'Para 2.4 — Paper 2A, Marking Scheme',
   '(b) Marking Scheme for Drawing Test (Part III) Two questions are to be evaluated out of 100 marks.');
 const jee27P_p2b = jee27('prov-jee27-p2b', 'IB', 18, 'Para 2.4 — Paper 2B (B. Planning)',
   'Part-II: Aptitude Test 50 200 Part-III: Planning 25 100 Total 100 400');
-const jee27P_p2Marking = jee27('prov-jee27-p2-marking', 'IB', 19, 'Para 2.4 — Paper 2B, Marking Scheme for MCQs',
-  'Correct Answer or the most appropriate Answer Four marks (+4) Incorrect Answer/Multiple Answer Minus one mark (-1)');
-const jee27P_dropped = jee27('prov-jee27-dropped', 'IB', 19, 'Para 2.4.1 — Multiple Choice Questions',
-  'in the event that a question(s) needs to be dropped, full marks for that question(s) will be awarded to ALL candidates who appear for that particular shift.');
 const jee27P_rounding = jee27('prov-jee27-rounding', 'IB', 20, 'Para 2.4.2 — Numerical Value Questions',
   'Candidates are advised to do the calculations with the constants given (if any) in the questions. The answer should be rounded off to the nearest integer.');
-const jee27P_p1Duration = jee27('prov-jee27-p1-duration', 'IB', 20, 'Para 2.5 — Duration of Test',
-  'Paper 1 (B.E. / B. Tech.) Physics, Chemistry, and Mathematics 03 hours 04 hours');
-const jee27P_bothDuration = jee27('prov-jee27-both-duration', 'IB', 20, 'Para 2.5 — Duration of Test',
-  'Paper 2A (B. Arch) & Paper 2B (B. Planning) both Mathematics, Aptitude Test, Drawing Test, and Planning Based Questions 03 hours 30 minutes 04 hours 40 minutes');
 const jee27P_syllabus = jee27('prov-jee27-syllabus', 'IB', 20, 'Para 2.6 — Syllabus of Examination',
   'The detailed syllabus for JEE (Main) is available on the website: https://jeemain.nta.nic.in/');
 const jee27P_age = jee27('prov-jee27-age', 'IB', 21, 'Para 3.1 — Age Criteria',
@@ -26059,32 +25774,22 @@ const jee27P_year = jee27('prov-jee27-year', 'IB', 22, 'Para 3.3 — Year of App
   'Those candidates who have passed the Class XII / Equivalent Examination in 2025, 2026 or those who are appearing in the Class XII / Equivalent Examination in 2027, are eligible to appear in JEE (Main) - 2027. Candidates who passed the Class XII / Equivalent Examination in 2024 or before are not eligible to appear in JEE (Main) - 2027.');
 const jee27P_stateCode = jee27('prov-jee27-state-code', 'IB', 22, 'Para 3.4 — State of Eligibility',
   'State code of eligibility means the code of the State from where the candidate has passed the Class XII (or Equivalent) qualifying Examination by virtue of which the candidate becomes eligible to appear in JEE (Main) - 2027. It is important to note that the State code of eligibility does NOT depend upon the native place or the place of residence of the candidate.');
-const jee27P_categoryCarries = jee27('prov-jee27-category-carries', 'IB', 23, 'Para 4.1, Note',
-  'The category OBC (NCL), GEN-EWS, SC, ST and the sub-category (PwD/PwBD) entered in the JEE (Main) database by the candidate will be used for JEE (Advanced).');
 const jee27P_cities = jee27('prov-jee27-cities', 'IB', 27, 'Chapter 5 — Choice of Examination Cities',
   'While filling up the Online Application Form, candidates can select maximum four Convenient Cities from Appendix - II as their Choice of Cities for the exam Centre in order of their priority. Choice of Centre Cities will be limited to the State of Permanent Address or State of Present Address only');
 const jee27P_citiesAbroad = jee27('prov-jee27-cities-abroad', 'IB', 27, 'Chapter 5 — Choice of Examination Cities',
   'However, in case any candidate is having either permanent or present address (or both) outside India, then choosing at least one city in India shall be compulsory.');
-const jee27P_citiesOutside = jee27('prov-jee27-cities-outside', 'IB', 55, 'Appendix II — List of Examination Cities for JEE (Main) – 2027',
-  '302 Bahrain Manama ZZ01 303 Kuwait Kuwait City ZZ10 304 Nepal Kathmandu ZZ05 305 Oman Muscat ZZ06 306 Qatar Doha ZZ03 307 Saudi Arabia Riyadh ZZ07 308 UAE Dubai ZZ04 309 UAE - Abu Dhabi Abu Dhabi ZZ17 310 UAE - Sharjah Sharjah ZZ08');
 const jee27P_admit = jee27('prov-jee27-admit', 'IB', 28, 'Para 6.1 — e-Admit Card',
   'The e-Admit Card would be issued provisionally to the candidates through the NTA website: https://jeemain.nta.nic.in/ subject to the fulfillment of the eligibility conditions and receipt of the prescribed application fee by NTA.');
 const jee27P_admitDates = jee27('prov-jee27-admit-dates', 'IB', 28, 'Para 6.6 — e-Admit Card',
   'The admit cards can be downloaded from the NTA website https://jeemain.nta.nic.in/ from 13 January 2027 for Session 1 and 25 March 2027 for Session 2.');
-const jee27P_admitCopies = jee27('prov-jee27-admit-copies', 'IB', 28, 'Para 6.2 — e-Admit Card',
-  'The candidate must print at least four hard copies of the Admit Card for future use.');
 const jee27P_gates = jee27('prov-jee27-gates', 'IB', 28, 'Chapter 6, Note (i)',
   'Gates of the examination centers will be closed 30 minutes before the commencement of the examination.');
-const jee27P_timing = jee27('prov-jee27-timing', 'IB', 29, 'Chapter 7 — Schedule of Examination',
-  'Entry in the Examination Centre/ Hall/ Room, frisking, biometric registration/ record of manual attendance by Invigilator, document verification/ cross-checking of Admit Card, signature, and photo match to be completed by Invigilator, etc. 07.00 A.M. to 08.30 A.M. 01.00 P.M. to 02.30 P.M.');
 const jee27P_report = jee27('prov-jee27-report', 'IB', 30, 'Para 8.1 — Important Instructions for the Candidates',
   'Candidates are advised to report at the Examination Centre well in time i.e. 02 hours before the commencement of the examination.');
 const jee27P_seat = jee27('prov-jee27-seat', 'IB', 30, 'Para 8.5',
   'A dedicated Computer node will be allotted randomly to each candidate at the registration window inside the examination hall on the day of the examination. Candidates must occupy only the seat allotted to them.');
 const jee27P_subject = jee27('prov-jee27-subject', 'IB', 30, 'Para 8.6',
   'The candidate should ensure that the Question Paper available on the computer is as per his/her opted subject indicated in the Admit Card.');
-const jee27P_diabetic = jee27('prov-jee27-diabetic', 'IB', 30, 'Para 8.8',
-  'In case the candidate is diabetic (as declared in the application form), he/ she may be allowed to carry into the examination hall the sugar tablets/whole fruits like Banana/ Apple/Orange.');
 const jee27P_noRetest = jee27('prov-jee27-no-retest', 'IB', 30, 'Para 8.11',
   'For those who are unable to appear on the scheduled date of the test for any reason, a re-test shall not be held by the NTA under any circumstances.');
 const jee27P_prohibited = jee27('prov-jee27-prohibited', 'IB', 31, 'Para 8.13',
@@ -26103,32 +25808,16 @@ const jee27P_photoId = jee27('prov-jee27-photo-id', 'IB', 31, 'Chapter 8, Note (
   'Any one of the authorized photo IDs (must be original, valid, and non-expired) – School Identity Card/ PAN Card/ Driving License/ Voter ID/ Passport/Aadhaar Card (With photograph)/E-Aadhaar with photograph/ Class 12 Board Admit Card with photograph/Ration Card with photograph/ Bank Passbook with Photograph.');
 const jee27P_pwdCert = jee27('prov-jee27-pwd-cert', 'IB', 31, 'Chapter 8, Note (iv)',
   'Only such candidates who have submitted these certificates will be entitled for scribe and/or compensatory time @ 20 minutes per hour.');
-const jee27P_rough = jee27('prov-jee27-rough', 'IB', 31, 'Chapter 8 — Rough work and Handing over of the Rough sheets',
-  'All calculations/writing work is to be done only in the Rough Sheet provided at the Test Centre in the Examination Room/Hall and on completion of the test, candidates must hand over the Rough Sheets to the Invigilator on duty in the Room/Hall.');
 const jee27P_kara = jee27('prov-jee27-kara', 'IB', 32, 'Chapter 8, Note (3)',
   'Sikh candidates are permitted to wear their religious articles i.e. “KARA’ and “KIRPAN”.');
 const jee27P_debar = jee27('prov-jee27-debar', 'IB', 34, 'Para 9.2 — Punishment for Unfair Means Practices',
   'The candidate may be debarred up to 3 years in the future and shall also be liable for criminal action and /or any other action as deemed fit.');
-const jee27P_challenge = jee27('prov-jee27-challenge', 'IB', 36, 'Para 11.1 (a) — Display of Provisional Answer Key for Challenges',
-  'to provide an opportunity to the candidates to challenge the Provisional Answer Keys with a non-refundable online payment of ₹ 200/- per question challenged as processing charges.');
-const jee27P_best = jee27('prov-jee27-best', 'IB', 37, 'Para 11.3.1 (c)',
-  'The best of the two NTA Scores in Total (and not in individual subject) will be considered for further processing for those candidates who appeared in both sessions.');
-const jee27P_scoreName = jee27('prov-jee27-score-name', 'IB', 37, 'Note 11.3.1',
-  'The Score Card of candidates will be generated as per their Names in the 10th Certificate/ Mark sheet.');
-const jee27P_crl = jee27('prov-jee27-crl', 'IB', 38, 'Note 11.3.2 (3)',
-  'Only the Common Rank List is used for admissions through Central Seat Allocation Board (CSAB)/Joint Seat Allocation Authority (JoSAA) to NITs/ IIITs/ CFTIs/ SFIs/ Others.');
 const jee27P_noReeval = jee27('prov-jee27-no-reeval', 'IB', 38, 'Para 11.4 — Re-evaluation / Re-checking of Result',
   'There shall be no re-evaluation/re-checking of the result.');
-const jee27P_institutes = jee27('prov-jee27-institutes', 'IB', 39, 'Para 11.6, Note (2)',
-  'Institutes may have their own eligibility criteria, seat allocation rules and admission process.');
 const jee27P_advanced = jee27('prov-jee27-advanced', 'IB', 39, 'Para 11.6.2 — Eligibility Criteria for Indian Nationals Appearing in JEE (Advanced) – 2027',
   'Candidates should be among the top 2,50,000 successful candidates (including all categories) in B.E./B.Tech. Paper of JEE (Main) – 2027.');
 const jee27P_percentile = jee27('prov-jee27-percentile', 'IB', 62, 'Appendix IV — Normalization procedure based on Percentile Score',
   'The Percentile Score indicates the percentage of candidates that have scored EQUAL TO OR BELOW (same or lower raw scores) that particular Candidate in that Shift.');
-const jee27P_percentileNote = jee27('prov-jee27-percentile-note', 'IB', 62, 'Appendix IV, Note',
-  'The Percentile of the Total shall NOT be an aggregate or average of the Percentile of the individual subject. The percentile score is not the same as the percentage of marks obtained.');
-const jee27P_faqDigiLocker = jee27('prov-jee27-faq-digilocker', 'FAQ', 1, 'FAQ 4',
-  'Yes. Before registering for JEE (Main) 2027, candidates are advised to complete Digi Locker re-KYC to retrieve their latest photograph for display on the confirmation page.');
 const jee27P_faqSeparate = jee27('prov-jee27-faq-separate', 'FAQ', 3, 'FAQ 13', 'Yes, candidates have to apply separately for each session. Currently, the application is open only for Session 1.');
 const jee27P_faqSession2Only = jee27('prov-jee27-faq-session2-only', 'FAQ', 3, 'FAQ 14',
   'Yes, candidates who missed filling up the Application Form for the January Session, he/she can fill up the Online Application Form for Session-2 (April 2027) when the application form for Session-2 is live.');
@@ -26136,11 +25825,9 @@ const jee27P_faqCalc = jee27('prov-jee27-faq-calc', 'FAQ', 3, 'FAQ 16', 'No. The
 const jee27P_faqImprovement = jee27('prov-jee27-faq-improvement', 'FAQ', 3, 'FAQ 17', 'Option to be chosen is ‘Passed’');
 const jee27P_faqCategory = jee27('prov-jee27-faq-category', 'FAQ', 6, 'FAQ 30',
   'No, the Category Certificate is not required to be uploaded in the online Application Form of JEE (Main) 2027. Instead, the candidate should fill in the following details: 1. Certificate Number. 2. Date of issue. 3. Issuing authority.');
-const jee27P_faqSlot = jee27('prov-jee27-faq-slot', 'FAQ', 6, 'FAQ 32', 'The Date, Shift and Slot of the examination are allotted randomly by the computer.');
 const jee27P_faqCancel = jee27('prov-jee27-faq-cancel', 'FAQ', 6, 'FAQ 34', 'The online application form, once submitted successfully, cannot be cancelled or withdrawn.');
 const jee27P_faqCentre = jee27('prov-jee27-faq-centre', 'FAQ', 7, 'FAQ 36', 'The allotted Examination Centre cannot be changed, in any case.');
 const jee27P_faqLeave = jee27('prov-jee27-faq-leave', 'FAQ', 7, 'FAQ 38', 'No, candidates are not allowed to leave the examination centre before the test concludes.');
-const jee27P_faqRetake = jee27('prov-jee27-faq-retake', 'FAQ', 8, 'FAQ 48', 'There is a provision to retake the live photograph multiple times.');
 const jee27P_advOwnLogin = jee27('prov-jee27-adv-own-login', 'ADV', 1, 'Para 2 (i)',
   'Candidates are advised to log in using their own DigiLocker/ JanParichay/e-Pramaan (MeriPehchaan) credentials to avoid discrepancies in identity verification and biometric data at subsequent stages of the application process.');
 const jee27P_advName = jee27('prov-jee27-adv-name', 'ADV', 1, 'Para 2 (iii)',
@@ -26159,7 +25846,7 @@ const jee27Replaced = (newer: DataProvenance, older: DataProvenance): [DataProve
 ];
 /** The 30.10.2026 clarification relaxes the bulletin's “more than one Application Form … will be treated as UFM”:
  *  a fresh form is allowed, and only appearing under two Application Numbers is unfair means. Both are kept. */
-const [jee27P_clarFresh, jee27P_oneFormRelaxed] = jee27Replaced(
+const [jee27P_clarFresh] = jee27Replaced(
   jee27('prov-jee27-clar-fresh', 'CLAR', 1, 'Public Notice, 30.10.2026',
     'In the interest of candidates, it has been decided to allow them to submit a fresh Application Form for Session 1, even if they have already generated an Application Number or paid the examination fee.'),
   jee27P_oneForm);
@@ -26173,8 +25860,6 @@ const jee27P_corrAnyOne = jee27('prov-jee27-corr-any-one', 'CORR', 2, 'Annexure 
   'Candidates shall be allowed to change any ONE of the fields: Candidate Name or Father’s Name or Mother’s Name');
 const jee27P_corrAll = jee27('prov-jee27-corr-all', 'CORR', 2, 'Annexure – 1, rows 3–6',
   'Candidates shall be allowed to change all the fields: Date of Birth Gender Category Sub-category / PwBD (if not verified by UDID Portal) Signature Medium of the Examination');
-const jee27P_corrFee = jee27('prov-jee27-corr-fee', 'CORR', 2, 'Annexure – 1, Note',
-  'If there is an impact on the fee, then the additional fee will be charged as applicable. However, in any case the fee will not be refunded.');
 
 /** The practice form: the bulletin's own steps (Registration, Application Form, Fee Payment, printed pp. 8–10),
  *  with the advisory of 28.10.2026, the clarification of 30.10.2026 and the correction notice of 27.11.2026 folded

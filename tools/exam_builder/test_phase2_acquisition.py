@@ -21,27 +21,20 @@ from unittest.mock import patch
 from ..exam_authoring.record import Citation, ExamRecord, Field, Status as RecordStatus
 from ..exam_authoring.sources import Document
 from . import build as B
-from . import compat as COMPAT
 from . import corrigenda as CORR
 from . import discover as D
-from .contract import CONTRACT, ContractField
-from .discover import DiscoveredDoc, DocKind, Relevance, SourceSet
+from .contract import CONTRACT
+from .discover import DiscoveredDoc, DocKind
 from .completeness import (
     CompletenessState,
-    ExamCompletenessReport,
     GOVOS_17_SECTIONS,
     PROHIBITED_SECTION_NAMES,
-    SECTIONS_BY_ID,
-    SECTIONS_BY_NUM,
-    SECTIONS_BY_ORDER,
     SectionNature,
     evaluate_completeness,
 )
-from .identity import ExamIdentity, IdentityCheck, IdentityVerdict
-from .manifest import content_hash
 from .overlay import ExamFactOverlay, OverlayKind, OverlayStore, apply_overlays_to_exam_dict, create_overlays_from_record
 from .resolve import Authority, ResolvedExam
-from .schema import Fact, Milestone, MilestoneState, SourceDocument, SourceEvidence, SourceKind, Status
+from .schema import Fact, Milestone, MilestoneState, SourceDocument, SourceEvidence, Status
 
 
 # -----------------------------------------------------------------------------------------

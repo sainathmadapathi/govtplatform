@@ -11,7 +11,6 @@ import unittest
 
 from .compat import result_declarations
 from .identity import ExamIdentity
-from .merge import MergeAction
 from .results import (classify_label, describe, may_supply_results, read_notice, read_row,
                       read_rows, source_failed)
 from .results_merge import identity_key, merge_results, same_result

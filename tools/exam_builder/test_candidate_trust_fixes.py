@@ -29,7 +29,7 @@ from .resource_roles import LEARNING_ROLES, SECTION_FOR_ROLE
 from .secondary_fixture_site import EXAM as SECONDARY_EXAM, PROFILE, SecondarySite
 from .source_graph import (DiscoveryLimits, NodeStatus, SearchState, SkipReason, SourceClass, coverage_report)
 from .source_trust import TrustRegistry, classify_source, source_ownership
-from tools.exam_authoring.sources import estate_of, same_estate
+from tools.exam_authoring.sources import estate_of
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))

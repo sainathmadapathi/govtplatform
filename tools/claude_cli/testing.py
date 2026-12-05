@@ -19,7 +19,7 @@ import contextlib
 import json
 import os
 import sys
-from typing import Any, Callable, Optional
+from typing import Any, Optional
 
 from .audit import AuditSink, DecisionCache
 from .client import ClaudeGateway, REQUIRED_FLAGS, OPTIONAL_FLAGS

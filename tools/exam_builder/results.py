@@ -36,8 +36,8 @@ from .admit_card import (_CELL_SEAM, _SIGNATURE, _URL, _YEAR, _near, classify_ur
 from .dates import read_dates
 from .pattern import _evidence, _slug
 from .schema import (DatePrecision, Fact, QualificationState, ResultDeclaration, ResultKind,
-                     ResultLifecycle, Scope, ScopeKind, ScopeRef, SourceDocument,
-                     SourceOutcome, Status, normalise_ws)
+                     Scope, SourceDocument,
+                     Status, normalise_ws)
 
 __all__ = ['read_notice', 'read_row', 'read_rows', 'classify_label', 'may_supply_results',
            'source_failed', 'describe', 'ResultKind']

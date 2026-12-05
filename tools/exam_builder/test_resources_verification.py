@@ -8,12 +8,11 @@ officiality is decided deterministically by domain, and that Discovery cannot sh
 """
 from __future__ import annotations
 
-import json
 import unittest
 
 from .verification.adapters import claim_from_resource, resource_officiality
 from tools.claude_cli.testing import FakeClaude, ForbiddenClaude, verdict_reply
-from .verification.schemas import InfraStatus, VerificationDecision
+from .verification.schemas import InfraStatus
 from .verification.verifier import verify
 
 # --- real captured resource: UPSC CSE 2026 examination notice ---------------------------
