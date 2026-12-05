@@ -132,7 +132,7 @@ def _eligibility_highlights(rec: ExamRecord) -> str:
 
 
 def _resources(rec: ExamRecord) -> str:
-    """Links only — the content policy forbids storing anything (CLAUDE.md)."""
+    """Links only — the content policy forbids storing anything (docs/DESIGN.md)."""
     items = []
     notice = rec.get('notice')
     if notice and notice.usable and notice.citation:
@@ -344,6 +344,6 @@ def header(rec: ExamRecord, report: dict) -> str:
         lines.append(' * Add them by hand with their classification cited, or widen the type.')
     lines.append(' *')
     lines.append(' * Empty arrays below are unauthored, not zero. Nothing here is invented to')
-    lines.append(' * fill a section; see CLAUDE.md on the provenance chain.')
+    lines.append(' * fill a section; see docs/DESIGN.md on the provenance chain.')
     lines.append(' */')
     return '\n'.join(lines)

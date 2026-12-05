@@ -5,7 +5,7 @@ mechanism, naming the functions, files, tables and limits involved. Markup, rend
 
 * `code`, **bold**, *italic*, [text](url) as in Markdown; a blank line starts a paragraph; "- " starts a list item
 * [[name]]        a link to that declaration's entry in the reference (warned about if no such declaration)
-* {{doc:Heading}} a link to that heading of CLAUDE.md, rendered in chapter 12 (warned about if no such heading)
+* {{doc:Heading}} a link to that heading of docs/DESIGN.md, rendered in chapter 12 (warned about if no such heading)
 
 Edit this file when how something works changes; the reference chapters are regenerated from the code.
 """
