@@ -1,6 +1,41 @@
 {
  "version": 1,
  "entries": {
+  ".claude/skills/govos-exam-records/scripts/link_sweep.py::URL": {
+   "text": "The pattern that picks web addresses out of an exam record’s text.",
+   "tech": "re.compile(r'https?://[^\\s\\\"'<>`\\]]+'); an address quoted in prose can keep a trailing ')' — check such a result by hand.",
+   "hash": "b53c911a3ed8"
+  },
+  ".claude/skills/govos-exam-records/scripts/link_sweep.py::main": {
+   "text": "Checks every link of one exam, or of all of them, with the app’s own link checker on a scratch copy of the database, retrying failures twice, and prints the links that still do not open.",
+   "tech": "main(only) — authored exams from exam_data/authored_exams.json plus exam_registry rows of the scratch DB; each URL through app.py's checker in a thread pool; prints per-exam HEALTHY/BROKEN/UNREACHABLE counts and the failures.",
+   "hash": "1d2c764df10e"
+  },
+  ".claude/skills/govos-exam-records/scripts/link_sweep.py::urls_of": {
+   "text": "Collects every web address found anywhere inside an exam record.",
+   "tech": "(obj, out) — walks dicts and lists, adds each URL match from strings to the set `out`, trailing '.,;' stripped.",
+   "hash": "60f20f49f97f"
+  },
+  ".claude/skills/govos-exam-records/scripts/scratch_app.py::ROOT": {
+   "text": "The project folder the skill’s scripts work on.",
+   "tech": "Four levels up from the script: the repository root.",
+   "hash": "b82ae5826c4b"
+  },
+  ".claude/skills/govos-exam-records/scripts/scratch_app.py::SCRATCH": {
+   "text": "The temporary folder where the app is run against a copy of the database, so the real govos.db is never touched.",
+   "tech": "os.path.join(tempfile.gettempdir(), 'govos-scratch-app').",
+   "hash": "1cfb41665f3a"
+  },
+  ".claude/skills/govos-exam-records/scripts/scratch_app.py::load_app": {
+   "text": "Loads the app from the scratch folder, so importing it (which sets up its database) works on the copy, and checks that it really does.",
+   "tech": "Runs prepare(), puts ROOT on sys.path, imports SCRATCH/app.py as module `app`, asserts app.DB_FILE is inside SCRATCH.",
+   "hash": "33f06c174ae1"
+  },
+  ".claude/skills/govos-exam-records/scripts/scratch_app.py::prepare": {
+   "text": "Sets up the scratch folder: a copy of app.py, a fresh backup of govos.db and, when asked, a copy of the built frontend.",
+   "tech": "prepare(with_dist=False) -> SCRATCH; copies app.py, backs govos.db up read-only through sqlite3 backup, copies dist/ (exits if it is missing).",
+   "hash": "a66d7babb8d9"
+  },
   "app.py::BASE_DIR": {
    "text": "The folder app.py lives in, used to find other files.",
    "tech": "os.path.abspath(os.path.dirname(__file__)); parent of DIST_DIR.",
@@ -871,6 +906,11 @@
    "tech": "'2026-10-07' — verifiedDate and the verifiedBy wording of apg1().",
    "hash": "ae21e156dc62"
   },
+  "src/data.ts::APG1_EXTENSION": {
+   "text": "APPSC’s web note of 27 October 2026 that extended the last date to apply for Group-I (with four other notifications) to 9 November 2026 — its title, address, publication date and the day GovOS read it.",
+   "tech": "{title, url (psc.ap.gov.in/Documents/NotificationDocuments/Extension_Webnote_27102026.pdf), published '2026-10-27', read '2026-12-05'} as const; the document behind apg1P_extension, corr-appsc1-extension and the official link.",
+   "hash": "2963b2238fcf"
+  },
   "src/data.ts::APG1_LANGUAGE_QUALIFYING": {
    "text": "What the notice says about the Mains Telugu and English papers: they must be passed (40% / 35% / 30% by category) but are not counted for merit.",
    "tech": "ExamPatternNode['qualifying'] {asPrinted (para 12.8), qualifyingOnly: true, countsTowardsMerit: false} — shared by the two language-paper nodes; the study plan gives them the average share for it.",
@@ -882,9 +922,9 @@
    "hash": "b14e89ae6c4d"
   },
   "src/data.ts::APG1_NOTICE": {
-   "text": "The one document the Group-I record is read from: APPSC Notification No. 07/2026, dated 06/10/2026 — its title, address and publication date.",
+   "text": "The Group-I notification the record is read from: APPSC Notification No. 07/2026, dated 06/10/2026 — its title, address and publication date. The extension of the last date is a separate web note (APG1_EXTENSION).",
    "tech": "{title, url (psc.ap.gov.in/Documents/NotificationDocuments/Group_I_07_2026.pdf), published '2026-10-06'} as const; documentTitle / officialUrl / publishedDate of apg1().",
-   "hash": "6d92e09ea766"
+   "hash": "1b753c237cec"
   },
   "src/data.ts::APG1_PAPERS": {
    "text": "The papers of Group-I as Annexure-II prints their headings — the Screening Test’s two papers and the Main examination’s Telugu, English and Papers I–V — with their marks and pages.",
@@ -1012,14 +1052,24 @@
    "hash": "a259936f4d3a"
   },
   "src/data.ts::APPSC_GROUP1_EXAM": {
-   "text": "The APPSC Group-I Services exam, read on 2026-10-07 from the Commission’s Notification No. 07/2026: 166 vacancies in 13 posts with their age bands and pay scales, the application window (06–27 October 2026), the corrections window, the Screening Test on 24 January 2027, the three stages (an objective Screening Test that only shortlists, a descriptive Mains with qualifying Telugu and English papers, an interview), the full syllabus, the fee and its exemptions, age relaxations, certificates, Hall Ticket rules, exam-day rules, and 14 FAQs — every value cited to its page. It replaced a record with invented dates, vacancies, a cut-off and a practice question. Its eligibility cards include the minimum qualifying marks (40% / 35% / 30%), so 'what are the qualifying marks' is answered from the notice. Its library links 21 study resources.",
-   "tech": "Exam {id 'exam-appsc-group1-2026', posts via apg1Post (Post Code 04 carries a B.E./B.Tech. branch rule), dates (no Mains date: 'announced later'), ageRelaxations (SC/ST/BC/EWS 5, PBD 10, service-based ones as conditions), stages Screening Test / Main Examination (meritMarks 750) / INTERVIEW, patternTree, admitCardEvents (release rule only), syllabus APG1_SYLLABUS_TOPICS + syllabusTree, cutoffsHistory [], applicationGuide with certificateRules (BC NCL, EWS) and fee rules, examDayChecklist, eligibilityHighlights, officialLinks}. Keeps the resource library added on 2026-10-06.",
-   "hash": "c66ea316e02a"
+   "text": "The APPSC Group-I Services exam, read on 2026-10-07 from the Commission’s Notification No. 07/2026: 166 vacancies in 13 posts with their age bands and pay scales, the application window (06 October 2026, closing 9 November 2026 after the Commission’s extension of 27 October; the notice’s 27 October is kept as superseded), the corrections window, the Screening Test on 24 January 2027, the three stages (an objective Screening Test that only shortlists, a descriptive Mains with qualifying Telugu and English papers, an interview), the full syllabus, the fee and its exemptions, age relaxations, certificates (dated up to the extended closing date), Hall Ticket rules, exam-day rules, and 14 FAQs — every value cited to its page. It replaced a record with invented dates, vacancies, a cut-off and a practice question. Its eligibility cards include the minimum qualifying marks (40% / 35% / 30%), so ‘what are the qualifying marks’ is answered from the notice. Its library links 21 study resources.",
+   "tech": "Exam {id 'exam-appsc-group1-2026', posts via apg1Post (Post Code 04 carries a B.E./B.Tech. branch rule), dates (close 2026-11-09 from apg1P_extension, the notice's 2026-10-27 SUPERSEDED; no Mains date: 'announced later'), ageRelaxations (SC/ST/BC/EWS 5, PBD 10, service-based ones as conditions), stages Screening Test / Main Examination (meritMarks 750) / INTERVIEW, patternTree, admitCardEvents (release rule only), syllabus APG1_SYLLABUS_TOPICS + syllabusTree, corrigendums [corr-appsc1-extension], cutoffsHistory [], applicationGuide with certificateRules (BC NCL, EWS) and fee rules, examDayChecklist, eligibilityHighlights, officialLinks (incl. the web note)}. Keeps the resource library added on 2026-10-06.",
+   "hash": "dad107e5b075"
   },
   "src/data.ts::APPSC_GROUP2_EXAM": {
    "text": "The APPSC Group-II Services exam, read on 2026-12-04 from the Commission's Notification No. 37/2026 and its brief notice, web note and corrigendum: 720 vacancies in 30 posts (471 Executive, 249 Non-Executive) with age bands, pay and local cadre; applications 10 November to 11 December 2026; a Screening Test on 21 February 2027 that only shortlists; a Mains of two objective computer-based papers (date to be announced); a qualifying Computer Proficiency Test; the syllabus; the fee; and 14 FAQs — every value cited to its page. It replaced a placeholder with no APPSC document behind it. It is a separate exam from Group-I.",
    "tech": "Exam {id 'exam-appsc-group2-2026', posts 30 via apg2Post, dates 7 (the brief's 30/11 close SUPERSEDED), stages Screening Test / Main Examination (merit) / Computer Proficiency Test (ExamStage.skillTest), patternTree, syllabus APG2_SYLLABUS_TOPICS + syllabusTree, corrigendums 2 (brief → detailed; 12.11.2026 PC05 age), cutoffsHistory [], applicationGuide with simulator and certificate rules (BC NCL, EWS), examDayChecklist, eligibilityHighlights, officialLinks, resources 28}.",
-   "hash": "805eef2b824e"
+   "hash": "1b7c532a4545"
+  },
+  "src/data.ts::AP_REORG_ACT_CHECK": {
+   "text": "The day that copy of the Act was checked and opened: 5 December 2026.",
+   "tech": "'2026-12-05' — linkVerifiedDate of both entries and verifiedDate of apReorgActSource.",
+   "hash": "d8e724683037"
+  },
+  "src/data.ts::AP_REORG_ACT_URL": {
+   "text": "Where both APPSC libraries link the Andhra Pradesh Reorganisation Act, 2014: the Gazette of India copy of 1 March 2014 served by the Government of Telangana’s e-Procurement portal, after the Ministry of Home Affairs removed its copy and India Code did not open from GovOS’s network.",
+   "tech": "'https://eprocurement.telangana.gov.in/downloads/re-organization-act.pdf' — url and directPdfUrl of res-appsc-g1-24 and res-appsc-g2-24.",
+   "hash": "57bfac218415"
   },
   "src/data.ts::Apg1SyllabusRow": {
    "text": "The shape of one line of the Group-I syllabus as GovOS stores it: which stage and paper it belongs to, its subject, a short name, the page, the notice’s opening words and its sub-topics.",
@@ -1134,7 +1184,7 @@
   "src/data.ts::IBPS_PO_EXAM": {
    "text": "The IBPS Probationary Officer exam (CRP PO/MT-XVI, vacancies of 2027-28), read on 2026-12-04 from IBPS's own documents: 11 participating banks, 7,565 indicative vacancies (updated twice from the notification's 6,715, both updates kept as corrigenda), pay as printed, age 20–30 as on 1 July 2026 with relaxations, a degree held on the day of registering, the three stages (a Preliminary that only shortlists, a 225-mark Main held on 4 October 2026, and a Personality Test and Interview), the declared Main result of 27 November 2026 with its cut-offs, interviews from 8 December, and 12 FAQs. IBPS removed the Preliminary's dates and result from its page, so they stay at the months planned. IBPS prints no syllabus. It replaced a placeholder with invented vacancies, pay and dates.",
    "tech": "Exam {id 'exam-ibps-po-2026', posts 1 (Officers' Cadre, pay as printed), vacanciesTotal + factEvidence (ibpsP_vacancies, RECONCILED), dates (firm where held; planned months tentative via displayWhen), stages Prelims / Mains (225 marks, 190 min) / Personality Test & Interview (100 marks, 80:20), patternTree, admitCardEvents, resultDeclarations (Main INTERVIEW_SHORTLIST 27.11.2026, scores, Prelims SCHEDULED), corrigendums 3, cutoffsHistory (Main totals out of 225 as tier2Cutoff + per-test minimums), syllabus [], applicationGuide with simulator, examDayChecklist, eligibilityHighlights, officialLinks, resources}. Cited by PDF page.",
-   "hash": "58e00d0c490b"
+   "hash": "17da85b68bc3"
   },
   "src/data.ts::IBPS_PRELIMS": {
    "text": "IBPS's own name for the first stage: Online Preliminary Examination.",
@@ -1397,9 +1447,9 @@
    "hash": "50108e75679f"
   },
   "src/data.ts::SSC_CGL_EXAM": {
-   "text": "GovOS's complete, hand-checked record of the SSC Combined Graduate Level Exam 2026, the platform's reference ('Golden Journey') exam. It holds 40 posts, 12 dates (four of them replaced by later notices), age relaxations, eligibility rules, the exam pattern and four stages, the official syllabus tree plus 22 practice topics, answer-key notices, the application guide, three study roadmaps, practice questions, three corrigenda, 37 cut-off rows for 2025, 38 study resources, two admit-card events, official links and six FAQs. Nearly every fact quotes the SSC document and page it came from, read from SSC's own PDFs and checked on 29 September 2026.",
-   "tech": "`Exam` with id 'exam-ssc-cgl-2026' (data.ts lines 183-3808). Top-level fields: identity/overview, `vacanciesTotal` '10,731 (tentative, as on 24.09.2026)', `factEvidence`, `ageRelaxations` (6), `posts` (40), `dates` (12, 4 SUPERSEDED), `globalRuleGroup`, `patternTree`, `stages` (4), `syllabusTree`, `answerKeys` (8, prior-cycle 2025 notices), `syllabus` (22 topics with `sscProvenanceWeightage`), `applicationGuide`, `roadmapTracks` (3), `practiceQuestions`, `corrigendums` (reopen, Tier-I schedule, vacancy list), `cutoffsHistory` (37 rows, CGLE 2025 Tier-I by list and Tier-II sections/CKT), `resources` (38), `admitCardDetails`, `admitCardEvents` (CITY_INTIMATION and ADMIT_CARD), `syllabusSourceNote`, `eligibilityHighlights`, `officialLinks`, `faqs` (6). Provenance comes from `sscNotice`/`sscDocument`/`sscReplaced`. First entry of `ALL_EXAMS` and the `PRACTICE_BANK_EXAM_ID` exam.",
-   "hash": "7fe11bf21a0f"
+   "text": "GovOS's complete, hand-checked record of the SSC Combined Graduate Level Exam 2026, the platform's reference ('Golden Journey') exam. It holds 40 posts, 13 dates (five of them replaced by later notices — Tier-I's scheduled end of 30 October gave way to the 28 October SSC says it ended), age relaxations, eligibility rules, the exam pattern and four stages, the official syllabus tree plus 22 practice topics, answer-key notices, the application guide, three study roadmaps, practice questions, four corrigenda, 37 cut-off rows for 2025, 38 study resources, two admit-card events, official links and six FAQs. Nearly every fact quotes the SSC document and page it came from, read from SSC's own PDFs, checked on 29 September 2026 and, for Tier-I's held dates, on 5 December 2026.",
+   "tech": "`Exam` with id 'exam-ssc-cgl-2026'. Top-level fields: identity/overview, `vacanciesTotal` '10,731 (tentative, as on 24.09.2026)', `factEvidence`, `ageRelaxations` (6), `posts` (40), `dates` (13, 5 SUPERSEDED; Tier-I tentative → scheduled → held), `globalRuleGroup`, `patternTree`, `stages` (4), `syllabusTree`, `answerKeys` (8, prior-cycle 2025 notices), `syllabus` (22 topics with `sscProvenanceWeightage`), `applicationGuide`, `roadmapTracks` (3), `practiceQuestions`, `corrigendums` (reopen, Tier-I schedule SUPERSEDED, Tier-I held, vacancy list), `cutoffsHistory` (37 rows, CGLE 2025 Tier-I by list and Tier-II sections/CKT), `resources` (38), `admitCardDetails`, `admitCardEvents` (CITY_INTIMATION and ADMIT_CARD), `syllabusSourceNote`, `eligibilityHighlights`, `officialLinks`, `faqs` (6). Provenance comes from `sscNotice`/`sscDocument`/`sscReplaced`. First entry of `ALL_EXAMS` and the `PRACTICE_BANK_EXAM_ID` exam.",
+   "hash": "bca5e213ecc9"
   },
   "src/data.ts::SSC_CHECK": {
    "text": "The date (29 September 2026) on which every quoted line in the SSC CGL 2026 record was checked against SSC's own PDFs.",
@@ -1477,13 +1527,28 @@
    "hash": "095fd706a7bf"
   },
   "src/data.ts::TGTET_CHECK": {
-   "text": "The day the TG TET documents were read for GovOS: 6 October 2026.",
+   "text": "The day the TG TET documents were read for GovOS: 6 October 2026. Their links were moved to this cycle’s own copy of the portal on 5 December 2026 without changing what was read.",
    "tech": "'2026-10-06' — the verifiedDate on every TG TET provenance and the linkVerifiedDate of its resources.",
-   "hash": "998acfa066fa"
+   "hash": "5de35e77189b"
+  },
+  "src/data.ts::TGTET_CYCLE": {
+   "text": "Where the Department keeps this cycle’s copy of the TG TET portal (tgtet.aptonline.in/TGTET-In-Service-II/) after the portal’s home moved on to the January 2027 TG TET.",
+   "tech": "'https://tgtet.aptonline.in/TGTET-In-Service-II/' — the base of TGTET_CYCLE_DOCS, TGTET_CYCLE_HOME and TGTET_SYLLABUS_PAGE.",
+   "hash": "757a4661bf00"
+  },
+  "src/data.ts::TGTET_CYCLE_DOCS": {
+   "text": "The folder holding this cycle’s notification, information bulletin and press note — the same files the record was read from, found here after the portal’s root copies were removed.",
+   "tech": "TGTET_CYCLE + 'Documents/' — joined with each file name in TGTET_SOURCES (NOTIF, IB, PRESS).",
+   "hash": "08305fd1f0e3"
+  },
+  "src/data.ts::TGTET_CYCLE_HOME": {
+   "text": "The home page of this cycle’s copy of the TG TET portal: its notification, bulletin, press note, syllabus files, exam-centre list, initial keys and response sheet.",
+   "tech": "TGTET_CYCLE + 'UI/HomePage/HomePage.aspx' — the 'TG TET portal — this cycle’s pages' official link.",
+   "hash": "d434b8c52115"
   },
   "src/data.ts::TGTET_DOCS": {
-   "text": "The folder on the TG TET portal where the Department publishes its PDFs.",
-   "tech": "'https://tgtet.aptonline.in/Documents/' — joined with each file name in TGTET_SOURCES.",
+   "text": "The folder at the root of the TG TET portal where the Department publishes the current cycle’s PDFs. Only the “GOs” document the portal lists is linked from here; this cycle’s own files are in TGTET_CYCLE_DOCS.",
+   "tech": "'https://tgtet.aptonline.in/Documents/' — joined with the GOs file name in officialLinks.",
    "hash": "09fd622ef57e"
   },
   "src/data.ts::TGTET_DSE": {
@@ -1497,24 +1562,24 @@
    "hash": "03f10fb3e45c"
   },
   "src/data.ts::TGTET_PORTAL": {
-   "text": "The TG TET portal’s home page, which the Department’s own site links to.",
-   "tech": "The portal URL used in official links and as the source of the \"Mock Test\" menu entry.",
+   "text": "The TG TET portal’s home page, which the Department’s own site links to. Since December 2026 it serves the next cycle; GovOS uses it only as the source of the “Mock Test” menu entry.",
+   "tech": "The root portal URL; the provenance of res-tgtet mock test. This cycle’s pages are TGTET_CYCLE_HOME.",
    "hash": "d44c70818241"
   },
   "src/data.ts::TGTET_SOURCES": {
-   "text": "The five official documents the TG TET record was read from: the notification, the information bulletin, the press note and the two syllabus files, each with its title, link and publication date.",
-   "tech": "Object NOTIF / IB / PRESS / SYL1 / SYL2 → {title, url, published: 2026-10-01}; read by tgtet() to build every citation.",
-   "hash": "2aefa456c44d"
+   "text": "The five official documents the TG TET record was read from: the notification, the information bulletin, the press note and the two syllabus files, each with its title, link (this cycle’s copy of the portal) and publication date.",
+   "tech": "Object NOTIF / IB / PRESS / SYL1 / SYL2 → {title, url, published: 2026-10-01}; NOTIF / IB / PRESS under TGTET_CYCLE_DOCS, SYL1 / SYL2 the TGTET_SYLLABUS_PAGE; read by tgtet() to build every citation.",
+   "hash": "f4398e9e36b2"
   },
   "src/data.ts::TGTET_SYLLABUS_PAGE": {
-   "text": "The portal page that serves the TG TET syllabus files, one per paper and language.",
-   "tech": "Its Download buttons are ASP.NET postbacks, so there is no direct file URL; syllabus provenance and the syllabus resource point here.",
-   "hash": "3ef64c1ab29a"
+   "text": "This cycle’s syllabus page, which serves the Special TGTET 2026-II syllabus files, one per paper and language. (The portal root’s syllabus page now serves the January 2027 files.)",
+   "tech": "TGTET_CYCLE + 'UI/HomePage/Syllabus.aspx'. Its Download buttons are ASP.NET postbacks, so there is no direct file URL; syllabus provenance and the syllabus resource point here.",
+   "hash": "044b01e85049"
   },
   "src/data.ts::TG_TET_INSERVICE_2026_II_EXAM": {
-   "text": "The whole record of the Special TG TET 2026-II for in-service teachers, read from the Department’s own documents: who may appear, the two papers and their pattern, the 78-topic syllabus, the dates, the fee, the application steps and practice form, the hall ticket, the scheduled result, the exam-day rules, FAQs and official links. It is an eligibility test, so it has no posts, vacancies or pay. Its library links T-SAT’s official TG TET 2026 playlists for every paper and subject, NIOS D.El.Ed material, DIKSHA Telangana and labelled coaching channels.",
+   "text": "The whole record of the Special TG TET 2026-II for in-service teachers, read from the Department’s own documents: who may appear, the two papers and their pattern, the 78-topic syllabus, the dates, the fee, the application steps and practice form, the hall ticket, the scheduled result, the exam-day rules, FAQs and official links (to this cycle’s own copy of the portal). It is an eligibility test, so it has no posts, vacancies or pay. Its library links T-SAT’s official TG TET 2026 playlists for every paper and subject, NIOS D.El.Ed material, DIKSHA Telangana and labelled coaching channels.",
    "tech": "Exam with examNature 'ELIGIBILITY_TEST', posts [], careerFields ['Teaching & Education'], one CBT stage (both papers' sections), patternTree (CBT → Paper-I / Paper-II → subjects), syllabus (78 topics) and syllabusTree (91 entries), 7 dates (ranges via displayWhen), admitCardEvents, resultDeclarations (SCHEDULED), applicationGuide with fee and simulator, examDayChecklist (9), eligibilityHighlights (5), officialLinks (7), 4 role-tagged resources. resources: + 33 entries (SCERT Telangana’s textbook PDFs were left out: the host dropped most connections when checked).",
-   "hash": "b4ba93a30ba9"
+   "hash": "05c1e5a66118"
   },
   "src/data.ts::TOPIC_CATALOG": {
    "text": "The master list of the 47 topics a candidate can ask the test builder for, with the words that recognise each one. 34 are in the SSC CGL syllabus; 13 (such as matrices, programming or law) are listed only so GovOS can say they are outside the syllabus. Some topics have a question maker; others can only use the existing question bank.",
@@ -1590,6 +1655,11 @@
    "text": "Six hand-written questions asking for the passive-voice version of an active sentence.",
    "tech": "CuratedItem[6] from [active, passive, wrong[3], rule] tuples, GovOS-authored citation. Served by genVoice.",
    "hash": "0e223396580c"
+  },
+  "src/data.ts::apReorgActSource": {
+   "text": "Builds the source record for the Act’s link: the Gazette of India Extraordinary of 1 March 2014, its opening words, and how and when the link was checked.",
+   "tech": "(id) => openResource(...) with publishedDate '2014-03-01', verifiedDate AP_REORG_ACT_CHECK, a verifiedBy naming the host and the Government of India Press, and the Act's title and long title as excerptText.",
+   "hash": "325de9bdbda9"
   },
   "src/data.ts::apg1": {
    "text": "Builds one Group-I citation: the page and clause of Notification No. 07/2026 and the exact words quoted from it, plus how it was read (text layer or page image).",
@@ -1992,9 +2062,9 @@
    "hash": "b27d0e0180b1"
   },
   "src/data.ts::apg1P_window": {
-   "text": "The citation behind one APPSC Group-I fact: Notification No. 07/2026, page 1, Para 1.1. Its Evidence button shows the Commission’s own words: “The applicants shall apply online through Commission’s Website https://psc.ap.gov.in from 06/10/2026 to 27/10/2026 up to 11:59 P.M.”",
-   "tech": "DataProvenance from apg1('prov-apg1-window', 1, …): OFFICIALLY_VERIFIED, FACT, authorityName APG1_AUTHORITY, URL APG1_NOTICE.url; read from the text of the PDF.",
-   "hash": "9e4d7a2c2297"
+   "text": "The citation behind one APPSC Group-I fact: Notification No. 07/2026, page 1, Para 1.1. Its Evidence button shows the Commission’s own words: “The applicants shall apply online through Commission’s Website https://psc.ap.gov.in from 06/10/2026 to 27/10/2026 up to 11:59 P.M.” It backs the opening date; the closing date it prints was later extended.",
+   "tech": "DataProvenance from apg1('prov-apg1-window', 1, …): OFFICIALLY_VERIFIED, FACT, authorityName APG1_AUTHORITY, URL APG1_NOTICE.url; read from the text of the PDF. The close date uses apg1P_extension, with the same words kept SUPERSEDED as apg1P_closeNotice.",
+   "hash": "8aab4478fcf0"
   },
   "src/data.ts::apg1P_women": {
    "text": "The citation behind one APPSC Group-I fact: Notification No. 07/2026, page 6, Para 4.2. Its Evidence button shows the Commission’s own words: “There shall be Reservation to Women horizontally to an extent of 33 1/3%”",
@@ -2005,6 +2075,11 @@
    "text": "Turns one row of the notification’s vacancy table (page 1) into a post: its name exactly as printed (so the Evidence quote contains it), its service, number of vacancies, age band and pay scale, cited to that row.",
    "tech": "(code, id, postName, department, vacancies, minAge, maxAge, pay, row, extra?) → PostRequirement: postName as printed + '(Post Code NN)', payLevel/payScale from the printed scale, classification 'Group-I Services', provenance apg1('prov-apg1-post-NN', 1, …, row); postConditions lead with the vacancies (PostRequirement has no vacancy field) then extra's; extra adds physical standards or a post's own ruleGroup (Post Code 04's branch rule).",
    "hash": "be5786e7ea93"
+  },
+  "src/data.ts::apg1Replaced": {
+   "text": "Joins a later APPSC statement on Group-I to the earlier one it replaced, so both stay visible in the Evidence panel — used where the web note of 27 October 2026 extended the notification’s last date.",
+   "tech": "(newer, older) → [newer with RECONCILED and supersedes [older as SUPERSEDED], older as SUPERSEDED with supersededBy newer]; gives apg1P_extension and apg1P_closeNotice.",
+   "hash": "fc81efc29693"
   },
   "src/data.ts::apg2": {
    "text": "Builds a citation into the detailed Notification No. 37/2026, the document that governs Group-II.",
@@ -4312,9 +4387,9 @@
    "hash": "e9b1652be15d"
   },
   "src/data.ts::sscDocument": {
-   "text": "Builds a source record for a quote from another SSC PDF (a later notice, the vacancy list, a result write-up), naming the document, its date, page and paragraph.",
-   "tech": "`(id, documentTitle, file, publishedDate, pageNumber, clauseNumber, excerptText) => DataProvenance` with officialUrl `SSC_BOARD + file`, verifiedDate `SSC_CHECK`, FACT / OFFICIALLY_VERIFIED. Used for the reopening, schedule, city, vacancy and cut-off documents.",
-   "hash": "6180881518b2"
+   "text": "Builds a source record for a quote from another SSC PDF (a later notice, the vacancy list, a result or answer-key write-up), naming the document, its date, page and paragraph, and the day GovOS read it.",
+   "tech": "`(id, documentTitle, file, publishedDate, pageNumber, clauseNumber, excerptText, readOn = SSC_CHECK) => DataProvenance` with officialUrl `SSC_BOARD + file`, verifiedDate `readOn`, FACT / OFFICIALLY_VERIFIED. Used for the reopening, schedule, city, vacancy, cut-off and Tier-I answer-key documents.",
+   "hash": "e9a76f8e4cb3"
   },
   "src/data.ts::sscGazetteProvenance": {
    "text": "The citation used by the SSC CGL study modules: paragraphs 13.9.2–13.9.3 on page 27 of SSC's notice, which say Tier-II Paper-I is for all posts and Paper-II only for Junior Statistical Officer candidates.",
@@ -4526,6 +4601,11 @@
    "tech": "`sscNotice('prov-ssc-si', 'Para 8.3', 16, ...)`.",
    "hash": "65c5ed5871d3"
   },
+  "src/data.ts::sscP_tier1_conducted_src": {
+   "text": "Source record from SSC’s notice of 4 November 2026 uploading the Tier-I response sheets and tentative answer keys, which says Tier-I was held from 30 September to 28 October 2026 — two days shorter than the schedule of 12 September announced.",
+   "tech": "`sscDocument('prov-ssc-tier1-conducted', ..., 'writeup_04112026.pdf', '2026-11-04', 1, 'Para 1', ..., '2026-12-05')`; newer side of `sscReplaced` against the 12.09.2026 schedule, producing `sscP_tier1_conducted` (date-tier1, corr-cgl-tier1-held) and the superseded `sscP_tier1_schedule`.",
+   "hash": "99993e59a914"
+  },
   "src/data.ts::sscP_tier1_schedule_src": {
    "text": "Source record from SSC's schedule notice of 12 September 2026: Tier-I runs from 30 September to 30 October 2026.",
    "tech": "`sscDocument('prov-ssc-tier1-schedule', ..., '2026-09-12', 1, 'Schedule table', ...)`; newer side of `sscReplaced` against `sscP_tier1_tentative_src`.",
@@ -4544,7 +4624,7 @@
   "src/data.ts::sscP_vacancy_list_src": {
    "text": "Source record from SSC's tentative vacancy list of 24 September 2026, quoting its printed total row ending in 10,731 vacancies.",
    "tech": "`sscDocument('prov-ssc-vacancy-list', ..., 'Tentative_vacancy_CGLE2026_24092026.pdf', '2026-09-24', 3, 'Printed total row of the table', ...)`; newer side of `sscReplaced` against `sscP_vacancy_notice_src`, producing `sscP_vacancy_list` (the `factEvidence.vacanciesTotal`).",
-   "hash": "226d8bc22ab9"
+   "hash": "e98ed35b9f8c"
   },
   "src/data.ts::sscP_vacancy_notice_src": {
    "text": "The notice's original vacancy estimate (about 12,256), later replaced by SSC's tentative vacancy list of 24 September 2026.",
