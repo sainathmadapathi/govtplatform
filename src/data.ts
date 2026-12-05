@@ -120,9 +120,9 @@ const sscNotice = (id: string, clauseNumber: string, pageNumber: number, excerpt
   verifiedBy: `GovOS verifier — quoted from the notice PDF on ${SSC_CHECK}`,
   taxonomyType, verificationLevel: 'OFFICIALLY_VERIFIED', excerptText, authorityName: 'Staff Selection Commission'
 });
-const sscDocument = (id: string, documentTitle: string, file: string, publishedDate: string, pageNumber: number, clauseNumber: string, excerptText: string): DataProvenance => ({
+const sscDocument = (id: string, documentTitle: string, file: string, publishedDate: string, pageNumber: number, clauseNumber: string, excerptText: string, readOn: string = SSC_CHECK): DataProvenance => ({
   id, documentTitle, officialUrl: SSC_BOARD + file, pageNumber, clauseNumber, publishedDate,
-  verifiedDate: SSC_CHECK, verifiedBy: `GovOS verifier — quoted from the PDF on ${SSC_CHECK}`,
+  verifiedDate: readOn, verifiedBy: `GovOS verifier — quoted from the PDF on ${readOn}`,
   taxonomyType: 'FACT', verificationLevel: 'OFFICIALLY_VERIFIED', excerptText, authorityName: 'Staff Selection Commission'
 });
 /** A later official statement that replaced an earlier one; both stay visible. */
@@ -164,7 +164,11 @@ const sscP_vacancy_list_src: DataProvenance = sscDocument('prov-ssc-vacancy-list
 const [sscP_reopen_window, sscP_close_notice] = sscReplaced(sscP_reopen_window_src, sscP_close_notice_src);
 const [sscP_reopen_fee, sscP_fee_notice] = sscReplaced(sscP_reopen_fee_src, sscP_fee_notice_src);
 const [sscP_reopen_correction, sscP_correction_notice] = sscReplaced(sscP_reopen_correction_src, sscP_correction_notice_src);
-const [sscP_tier1_schedule, sscP_tier1_tentative] = sscReplaced(sscP_tier1_schedule_src, sscP_tier1_tentative_src);
+const [sscP_tier1_schedule_src2, sscP_tier1_tentative] = sscReplaced(sscP_tier1_schedule_src, sscP_tier1_tentative_src);
+// SSC's write-up of 04.11.2026 (read 2026-12-05 from the notice-board API) says Tier-I ran to 28.10.2026, two days
+// short of the 30.10.2026 the schedule of 12.09.2026 announced. The schedule is kept, superseded.
+const sscP_tier1_conducted_src: DataProvenance = sscDocument('prov-ssc-tier1-conducted', 'SSC — Uploading of Tentative Answer Keys along with Candidates’ Response Sheet(s), CGL 2026 (Tier-I) (No. HQ-C11018/5/2026-C-1 (E-16368), 04.11.2026)', 'writeup_04112026.pdf', '2026-11-04', 1, 'Para 1', 'Tier-I of Combined Graduate Level Examination, 2026 was conducted by the Commission from 30.09.2026 to 28.10.2026 at different centres all over the country.', '2026-12-05');
+const [sscP_tier1_conducted, sscP_tier1_schedule] = sscReplaced(sscP_tier1_conducted_src, sscP_tier1_schedule_src2);
 const [sscP_vacancy_list] = sscReplaced(sscP_vacancy_list_src, sscP_vacancy_notice_src);
 /** SSC publishes no topic weightage. These figures are GovOS's own and their basis is not
  *  documented, so they are shown as unverified guidance, never as an official figure. */
@@ -963,19 +967,31 @@ export const SSC_CGL_EXAM: Exam = {
       isTentative: true,
       status: 'SUPERSEDED',
       displayWhen: 'August-September, 2026',
-      supersededBy: 'date-tier1',
+      supersededBy: 'date-tier1-scheduled',
       provenance: sscP_tier1_tentative
+    },
+    {
+      id: 'date-tier1-scheduled',
+      type: 'EXAM_TIER1',
+      label: 'Tier-I (Computer Based Examination) — as scheduled on 12.09.2026',
+      dateTimeStr: '2026-10-30 23:59:00',
+      timezone: 'IST',
+      isTentative: false,
+      status: 'SUPERSEDED',
+      displayWhen: '30-09-2026 to 30-10-2026',
+      supersededBy: 'date-tier1',
+      provenance: sscP_tier1_schedule
     },
     {
       id: 'date-tier1',
       type: 'EXAM_TIER1',
-      label: 'Tier-I (Computer Based Examination)',
-      dateTimeStr: '2026-10-30 23:59:00',
+      label: 'Tier-I (Computer Based Examination) — as held',
+      dateTimeStr: '2026-10-28 23:59:00',
       timezone: 'IST',
       isTentative: false,
       status: 'AVAILABLE',
-      displayWhen: '30-09-2026 to 30-10-2026',
-      provenance: sscP_tier1_schedule
+      displayWhen: '30-09-2026 to 28-10-2026',
+      provenance: sscP_tier1_conducted
     },
     {
       id: 'date-tier2',
@@ -2998,11 +3014,23 @@ provenance: sscNotice('prov-pattern-ssc-t2-p3', 'Para 13.9 — Scheme of Tier-II
       noticeNumber: 'F.No. HQ-EC033/7/2025-EC',
       publishedDate: '2026-09-12',
       effectiveDate: '2026-09-12',
-      summary: 'SSC will hold Tier-I (Computer Based Examination) from 30 September 2026 to 30 October 2026. The notice had given a tentative August–September 2026.',
+      summary: 'SSC will hold Tier-I (Computer Based Examination) from 30 September 2026 to 30 October 2026. The notice had given a tentative August–September 2026. Its end date was overtaken: SSC’s write-up of 04.11.2026 says Tier-I was held from 30.09.2026 to 28.10.2026.',
       pdfUrl: SSC_BOARD + 'Important%20Notice%202026_cgle_2026_12092026.pdf',
-      status: 'ACTIVE',
+      status: 'SUPERSEDED',
       diffSummary: 'Tier-I: August-September, 2026 (tentative) → 30.09.2026 to 30.10.2026.',
       provenance: sscP_tier1_schedule
+    },
+    {
+      id: 'corr-cgl-tier1-held',
+      title: 'Tier-I was held from 30.09.2026 to 28.10.2026',
+      noticeNumber: 'No. HQ-C11018/5/2026-C-1 (E-16368)',
+      publishedDate: '2026-11-04',
+      effectiveDate: '2026-11-04',
+      summary: 'SSC’s notice uploading the Tier-I response sheets and tentative answer keys (04.11.2026) opens: “Tier-I of Combined Graduate Level Examination, 2026 was conducted by the Commission from 30.09.2026 to 28.10.2026”. The schedule of 12.09.2026 had announced 30.09.2026 to 30.10.2026; SSC published no separate rescheduling notice for CGL on its notice board.',
+      pdfUrl: SSC_BOARD + 'writeup_04112026.pdf',
+      status: 'ACTIVE',
+      diffSummary: 'Tier-I: 30.09.2026 to 30.10.2026 (schedule of 12.09.2026) → held 30.09.2026 to 28.10.2026 (write-up of 04.11.2026).',
+      provenance: sscP_tier1_conducted
     },
     {
       id: 'corr-cgl-vacancy',
@@ -3677,7 +3705,7 @@ provenance: sscNotice('prov-pattern-ssc-t2-p3', 'Para 13.9 — Scheme of Tier-II
     officialPortalUrl: 'https://ssc.gov.in/',
     loginCredentialsRequired: ['The login to the Commission’s website (https://ssc.gov.in/)'],
     instructions: [
-      'Tier-I is scheduled from 30.09.2026 to 30.10.2026 (SSC Important Notice, 12.09.2026).',
+      'Tier-I was held from 30.09.2026 to 28.10.2026 (SSC notice of 04.11.2026); the schedule of 12.09.2026 had said 30.10.2026.',
       'Your examination city is shown after logging in through the designated login module on https://ssc.gov.in/ (SSC notice, 21.09.2026, para 1).',
       'The Admission Certificate will tentatively be available for download 2/3 days before your own examination date, through the same login (para 2).',
       'Candidates using an own scribe had to map the scribe’s OTR by 24.09.2026 (11:00 P.M.) for a Scribe Entry Pass (para 6).'
@@ -3698,7 +3726,7 @@ provenance: sscNotice('prov-pattern-ssc-t2-p3', 'Para 13.9 — Scheme of Tier-II
       releasedAt: '2026-09-21',
       releasePrecision: 'DAY',
       releaseNote: 'The date of SSC’s notice saying the city details can be viewed; each candidate sees their own city through the login.',
-      examDateNote: 'Tier-I is scheduled from 30.09.2026 to 30.10.2026 (SSC Important Notice, 12.09.2026)',
+      examDateNote: 'Tier-I was held from 30.09.2026 to 28.10.2026 (SSC notice of 04.11.2026)',
       portalUrl: 'https://ssc.gov.in/',
       portalNote: 'the Commission’s website; the city is shown through its designated login module, not published as a file',
       credentials: ['The designated login module on the Commission’s website, https://ssc.gov.in/ (SSC notice of 21.09.2026)'],
@@ -3713,7 +3741,7 @@ provenance: sscNotice('prov-pattern-ssc-t2-p3', 'Para 13.9 — Scheme of Tier-II
       cycle: '2026',
       stageLabel: 'Tier-I',
       releaseRule: 'tentatively available for download two/three (02/03) days before the candidate’s own date of examination',
-      examDateNote: 'Tier-I is scheduled from 30.09.2026 to 30.10.2026 (SSC Important Notice, 12.09.2026)',
+      examDateNote: 'Tier-I was held from 30.09.2026 to 28.10.2026 (SSC notice of 04.11.2026)',
       portalUrl: 'https://ssc.gov.in/',
       portalNote: 'the Commission’s website; the certificate is served through its designated login module, not published as a file',
       credentials: ['The designated login module on the Commission’s website, https://ssc.gov.in/ (SSC notice of 21.09.2026)'],
@@ -3755,7 +3783,8 @@ provenance: sscNotice('prov-pattern-ssc-t2-p3', 'Para 13.9 — Scheme of Tier-II
     { title: 'Staff Selection Commission', url: 'https://ssc.gov.in', note: 'The Commission’s website. Applications, the exam city and the Admission Certificate are served through its login.' },
     { title: 'Notice of Examination — CGL 2026 (PDF, 21.05.2026)', url: SSC_NOTICE_URL, note: 'The notice every rule on this page is read from.', provenance: sscP_notified },
     { title: 'Re-opening of the application window (PDF, 23.06.2026)', url: SSC_BOARD + 'CGLE_Reopen_23062026.pdf', note: 'Closing date 25.06.2026, fee 26.06.2026, correction window 01-03.07.2026.', provenance: sscP_reopen_window },
-    { title: 'Schedule of Tier-I (PDF, 12.09.2026)', url: SSC_BOARD + 'Important%20Notice%202026_cgle_2026_12092026.pdf', note: 'Tier-I from 30.09.2026 to 30.10.2026.', provenance: sscP_tier1_schedule },
+    { title: 'Schedule of Tier-I (PDF, 12.09.2026)', url: SSC_BOARD + 'Important%20Notice%202026_cgle_2026_12092026.pdf', note: 'Tier-I from 30.09.2026 to 30.10.2026, as scheduled; it was held to 28.10.2026 (notice of 04.11.2026).', provenance: sscP_tier1_schedule },
+    { title: 'Tier-I response sheets and tentative answer keys (PDF, 04.11.2026)', url: SSC_BOARD + 'writeup_04112026.pdf', note: 'Says Tier-I was held from 30.09.2026 to 28.10.2026.', provenance: sscP_tier1_conducted },
     { title: 'Exam city and Admission Certificate (PDF, 21.09.2026)', url: SSC_BOARD + 'cgle_2026_city_live_21092026.pdf', note: 'How the city slip and Admission Certificate are served.', provenance: sscP_city },
     { title: 'Tentative vacancies as on 24.09.2026 (PDF)', url: SSC_BOARD + 'Tentative_vacancy_CGLE2026_24092026.pdf', note: '10,731 tentative vacancies, post- and category-wise.', provenance: sscP_vacancy_list },
     { title: 'NCBC Central OBC List', url: 'https://ncbc.nic.in', note: 'ncbc.nic.in (Central OBC caste verification)' },
@@ -19452,6 +19481,21 @@ export const IBPS_PO_EXAM: Exam = {
 // APPSC GROUP-I & GROUP-II SERVICES (STATE CIVIL SERVICES) 2026
 // ============================================================================
 
+// The Andhra Pradesh Reorganisation Act, 2014, linked from both APPSC libraries. MHA's copy
+// (mha.gov.in/sites/default/files/2022-08/APRegACT2014_0[1].pdf) returned 404 on 2026-12-04 and 2026-12-05, and was not
+// found under MHA's rebuilt /files/ store; India Code (indiacode.nic.in/bitstream/123456789/2123/1/A2014-6.pdf) answered
+// HTTP 504 on every try on 2026-12-05. This copy opened (HTTP 200, application/pdf): the Gazette of India Extraordinary
+// of 1 March 2014 itself, 71 pages, ending "PRINTED BY THE GENERAL MANAGER, GOVERNMENT OF INDIA PRESS".
+const AP_REORG_ACT_URL = 'https://eprocurement.telangana.gov.in/downloads/re-organization-act.pdf';
+const AP_REORG_ACT_CHECK = '2026-12-05';
+const apReorgActSource = (id: string): DataProvenance => ({
+  ...openResource(id, 'The Andhra Pradesh Reorganisation Act, 2014 (No. 6 of 2014)', AP_REORG_ACT_URL, 'Government of India (Gazette of India Extraordinary)'),
+  publishedDate: '2014-03-01',
+  verifiedDate: AP_REORG_ACT_CHECK,
+  verifiedBy: `GovOS link check — HTTP 200 (application/pdf) from ${AP_REORG_ACT_URL} on ${AP_REORG_ACT_CHECK}; the file is the Gazette of India Extraordinary, Part II, Section 1, of 1 March 2014, printed by the Government of India Press, served by the Government of Telangana’s e-Procurement portal`,
+  excerptText: 'THE ANDHRA PRADESH REORGANISATION ACT, 2014 NO. 6 OF 2014 [1st March, 2014.] An Act to provide for the reorganisation of the existing State of Andhra Pradesh and for matters connected therewith.'
+});
+
 // ---------------------------------------------------------------------------------------------
 // APPSC Group-I Services — Notification No. 07/2026, dated 06/10/2026, read on 2026-10-07 from the
 // Commission's own PDF (66 pp., text layer; the fee amounts, which the text layer drops, were read
@@ -19466,6 +19510,14 @@ const APG1_NOTICE = {
   title: 'APPSC Notification No. 07/2026, dated 06/10/2026 — Direct Recruitment to Group-I Services (General/Limited Recruitment)',
   url: 'https://psc.ap.gov.in/Documents/NotificationDocuments/Group_I_07_2026.pdf',
   published: '2026-10-06'
+} as const;
+/** The Commission's web note extending the last date (one page, text layer), read on 2026-12-05 from the
+ *  "ATTENTION:" list at portal-psc.ap.gov.in, where it is dated "Published on 27/10/2026". */
+const APG1_EXTENSION = {
+  title: 'APPSC Web Note dated 27/10/2026 — Extension of Last Date for the Submission of Online Applications for Direct Recruitment to Various Recruitment Notifications (07/2026, 08/2026, 19/2026, 25/2026, 26/2026)',
+  url: 'https://psc.ap.gov.in/Documents/NotificationDocuments/Extension_Webnote_27102026.pdf',
+  published: '2026-10-27',
+  read: '2026-12-05'
 } as const;
 const APG1_SCREENING = 'Screening Test';
 const APG1_MAINS = 'Main Examination';
@@ -19482,6 +19534,21 @@ const apg1 = (id: string, pageNumber: number, clauseNumber: string, excerptText:
 const apg1P_notice = apg1('prov-apg1-notice', 1, 'Title', 'NOTIFICATION NO. 07/2026, DATED: 06/10/2026 DIRECT RECRUITMENT TO GROUP – I SERVICES (GENERAL/LIMITED RECRUITMENT)');
 const apg1P_window = apg1('prov-apg1-window', 1, 'Para 1.1',
   'The applicants shall apply online through Commission’s Website https://psc.ap.gov.in from 06/10/2026 to 27/10/2026 up to 11:59 P.M.');
+/** A later APPSC statement that replaced an earlier one; both stay visible in the Evidence panel. */
+const apg1Replaced = (newer: DataProvenance, older: DataProvenance): [DataProvenance, DataProvenance] => [
+  { ...newer, evidenceType: 'RECONCILED', supersedes: [{ ...older, verificationLevel: 'SUPERSEDED', evidenceType: 'RECONCILED' }] },
+  { ...older, verificationLevel: 'SUPERSEDED', evidenceType: 'RECONCILED', supersededBy: { ...newer, evidenceType: 'RECONCILED' } }
+];
+const [apg1P_extension, apg1P_closeNotice] = apg1Replaced(
+  {
+    id: 'prov-apg1-extension', documentTitle: APG1_EXTENSION.title, officialUrl: APG1_EXTENSION.url, pageNumber: 1, clauseNumber: 'Web Note',
+    publishedDate: APG1_EXTENSION.published, verifiedDate: APG1_EXTENSION.read,
+    verifiedBy: `GovOS verifier — read from the text of the Commission’s PDF on ${APG1_EXTENSION.read}`,
+    taxonomyType: 'FACT', verificationLevel: 'OFFICIALLY_VERIFIED', authorityName: APG1_AUTHORITY,
+    excerptText: 'the Commission has decided to extend the last date for submission of online applications for the following Notifications till 09.11.2026 upto 11.59 PM. … 1 07/2026 Dt:06/10/2026 Group-I Services … It may be noted that there will be no change in the Screening Test / Preliminary test date for Group-I Services ( Notf No.07/2026).'
+  },
+  apg1('prov-apg1-close-notice', 1, 'Para 1.1',
+    'The applicants shall apply online through Commission’s Website https://psc.ap.gov.in from 06/10/2026 to 27/10/2026 up to 11:59 P.M.'));
 const apg1P_total = apg1('prov-apg1-total', 1, 'Para 1.2 — table of vacancies',
   '13 Divisional Development Officer in A.P. Panchayat Raj Service. 35 18-44 65,360- 1,54,980 TOTAL 166');
 const apg1P_otpr = apg1('prov-apg1-otpr', 2, 'Para 1.4',
@@ -19925,7 +19992,7 @@ export const APPSC_GROUP1_EXAM: Exam = {
   isGoldenJourney: false,
   isDemoData: false,
   overviewDescription:
-    'The Andhra Pradesh Public Service Commission’s direct recruitment to Group-I Services under Notification No. 07/2026 (06/10/2026): 166 vacancies in 13 posts — Deputy Collector, Assistant Commissioner of State Tax, DSP (Civil) and DSP (Communications), District Educational Officer, Regional Transport Officer, District Tribal Welfare Officer, Deputy Registrar, Municipal Commissioner Grade-II, Assistant Treasury / Accounts Officer, District Employment Officer, Assistant Audit Officer and Divisional Development Officer. Selection is in three steps: an objective, OMR-based Screening Test of two papers (held on 24/01/2027) that only shortlists 50 candidates per vacancy; a descriptive Main examination of five papers counted for merit plus qualifying Telugu and English papers; and an interview. Applications are online at psc.ap.gov.in from 06/10/2026 to 27/10/2026, 11:59 PM, through the One Time Profile Registration (OTPR).',
+    'The Andhra Pradesh Public Service Commission’s direct recruitment to Group-I Services under Notification No. 07/2026 (06/10/2026): 166 vacancies in 13 posts — Deputy Collector, Assistant Commissioner of State Tax, DSP (Civil) and DSP (Communications), District Educational Officer, Regional Transport Officer, District Tribal Welfare Officer, Deputy Registrar, Municipal Commissioner Grade-II, Assistant Treasury / Accounts Officer, District Employment Officer, Assistant Audit Officer and Divisional Development Officer. Selection is in three steps: an objective, OMR-based Screening Test of two papers (held on 24/01/2027) that only shortlists 50 candidates per vacancy; a descriptive Main examination of five papers counted for merit plus qualifying Telugu and English papers; and an interview. Applications were online at psc.ap.gov.in from 06/10/2026 to 09.11.2026, 11:59 PM (the notification said 27/10/2026; the Commission extended it that day), through the One Time Profile Registration (OTPR).',
   vacanciesTotal: '166 (5 of them carried forward)',
   factEvidence: { vacanciesTotal: apg1P_total, crucialEligibilityDate: apg1P_age },
   ageRelaxations: [
@@ -19981,7 +20048,8 @@ export const APPSC_GROUP1_EXAM: Exam = {
   dates: [
     { id: 'date-appsc1-notif', type: 'NOTIFICATION', label: 'Notification No. 07/2026 published', dateTimeStr: '2026-10-06 00:00:00', timezone: 'Asia/Kolkata (IST)', isTentative: false, status: 'AVAILABLE', provenance: apg1P_notice, displayWhen: '06/10/2026' },
     { id: 'date-appsc1-app-open', type: 'APPLICATION_OPEN', label: 'Online applications open at psc.ap.gov.in', dateTimeStr: '2026-10-06 00:00:00', timezone: 'Asia/Kolkata (IST)', isTentative: false, status: 'AVAILABLE', provenance: apg1P_window, displayWhen: '06/10/2026' },
-    { id: 'date-appsc1-app-close', type: 'APPLICATION_CLOSE', label: 'Last date to apply online (up to 11:59 PM)', dateTimeStr: '2026-10-27 23:59:00', timezone: 'Asia/Kolkata (IST)', isTentative: false, status: 'AVAILABLE', provenance: apg1P_window },
+    { id: 'date-appsc1-app-close-orig', type: 'APPLICATION_CLOSE', label: 'Last date in the notification (superseded by the extension of 27/10/2026)', dateTimeStr: '2026-10-27 23:59:00', timezone: 'Asia/Kolkata (IST)', isTentative: false, status: 'SUPERSEDED', supersededBy: 'date-appsc1-app-close', provenance: apg1P_closeNotice },
+    { id: 'date-appsc1-app-close', type: 'APPLICATION_CLOSE', label: 'Last date to apply online, as extended (up to 11:59 PM)', dateTimeStr: '2026-11-09 23:59:00', timezone: 'Asia/Kolkata (IST)', isTentative: false, status: 'AVAILABLE', provenance: apg1P_extension },
     { id: 'date-appsc1-corrections', type: 'CORRECTION_WINDOW', label: 'Application corrections, ₹100 each — up to 7 days from the last date (not name, fee or age relaxation)', dateTimeStr: '2026-11-03 23:59:00', timezone: 'Asia/Kolkata (IST)', isTentative: true, status: 'AVAILABLE', provenance: apg1P_correction, displayWhen: 'Up to 7 days from the last date of applications' },
     { id: 'date-appsc1-screening', type: 'EXAM_TIER1', label: 'Screening Test (Objective Type, OMR) — Paper-I and Paper-II', dateTimeStr: '2027-01-24 00:00:00', timezone: 'Asia/Kolkata (IST)', isTentative: false, status: 'AVAILABLE', provenance: apg1P_dates, stageLabel: APG1_SCREENING }
   ],
@@ -20129,7 +20197,20 @@ export const APPSC_GROUP1_EXAM: Exam = {
   syllabus: APG1_SYLLABUS_TOPICS,
   syllabusTree: APG1_SYLLABUS_TREE,
   practiceQuestions: [],
-  corrigendums: [],
+  corrigendums: [
+    {
+      id: 'corr-appsc1-extension',
+      title: 'Last date to apply extended to 09.11.2026',
+      noticeNumber: 'APPSC Web Note dated 27/10/2026 (Notifications 07/2026, 08/2026, 19/2026, 25/2026 and 26/2026)',
+      publishedDate: '2026-10-27',
+      effectiveDate: '2026-10-27',
+      summary: 'On the day applications were due to close, APPSC extended the last date for Notification No. 07/2026 (Group-I Services), with four other notifications, “till 09.11.2026 upto 11.59 PM”, “In view of requests received from the aspirants”. The web note says the Screening Test date for Group-I does not change, and that there will be no further extension. The notification ties the BC Non-Creamy Layer and EWS certificates (paras 4.9–4.10) and the 7-day correction window (para 8, STEP-V) to the closing date.',
+      pdfUrl: APG1_EXTENSION.url,
+      status: 'ACTIVE',
+      diffSummary: 'Last date to apply: 27/10/2026, 11:59 PM (para 1.1) → 09.11.2026, 11.59 PM. Screening Test 24/01/2027: unchanged.',
+      provenance: apg1P_extension
+    }
+  ],
   cutoffsHistory: [],
   resources: [
     {
@@ -20149,7 +20230,7 @@ export const APPSC_GROUP1_EXAM: Exam = {
       id: 'res-appsc-g1-01', title: 'Notification No. 07/2026, Dated 06/10/2026 - Direct Recruitment to Group-I Services (General/Limited Recruitment), incl. Annexure-II Scheme and Syllabus', subject: 'Official Gazette',
       author: 'Andhra Pradesh Public Service Commission, Vijayawada', type: 'OFFICIAL_PDF', resourceFormat: 'DIRECT_PDF', role: 'NOTIFICATION',
       url: 'https://psc.ap.gov.in/Documents/NotificationDocuments/Group_I_07_2026.pdf', directPdfUrl: 'https://psc.ap.gov.in/Documents/NotificationDocuments/Group_I_07_2026.pdf',
-      description: 'Published openly by Andhra Pradesh Public Service Commission, Vijayawada. The notification for Group-I Services, 2026: applications from 06/10/2026 to 27/10/2026, the Screening Test on 24/01/2027 (para 1.7), and in Annexure-II the scheme of examination (p.26) and the syllabus of the Screening Test (pp.27–30) and the Main Examination (pp.31–39). GovOS has not yet re-read the Group-I record from it. GovOS links to the publisher’s own copy and stores nothing.',
+      description: 'Published openly by Andhra Pradesh Public Service Commission, Vijayawada. The notification for Group-I Services, 2026: applications from 06/10/2026 to 27/10/2026 (extended to 09.11.2026 by the Commission’s web note of 27/10/2026), the Screening Test on 24/01/2027 (para 1.7), and in Annexure-II the scheme of examination (p.26) and the syllabus of the Screening Test (pp.27–30) and the Main Examination (pp.31–39). GovOS has not yet re-read the Group-I record from it. GovOS links to the publisher’s own copy and stores nothing.',
       recommendedFor: 'The 2026 notification: dates, the scheme of examination and the syllabus.',
       officialTag: 'OFFICIAL PDF',
       linkVerifiedDate: RESOURCE_CHECK,
@@ -20286,14 +20367,14 @@ export const APPSC_GROUP1_EXAM: Exam = {
       provenance: openResource('prov-res-appsc-g1-23', 'The Constitution of India (official full text, PDF)', 'https://www.legislative.gov.in/static/uploads/2025/07/c9fe9c9b6840524844316f74bb1c556c.pdf', 'Legislative Department, Ministry of Law & Justice, Government of India')
     },
     {
-      id: 'res-appsc-g1-24', title: 'The Andhra Pradesh Reorganisation Act, 2014 (No. 6 of 2014)', subject: 'Polity & Governance',
-      author: 'Ministry of Home Affairs, Government of India', type: 'OFFICIAL_PDF', resourceFormat: 'DIRECT_PDF', role: 'STUDY_MATERIAL',
-      url: 'https://www.mha.gov.in/sites/default/files/2022-08/APRegACT2014_0%5B1%5D.pdf', directPdfUrl: 'https://www.mha.gov.in/sites/default/files/2022-08/APRegACT2014_0%5B1%5D.pdf',
-      description: 'Published openly by Ministry of Home Affairs, Government of India. Useful for: G-I Mains Papers II-IV; G-II Mains Paper-I Section A and Paper-II Section A. GovOS links to the publisher’s own copy and stores nothing.',
+      id: 'res-appsc-g1-24', title: 'The Andhra Pradesh Reorganisation Act, 2014 (No. 6 of 2014) — Gazette of India Extraordinary, 1 March 2014', subject: 'Polity & Governance',
+      author: 'Government of India (Gazette of India Extraordinary); copy hosted by the Government of Telangana', type: 'OFFICIAL_PDF', resourceFormat: 'DIRECT_PDF', role: 'STUDY_MATERIAL',
+      url: AP_REORG_ACT_URL, directPdfUrl: AP_REORG_ACT_URL,
+      description: 'The Act as printed in the Gazette of India Extraordinary, Part II, Section 1, on 1 March 2014 (71 pages, printed by the Government of India Press), served by the Government of Telangana’s e-Procurement portal. The Ministry of Home Affairs’ copy has been removed (404 since 2026-12-04) and India Code’s copy did not open from GovOS’s network when checked (HTTP 504). This is the Act as enacted, without its 2014 and 2015 amendments. Useful for: G-I Mains Papers II-IV; G-II Mains Paper-I Section A and Paper-II Section A. GovOS links to this copy and stores nothing.',
       recommendedFor: 'G-I Mains Papers II-IV; G-II Mains Paper-I Section A and Paper-II Section A',
-      officialTag: 'OFFICIAL PDF',
-      linkVerifiedDate: RESOURCE_CHECK,
-      provenance: openResource('prov-res-appsc-g1-24', 'The Andhra Pradesh Reorganisation Act, 2014 (No. 6 of 2014)', 'https://www.mha.gov.in/sites/default/files/2022-08/APRegACT2014_0%5B1%5D.pdf', 'Ministry of Home Affairs, Government of India')
+      officialTag: 'OFFICIAL GAZETTE PDF',
+      linkVerifiedDate: AP_REORG_ACT_CHECK,
+      provenance: apReorgActSource('prov-res-appsc-g1-24')
     },
     {
       id: 'res-appsc-g1-25', title: 'NCERT-DIKSHA (NCERT textbooks)', subject: 'Foundation Textbooks & Open Courses',
@@ -20492,7 +20573,7 @@ export const APPSC_GROUP1_EXAM: Exam = {
       answer: 'Papers I–V in English, Telugu or Urdu, chosen online before the Main examination. All five must be written in that one medium; writing part of a paper, or a different paper, in another language makes the candidature invalid.',
       officialClause: 'Para 12.9, p.15', provenance: apg1P_medium },
     { id: 'faq-appsc1-09', question: 'Can I correct my application after submitting it?',
-      answer: 'Yes, for up to 7 days from the last date (27/10/2026), at ₹100 a correction, in the form itself. Fields that affect your name, the fee or the age relaxation cannot be corrected, and nothing can be changed after that window. Details used for the fee and age relaxation are frozen once you pay.',
+      answer: 'Yes, for up to 7 days from the last date of applications (09.11.2026, as extended by the Commission’s web note of 27/10/2026), at ₹100 a correction, in the form itself. Fields that affect your name, the fee or the age relaxation cannot be corrected, and nothing can be changed after that window. Details used for the fee and age relaxation are frozen once you pay.',
       officialClause: 'Para 8, STEP-V and Note B, p.12', provenance: apg1P_correction },
     { id: 'faq-appsc1-10', question: 'When and where is the examination?',
       answer: 'The Screening Test is on 24/01/2027, in the district centres (you give three preferences; the Commission may allot any centre). The Main examination’s dates will be announced later; it is held only at Visakhapatnam, Vijayawada, Tirupati and Ananthapuramu, and the centre you choose is final.',
@@ -20591,16 +20672,16 @@ export const APPSC_GROUP1_EXAM: Exam = {
     },
     certificateRules: [
       { category: 'OBC_NCL', title: 'Non-Creamy Layer certificate (Backward Classes)', issuingAuthority: ['Tahsildar'], financialYearValidity: 'Issued after the completion of FY 2025-26',
-        crucialDate: 'Issued on or after 01/04/2026 and not later than the last date of the application (27/10/2026)', officialAnnexure: 'Para 4.9, p.7',
+        crucialDate: 'Issued on or after 01/04/2026 and not later than the closing date of the application (09.11.2026, as extended by the web note of 27/10/2026)', officialAnnexure: 'Para 4.9, p.7',
         keyConditions: ['Produced at verification; without it on that day, the BC reservation is lost.', 'BCs of other States are not entitled to reservation (para 4.12).'] },
       { category: 'EWS', title: 'EWS certificate', issuingAuthority: ['Revenue Authority in the rank of Tahsildar'], financialYearValidity: 'Income for FY 2025-26; gross annual family income below ₹8.00 lakh',
-        crucialDate: 'Issued in digital format on or after 01/04/2026 and not later than the last date of the application (27/10/2026)', officialAnnexure: 'Para 4.10, p.7',
+        crucialDate: 'Issued in digital format on or after 01/04/2026 and not later than the closing date of the application (09.11.2026, as extended by the web note of 27/10/2026)', officialAnnexure: 'Para 4.10, p.7',
         keyConditions: ['Only those not covered by the SC, ST and BC reservations.', 'Produced at certificate verification.', 'EWS candidates of other States are not entitled to reservation (para 4.12).'] }
     ],
     rejectionPitfalls: [
       { pitfall: 'Clicking only “Save”', consequence: 'The application is not submitted and is treated as incomplete.', prevention: 'Click “Save & Submit” and complete the payment.' },
       { pitfall: 'A relevant column left blank, or incorrect details', consequence: 'Summarily rejected — even at the final stage — and a false declaration can debar you for up to five years.', prevention: 'Check every field against your certificates before Save & Submit.' },
-      { pitfall: 'A BC Non-Creamy Layer or EWS certificate dated before 01/04/2026 or after the last date', consequence: 'The reservation is not given.', prevention: 'Get it from the Tahsildar between 01/04/2026 and 27/10/2026.' },
+      { pitfall: 'A BC Non-Creamy Layer or EWS certificate dated before 01/04/2026 or after the last date', consequence: 'The reservation is not given.', prevention: 'Get it from the Tahsildar between 01/04/2026 and the closing date, 09.11.2026 (as extended).' },
       { pitfall: 'Booklet Series not bubbled, or bubbled wrongly, on the OMR sheet', consequence: 'The answer sheet is invalidated, with no reconsideration.', prevention: 'Bubble the Booklet Series with a blue or black ball-point pen, and use no whitener or eraser.' },
       { pitfall: 'Absent from any paper of the Screening Test or the Mains', consequence: 'Disqualification.', prevention: 'Sit every paper.' }
     ],
@@ -20608,8 +20689,8 @@ export const APPSC_GROUP1_EXAM: Exam = {
       { id: 'doc-appsc1-photo', name: 'Scanned photograph', required: true, specifications: ['JPG', 'Your own recent colour photograph'], provenance: apg1P_photo },
       { id: 'doc-appsc1-signature', name: 'Scanned signature', required: true, specifications: ['JPG'], provenance: apg1P_photo },
       { id: 'doc-appsc1-community', name: 'Community, Nativity and Date of Birth Certificate (SC / ST / BC / EWS)', required: false, specifications: ['Revenue authority not below the rank of Tahsildar', 'Format on the Commission’s website (A.8.1)'], provenance: apg1P_formats },
-      { id: 'doc-appsc1-ncl', name: 'Non-Creamy Layer certificate (BC)', required: false, specifications: ['Tahsildar', 'Issued 01/04/2026 – 27/10/2026'], provenance: apg1P_bcNcl },
-      { id: 'doc-appsc1-ews', name: 'EWS certificate', required: false, specifications: ['Tahsildar, digital format', 'Income for FY 2025-26', 'Issued 01/04/2026 – 27/10/2026'], provenance: apg1P_ews },
+      { id: 'doc-appsc1-ncl', name: 'Non-Creamy Layer certificate (BC)', required: false, specifications: ['Tahsildar', 'Issued 01/04/2026 – 09.11.2026 (the extended closing date)'], provenance: apg1P_bcNcl },
+      { id: 'doc-appsc1-ews', name: 'EWS certificate', required: false, specifications: ['Tahsildar, digital format', 'Income for FY 2025-26', 'Issued 01/04/2026 – 09.11.2026 (the extended closing date)'], provenance: apg1P_ews },
       { id: 'doc-appsc1-study', name: 'School Study Certificates (Class I–VII) or a Residence Certificate (local status)', required: false, specifications: ['Study certificates are compulsory if you studied in a school up to Class VII', 'Residence certificate from an officer not below a Mandal Revenue Officer'], provenance: apg1P_localDef },
       { id: 'doc-appsc1-unemployed', name: 'Declaration by the Un-Employed (examination-fee exemption)', required: false, specifications: ['Format on the Commission’s website (A.8.2)'], provenance: apg1P_formats },
       { id: 'doc-appsc1-disability', name: 'Disability certificate (PBD), and for a scribe the certificate of the percentage of disability', required: false, specifications: ['At least 40% disability, certified by a medical authority'], provenance: apg1P_scribe }
@@ -20653,7 +20734,8 @@ export const APPSC_GROUP1_EXAM: Exam = {
   ],
   officialLinks: [
     { title: 'Andhra Pradesh Public Service Commission', url: APG1_SITE, note: 'OTPR, the online application, Hall Tickets, answer keys, results and every notice; the notification says to visit it regularly.', provenance: apg1P_otpr },
-    { title: 'Notification No. 07/2026 — Group-I Services (PDF, 66 pages)', url: APG1_NOTICE.url, note: 'Posts, vacancies, eligibility, fee, how to apply, the scheme and syllabus (Annexure-II), instructions (Annexure-III), the caste lists and physical standards.', provenance: apg1P_notice }
+    { title: 'Notification No. 07/2026 — Group-I Services (PDF, 66 pages)', url: APG1_NOTICE.url, note: 'Posts, vacancies, eligibility, fee, how to apply, the scheme and syllabus (Annexure-II), instructions (Annexure-III), the caste lists and physical standards.', provenance: apg1P_notice },
+    { title: 'Web note of 27/10/2026 — last date extended (PDF)', url: APG1_EXTENSION.url, note: 'The last date to apply extended to 09.11.2026, 11.59 PM; the Screening Test date unchanged; no further extension.', provenance: apg1P_extension }
   ],
   syllabusSourceNote: 'Annexure-II of APPSC Notification No. 07/2026 — Scheme and Syllabus for Group-I Services: the Screening Test’s two papers and the Main examination’s two qualifying language papers and Papers I–V (pp. 26–39)'
 };
@@ -21737,14 +21819,14 @@ export const APPSC_GROUP2_EXAM: Exam = {
       provenance: openResource('prov-res-appsc-g2-23', 'The Constitution of India (official full text, PDF)', 'https://www.legislative.gov.in/static/uploads/2025/07/c9fe9c9b6840524844316f74bb1c556c.pdf', 'Legislative Department, Ministry of Law & Justice, Government of India')
     },
     {
-      id: 'res-appsc-g2-24', title: 'The Andhra Pradesh Reorganisation Act, 2014 (No. 6 of 2014)', subject: 'Polity & Governance',
-      author: 'Ministry of Home Affairs, Government of India', type: 'OFFICIAL_PDF', resourceFormat: 'DIRECT_PDF', role: 'STUDY_MATERIAL',
-      url: 'https://www.mha.gov.in/sites/default/files/2022-08/APRegACT2014_0%5B1%5D.pdf', directPdfUrl: 'https://www.mha.gov.in/sites/default/files/2022-08/APRegACT2014_0%5B1%5D.pdf',
-      description: 'Published openly by Ministry of Home Affairs, Government of India. Useful for: G-I Mains Papers II-IV; G-II Mains Paper-I Section A and Paper-II Section A. GovOS links to the publisher’s own copy and stores nothing.',
+      id: 'res-appsc-g2-24', title: 'The Andhra Pradesh Reorganisation Act, 2014 (No. 6 of 2014) — Gazette of India Extraordinary, 1 March 2014', subject: 'Polity & Governance',
+      author: 'Government of India (Gazette of India Extraordinary); copy hosted by the Government of Telangana', type: 'OFFICIAL_PDF', resourceFormat: 'DIRECT_PDF', role: 'STUDY_MATERIAL',
+      url: AP_REORG_ACT_URL, directPdfUrl: AP_REORG_ACT_URL,
+      description: 'The Act as printed in the Gazette of India Extraordinary, Part II, Section 1, on 1 March 2014 (71 pages, printed by the Government of India Press), served by the Government of Telangana’s e-Procurement portal. The Ministry of Home Affairs’ copy has been removed (404 since 2026-12-04) and India Code’s copy did not open from GovOS’s network when checked (HTTP 504). This is the Act as enacted, without its 2014 and 2015 amendments. Useful for: G-I Mains Papers II-IV; G-II Mains Paper-I Section A and Paper-II Section A. GovOS links to this copy and stores nothing.',
       recommendedFor: 'G-I Mains Papers II-IV; G-II Mains Paper-I Section A and Paper-II Section A',
-      officialTag: 'OFFICIAL PDF',
-      linkVerifiedDate: RESOURCE_CHECK,
-      provenance: openResource('prov-res-appsc-g2-24', 'The Andhra Pradesh Reorganisation Act, 2014 (No. 6 of 2014)', 'https://www.mha.gov.in/sites/default/files/2022-08/APRegACT2014_0%5B1%5D.pdf', 'Ministry of Home Affairs, Government of India')
+      officialTag: 'OFFICIAL GAZETTE PDF',
+      linkVerifiedDate: AP_REORG_ACT_CHECK,
+      provenance: apReorgActSource('prov-res-appsc-g2-24')
     },
     {
       id: 'res-appsc-g2-25', title: 'NCERT-DIKSHA (NCERT textbooks)', subject: 'Foundation Textbooks & Open Courses',
@@ -22207,14 +22289,22 @@ export const LIVE_NOTICE_BOARDS: Readonly<Record<string, LiveNoticeBoard>> = {
 const TGTET_EXAM_ID = 'exam-tgtet-inservice-2026-ii';
 const TGTET_AUTHORITY = 'Department of School Education, Government of Telangana';
 const TGTET_CHECK = '2026-10-06';
+// By 2026-12-05 the portal's root served the next cycle (TGTET January 2027) and the three PDFs below were 404 at
+// /Documents/. The Department keeps this cycle's own copy of the portal under /TGTET-In-Service-II/: the same three
+// files (5, 15 and 1 pages, dated 01.10.2026 in their metadata; the quoted pages re-read from their images) and the
+// same syllabus page, whose fifteen Download buttons serve the "Special TGTET- In-service Teachers -2026-II" files.
+// The root's syllabus page now serves the January 2027 files, so it is no longer a source for this exam.
 const TGTET_DOCS = 'https://tgtet.aptonline.in/Documents/';
 const TGTET_PORTAL = 'https://tgtet.aptonline.in/UI/HomePage/HomePage.aspx';
-const TGTET_SYLLABUS_PAGE = 'https://tgtet.aptonline.in/UI/HomePage/Syllabus.aspx';
+const TGTET_CYCLE = 'https://tgtet.aptonline.in/TGTET-In-Service-II/';
+const TGTET_CYCLE_DOCS = TGTET_CYCLE + 'Documents/';
+const TGTET_CYCLE_HOME = TGTET_CYCLE + 'UI/HomePage/HomePage.aspx';
+const TGTET_SYLLABUS_PAGE = TGTET_CYCLE + 'UI/HomePage/Syllabus.aspx';
 const TGTET_DSE = 'https://schooledu.telangana.gov.in';
 const TGTET_SOURCES = {
-  NOTIF: { title: 'Special TGTET-In-service Teachers-2026-II — Notification for Online Applications (Rc.No.444/Special-TGTET-In-service Teachers-2026-II/2026, Dt.01.10.2026)', url: TGTET_DOCS + 'NotificationTGTET-In-Serviceteachers2026-II.pdf', published: '2026-10-01' },
-  IB: { title: 'Teacher Eligibility Test (Special TGTET-In-service Teachers-2026-II) — Information Bulletin', url: TGTET_DOCS + 'InformationBulletinTGTET_In-ServiceTeachers2026-II.pdf', published: '2026-10-01' },
-  PRESS: { title: 'Special TGTET-In-service Teachers-2026-II — Press Note (Rc.No.444, Dt.01.10.2026)', url: TGTET_DOCS + 'Press_Note_Notification-Special_TGTET_Inservice_Teachers-2026-II.pdf', published: '2026-10-01' },
+  NOTIF: { title: 'Special TGTET-In-service Teachers-2026-II — Notification for Online Applications (Rc.No.444/Special-TGTET-In-service Teachers-2026-II/2026, Dt.01.10.2026)', url: TGTET_CYCLE_DOCS + 'NotificationTGTET-In-Serviceteachers2026-II.pdf', published: '2026-10-01' },
+  IB: { title: 'Teacher Eligibility Test (Special TGTET-In-service Teachers-2026-II) — Information Bulletin', url: TGTET_CYCLE_DOCS + 'InformationBulletinTGTET_In-ServiceTeachers2026-II.pdf', published: '2026-10-01' },
+  PRESS: { title: 'Special TGTET-In-service Teachers-2026-II — Press Note (Rc.No.444, Dt.01.10.2026)', url: TGTET_CYCLE_DOCS + 'Press_Note_Notification-Special_TGTET_Inservice_Teachers-2026-II.pdf', published: '2026-10-01' },
   SYL1: { title: 'Special TGTET- In-service Teachers -2026-II — Paper I Syllabus (Telugu medium file, served by the portal’s syllabus page)', url: TGTET_SYLLABUS_PAGE, published: '2026-10-01' },
   SYL2: { title: 'Special TGTET- In-service Teachers -2026-II — Paper II Syllabus (Telugu medium file, served by the portal’s syllabus page)', url: TGTET_SYLLABUS_PAGE, published: '2026-10-01' }
 } as const;
@@ -23761,7 +23851,7 @@ export const TG_TET_INSERVICE_2026_II_EXAM: Exam = {
   ],
   officialLinks: [
     { title: 'Department of School Education, Telangana', url: TGTET_DSE, note: 'The website the notification names for the bulletin, the fee, the application and the Hall Tickets. Its home page links to the TG TET portal.' },
-    { title: 'TG TET portal', url: TGTET_PORTAL, note: 'tgtet.aptonline.in — the notification, bulletin, press note, syllabus files, mock test and old results.' },
+    { title: 'TG TET portal — this cycle’s pages', url: TGTET_CYCLE_HOME, note: 'tgtet.aptonline.in/TGTET-In-Service-II — kept for this cycle after the portal’s home moved on to the next TG TET: the notification, bulletin, press note, syllabus files, the exam-centre list, and the initial keys and response sheet.' },
     { title: 'Notification — Rc.No.444, 01.10.2026 (PDF, scanned)', url: TGTET_SOURCES.NOTIF.url, note: 'Who may appear, papers, fee, pass marks, validity and the important dates.', provenance: tgP_notified },
     { title: 'Information Bulletin (PDF, scanned, 15 pages)', url: TGTET_SOURCES.IB.url, note: 'Structure and content of both papers, how to apply, the Hall Ticket, the CBT procedure.', provenance: tgP_mcq },
     { title: 'Press Note, 01.10.2026 (PDF, scanned)', url: TGTET_SOURCES.PRESS.url, note: 'The notice as issued to the press: who may appear, CBT 16.11.2026–21.11.2026, apply 07.10.2026–16.10.2026.',

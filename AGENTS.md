@@ -84,12 +84,12 @@ python tools/docs/build_guide.py --stale   # guide explanations out of date with
 
 | id | exam | authority |
 |---|---|---|
-| `exam-ssc-cgl-2026` | SSC CGL 2026 (2026-09-29) | Staff Selection Commission |
+| `exam-ssc-cgl-2026` | SSC CGL 2026 (2026-09-29; Tier-I held dates 2026-12-05) | Staff Selection Commission |
 | `exam-upsc-cse-2026` | UPSC Civil Services 2026 (2026-09-12; links re-pointed 2026-12-03) | Union Public Service Commission |
 | `exam-ibps-po-2026` | IBPS PO, CRP PO/MT-XVI (2026-12-04) | Institute of Banking Personnel Selection |
-| `exam-appsc-group1-2026` | APPSC Group-I, Notification 07/2026 (2026-10-07) | Andhra Pradesh PSC |
+| `exam-appsc-group1-2026` | APPSC Group-I, Notification 07/2026 (2026-10-07; extension 2026-12-05) | Andhra Pradesh PSC |
 | `exam-appsc-group2-2026` | APPSC Group-II, Notification 37/2026 (2026-12-04) | Andhra Pradesh PSC |
-| `exam-tgtet-inservice-2026-ii` | Special TG TET 2026-II, in-service teachers (2026-10-06) | School Education Dept, Telangana |
+| `exam-tgtet-inservice-2026-ii` | Special TG TET 2026-II, in-service teachers (2026-10-06; links re-pointed 2026-12-05) | School Education Dept, Telangana |
 | `exam-jee-main-2026` | JEE (Main) 2026 (2026-10-06) | National Testing Agency |
 | `exam-jee-main-2027` | JEE (Main) 2027 (2026-12-04) | National Testing Agency |
 

@@ -410,7 +410,11 @@ Four candidate-facing gaps on TGPSC, each fixed for every machine-read exam:
   78 syllabus topics plus a `syllabusTree` in the files' own layout, dates with ranges as printed (`displayWhen`;
   the last date carries no closing hour), a Hall Ticket event, a SCHEDULED result, a two-step practice form with
   eleven cited traps, the bulletin's exam-day rules, nine FAQs, and the portal's mock test (hosted on
-  g21.digialm.com, labelled so) as the library's one practice tool. No posts, vacancies, pay, age band or
+  g21.digialm.com, labelled so) as the library's one practice tool. **On 2026-12-05 the portal's root had moved on to
+  TGTET January 2027** (the three PDFs 404 at `/Documents/`; the root syllabus page serving the 2027 files); the
+  Department keeps this cycle's portal at `tgtet.aptonline.in/TGTET-In-Service-II/`, with the same three files (page
+  counts, 01.10.2026 metadata and the quoted pages re-read from their images) and the 2026-II syllabus files, so every
+  source was re-pointed there (`TGTET_CYCLE`). The mock test is still on the root's menu. No posts, vacancies, pay, age band or
   cut-offs: the pass marks (General/EWS 60%, BC 50%, SC/ST/Differently abled 40%) are its standard, and the
   self-assessment says it holds no cut-off rather than turning a percentage into one.
 - **`JEE_MAIN_2026_EXAM` was read on 2026-10-06** from the National Testing Agency's own documents, all linked
@@ -490,7 +494,8 @@ Four candidate-facing gaps on TGPSC, each fixed for every machine-read exam:
   pages, old papers and keys go to their sections, only study material, lessons and practice tools to the library.
   Learning entries: IBPS 37 (RBI, India Budget / Economic Survey, PIB, DFS, DICGC, NIOS lessons, NCERT maths on
   DIKSHA, NCFE, 8 coaching channels); APPSC Group-I 21 / Group-II 20 (AP budget volumes, the Constitution, the AP
-  Reorganisation Act from MHA, NIOS, ISRO, PRS's budget analysis, 8 Telugu coaching channels; each item filtered to the
+  Reorganisation Act (MHA's copy 404 from 2026-12-04; since 2026-12-05 the Gazette of India copy on the Government of
+  Telangana's e-Procurement portal — India Code answered 504 from the user's network), NIOS, ISRO, PRS's budget analysis, 8 Telugu coaching channels; each item filtered to the
   exam it serves); TG TET 34
   (T-SAT's own TG TET 2026 playlists per paper and subject — the Government of Telangana's channel — NIOS D.El.Ed,
   DIKSHA Telangana, 8 coaching channels); JEE 43 (NCERT Class 11–12 books on DIKSHA, SATHEE — Ministry of Education
@@ -512,7 +517,9 @@ Four candidate-facing gaps on TGPSC, each fixed for every machine-read exam:
   photo spec of 3.5 × 4.5 cm, all cited to one homepage provenance (`appscProvenance`, which Group-II still uses). The
   record: 166 vacancies (5 carried forward) in 13 posts with their age bands (18–44; DSP (Civil) 21–30; DSP
   (Communications) 18–30, which also needs a B.E./B.Tech. in ECE/ETE/Radio — a post `ruleGroup`) and pay scales;
-  applications 06–27/10/2026 11:59 PM, corrections for 7 days after at ₹100 each (a tentative date, since it is a
+  applications 06–27/10/2026 11:59 PM — **extended to 09.11.2026 by APPSC's web note of 27/10/2026** (read 2026-12-05 from the
+  portal's ATTENTION list; `corr-appsc1-extension`, the notice's 27/10 kept SUPERSEDED; the BC/EWS certificate window and
+  the correction window follow the closing date, so their texts name 09.11.2026), corrections for 7 days after at ₹100 each (a tentative date, since it is a
   rule); the Screening Test on 24/01/2027 and **no Mains date** ("announced later"); three stages — a Screening Test of
   two 120-mark papers that only shortlists (50 per vacancy), a descriptive Mains (Telugu and English qualifying at
   40/35/30%, Papers I–V 750 marks) and a 75-mark interview (825); age relaxations as printed (SC, ST, BC and EWS 5,
@@ -2417,7 +2424,9 @@ Remaining by design, not defects:
   `sscDocument()` at the top of the SSC block; `sscReplaced(newer, older)` links a later SSC
   statement to the one it replaced, so the Evidence panel shows both. The sources: the Notice of
   Examination (21.05.2026, 132 pp.), the re-opening notice (23.06.2026: close 25.06, fee 26.06,
-  correction 01-03.07.2026), the schedule notice (12.09.2026: Tier-I 30.09-30.10.2026), the city /
+  correction 01-03.07.2026), the schedule notice (12.09.2026: Tier-I 30.09-30.10.2026, superseded by the answer-key
+  write-up of 04.11.2026, "conducted ... from 30.09.2026 to 28.10.2026" — read 2026-12-05; SSC posted no rescheduling
+  notice, so the held dates are the record's Tier-I and the schedule stays as SUPERSEDED), the city /
   admission-certificate notice (21.09.2026: a release *rule*, 2/3 days before each candidate's own
   date, no date), the tentative vacancy list (24.09.2026: 10,731 in 59 rows, reconciled to its
   printed total), and the CGLE 2025 result write-up, its corrigendum (14.01.2026) and the FRTA

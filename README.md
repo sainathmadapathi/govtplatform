@@ -12,12 +12,12 @@ doesn't know something, it says so instead of guessing.
 
 | Exam | Authority | Read from its documents on |
 |---|---|---|
-| SSC CGL 2026 (`exam-ssc-cgl-2026`) | Staff Selection Commission | 2026-09-29 |
+| SSC CGL 2026 (`exam-ssc-cgl-2026`) | Staff Selection Commission | 2026-09-29 (Tier-I held dates 2026-12-05) |
 | UPSC Civil Services 2026 (`exam-upsc-cse-2026`) | Union Public Service Commission | 2026-09-12 (links re-pointed 2026-12-03) |
 | IBPS PO, CRP PO/MT-XVI (`exam-ibps-po-2026`) | Institute of Banking Personnel Selection | 2026-12-04 |
-| APPSC Group-I 2026 (`exam-appsc-group1-2026`) | Andhra Pradesh Public Service Commission | 2026-10-07 |
+| APPSC Group-I 2026 (`exam-appsc-group1-2026`) | Andhra Pradesh Public Service Commission | 2026-10-07 (extension 2026-12-05) |
 | APPSC Group-II 2026 (`exam-appsc-group2-2026`) | Andhra Pradesh Public Service Commission | 2026-12-04 |
-| Special TG TET 2026-II (`exam-tgtet-inservice-2026-ii`) | School Education Department, Telangana | 2026-10-06 |
+| Special TG TET 2026-II (`exam-tgtet-inservice-2026-ii`) | School Education Department, Telangana | 2026-10-06 (links re-pointed 2026-12-05) |
 | JEE (Main) 2026 (`exam-jee-main-2026`) | National Testing Agency | 2026-10-06 |
 | JEE (Main) 2027 (`exam-jee-main-2027`) | National Testing Agency | 2026-12-04 |
 
