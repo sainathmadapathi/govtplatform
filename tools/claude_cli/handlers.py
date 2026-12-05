@@ -14,7 +14,7 @@ and working directories are not inputs and cannot become inputs.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any, Callable, Optional
 
 from .context import (ExamStore, answer_verification, build_fact_sheet, citations, clean_text, syllabus_topics, validate_answer,

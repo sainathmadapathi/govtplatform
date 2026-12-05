@@ -30,7 +30,7 @@ from .schema import (AdmitCardNotice, AnswerEntry, AnswerKey, AnswerStatus, Exam
 from .secondary_fixture_site import (DOMAIN, EXAM, INJECTION, KEY_PAGE, OFFICIAL_NOTICE, PAPERS, PROFILE, RESULTS,
                                      SecondarySite)
 from .source_graph import SourceClass
-from .source_trust import DEFAULT_PROFILE_PATH, TrustRegistry, classify_source
+from .source_trust import TrustRegistry, classify_source
 
 TGPSC = 'Telangana Public Service Commission'
 

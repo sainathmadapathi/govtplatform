@@ -18,7 +18,7 @@ from __future__ import annotations
 import re
 
 from .merge import FieldDecision, FieldOutcome, MergeAction
-from .schema import SourceKind, Status, Syllabus, SyllabusNode
+from .schema import SourceKind, Syllabus, SyllabusNode
 
 #: Words too common in a syllabus to identify anything on their own.
 _GENERIC = frozenset({

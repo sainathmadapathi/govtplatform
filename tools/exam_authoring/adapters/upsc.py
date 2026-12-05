@@ -18,7 +18,6 @@ the disagreement as a corrigendum instead of picking a winner silently.
 from __future__ import annotations
 
 import re
-from urllib.parse import quote
 
 from .. import extract
 from ..record import ExamRecord, Field

@@ -14,7 +14,7 @@ import { readFileSync } from 'node:fs';
 import {
   applySyllabusRevisions, calendarDaysBetween, evaluatePostEligibility, examRegistryService, readStoredJson, storageService
 } from '../../src/services';
-import { ALL_EXAMS, SSC_CGL_EXAM, UPSC_CSE_EXAM } from '../../src/data';
+import { ALL_EXAMS, IBPS_PO_EXAM, SSC_CGL_EXAM, UPSC_CSE_EXAM } from '../../src/data';
 import type { CandidateNotification, Exam, MockAttemptRecord } from '../../src/types';
 
 let failures = 0;
@@ -232,6 +232,69 @@ const att = (over: Partial<MockAttemptRecord> = {}): MockAttemptRecord => ({
     allow();
     check('ticks: a refused tick is not shown as made', !tick['refused-topic']);
     check('ticks: a refused tick is not sent to the server', !calls.some(c => JSON.stringify(c.body || '').includes('refused-topic')));
+  }
+
+  // A corrupt store is set aside, never overwritten by the next save (F7). A corrupt report queue read as []
+  // and the next queued report replaced every report in it.
+  {
+    ls.clear();
+    respond = async () => { throw new Error('offline'); };
+    ls.setItem('govos_pending_reports', '[{broken');
+    const r = await quietAsync(() => storageService.submitReport({ entityType: 'EXAM', entityId: 'x', description: 'wrong date' }));
+    check('corrupt store: a queued report still queues', r.queued === true);
+    check('corrupt store: ...and the corrupt queue is kept aside, not lost', ls.getItem('govos_pending_reports__corrupt') === '[{broken');
+    ls.setItem('govos_candidate_profile', 'null');
+    check('corrupt store: a profile of the wrong shape reads as none', quiet(() => storageService.getProfile()) === null);
+    ls.setItem('govos_user_interactions', '{"not":"a list"}');
+    check('corrupt store: interactions of the wrong shape read as none', quiet(() => storageService.getUserInteractions()).length === 0);
+  }
+
+  // Exam and resource bookmarks are two lists. They shared one key, so each held the other's ids.
+  {
+    ls.clear();
+    ls.setItem('govos_bookmarked_resources', JSON.stringify(['exam-a-2026', 'res-one']));
+    check('bookmarks: exam ids in the old shared list are read as exam bookmarks', JSON.stringify(storageService.getBookmarkedExams()) === '["exam-a-2026"]');
+    check('bookmarks: ...and are not resources', JSON.stringify(storageService.getBookmarkedResourceIds()) === '["res-one"]');
+    storageService.toggleBookmarkExam('exam-b-2026');
+    check('bookmarks: an exam bookmark is saved under its own key', JSON.stringify(JSON.parse(ls.getItem('govos_bookmarked_exams'))) === '["exam-a-2026","exam-b-2026"]');
+    check('bookmarks: ...leaving the resource list as it was', JSON.stringify(storageService.getBookmarkedResourceIds()) === '["res-one"]');
+    calls.length = 0;
+    refuse('govos_bookmarked_resources');
+    const refusedRes = quiet(() => storageService.toggleResourceBookmark({ id: 'res-two', title: 't', type: 'PDF', url: 'u' }));
+    allow();
+    check('bookmarks: a refused resource bookmark is not shown as made', !refusedRes.includes('res-two'));
+    check('bookmarks: ...and not sent', !calls.some(c => c.url === '/api/sqlite/bookmarks'));
+  }
+
+  // The browser's bookmark list wins over the server's; the union brought back one removed offline (F9).
+  {
+    ls.clear();
+    ls.setItem('govos_bookmarked_resources', JSON.stringify(['res-one']));
+    calls.length = 0;
+    respond = (url, init) => url === '/api/sqlite/bookmarks' && !init?.method ? json({ resource_ids: ['res-one', 'res-removed-offline'] }) : json({});
+    const ids = await storageService.loadBookmarksFromSQLite();
+    check('bookmarks: one removed offline does not come back', JSON.stringify(ids) === '["res-one"]', JSON.stringify(ids));
+    check('bookmarks: ...and the server is told it was removed', calls.some(c => c.method === 'POST' && c.body?.resource_id === 'res-removed-offline' && c.body?.is_bookmarked === false));
+    ls.clear();
+    const adopted = await storageService.loadBookmarksFromSQLite();
+    check('bookmarks: a browser with no list adopts the server\'s', JSON.stringify(adopted) === '["res-one","res-removed-offline"]', JSON.stringify(adopted));
+    respond = async () => { throw new Error('offline'); };
+  }
+
+  // Practice history is capped per exam; one exam's attempts pushed another's out, and its server copy was cut
+  // off again on every load (F10).
+  {
+    ls.clear();
+    respond = async () => { throw new Error('offline'); };
+    for (let i = 0; i < 50; i++) storageService.saveMockAttempt(att({ id: `ssc-${i}` }));
+    respond = (url) => url.startsWith('/api/sqlite/mock-attempts')
+      ? json({ attempts: [{ id: 'ibps-server-only', exam_id: IBPS_PO_EXAM.id, score: 60, total_marks: 100 }] }) : json({});
+    const ibps = await storageService.loadMockAttemptsFromSQLite(IBPS_PO_EXAM.id);
+    check('attempts: another exam\'s server history survives 50 of this exam\'s', ibps.map(a => a.id).join() === 'ibps-server-only', ibps.map(a => a.id).join());
+    respond = async () => { throw new Error('offline'); };
+    storageService.saveMockAttempt(att({ id: 'ssc-50' }));
+    check('attempts: ...and a 51st attempt of this exam does not push it out', storageService.getMockAttempts(IBPS_PO_EXAM.id).length === 1
+      && storageService.getMockAttempts(SSC_CGL_EXAM.id).length === 50 && storageService.getMockAttempts(SSC_CGL_EXAM.id)[0].id === 'ssc-50');
   }
 
   // Every countdown is one calendar-day rule: a deadline on 11 Dec 23:59 is 7 days away all of 4 Dec.

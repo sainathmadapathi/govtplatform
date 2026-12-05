@@ -18,7 +18,6 @@ import json
 import logging
 import os
 import re
-import sys
 import tempfile
 import threading
 import time
@@ -32,9 +31,9 @@ from tools.claude_cli.gateway_fixtures import (OP, VALID_OUTPUTS, kill_pid, map_
                                                payload_for, pid_alive, read_log, read_pid_file, wait_until,
                                                write_scenario)
 from tools.claude_cli.prompts import TEMPLATES
-from tools.claude_cli.runner import ProcessOutcome, Runner, SubprocessRunner, build_child_env
+from tools.claude_cli.runner import Runner, SubprocessRunner
 from tools.claude_cli.schemas import InfraStatus, Operation
-from tools.claude_cli.testing import FAKE_CLI_SCRIPT, fake_cli_config
+from tools.claude_cli.testing import fake_cli_config
 
 VERIFY = OP.VERIFY_CLAIM
 SECRET_MARKERS = ('sk-ant-SECRET-VALUE', 'someone', '.claude', 'C:\\Users')

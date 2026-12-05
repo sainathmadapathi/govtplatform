@@ -16,7 +16,7 @@ Run: python -m tools.exam_builder.test_dates
 from __future__ import annotations
 
 from .compat import important_dates, legacy_date_type, notification_candidates
-from .dates import extract_milestones, read_dates, reconcile
+from .dates import extract_milestones, reconcile
 from .identity import ExamIdentity, IdentityVerdict, verify
 from .schema import (DatePrecision, MilestoneState, SourceDocument, SourceKind, Status)
 

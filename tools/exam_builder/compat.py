@@ -24,7 +24,7 @@ never badged as officially verified.
 from __future__ import annotations
 
 import re
-from typing import Any, Optional
+from typing import Optional
 
 from ..exam_authoring.record import Citation, Field as LegacyField, Status as LegacyStatus
 from .evidence import Evidence, EvidenceStatus
@@ -368,7 +368,7 @@ def important_dates(milestones, *, exam_id: str, timezone: str = 'IST') -> list[
       * a reading we are unsure of is marked tentative and its provenance is not badged
         official, so nothing uncertain is presented as the authority's final word.
     """
-    from .schema import DatePrecision, MilestoneState, Status as _Status
+    from .schema import DatePrecision, Status as _Status
 
     rows: list[dict] = []
     emitted: set[tuple[str, str]] = set()

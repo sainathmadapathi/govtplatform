@@ -13,10 +13,9 @@ it as unconfirmed rather than official.
 """
 from __future__ import annotations
 
-import json
 import re
 
-from .record import ExamRecord, Field, Status
+from .record import ExamRecord, Field
 
 
 def ts(value) -> str:

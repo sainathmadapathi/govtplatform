@@ -9,7 +9,6 @@ against the new source.
 """
 from __future__ import annotations
 
-import json
 import unittest
 
 from .verification.adapters import claim_from_revision

@@ -34,7 +34,7 @@ from enum import Enum
 from typing import Any, Callable, Optional
 
 from .audit import now_iso
-from .client import get_gateway, job_scope
+from .client import job_scope
 from .schemas import fingerprint
 from .security import hash_token, new_job_token, token_matches
 

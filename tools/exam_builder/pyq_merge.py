@@ -18,8 +18,7 @@ from __future__ import annotations
 import re
 
 from .merge import FieldDecision, FieldOutcome, MergeAction
-from .schema import (AnswerEntry, AnswerKey, AnswerKeyKind, AnswerStatus, OfficialQuestion,
-                     PaperIdentity, SourceStatus)
+from .schema import (AnswerEntry, AnswerKey, AnswerKeyKind, AnswerStatus, PaperIdentity)
 
 #: The order in which an authority's keys supersede one another.
 _KEY_ORDER = {AnswerKeyKind.PROVISIONAL: 0, AnswerKeyKind.UNSPECIFIED: 1,

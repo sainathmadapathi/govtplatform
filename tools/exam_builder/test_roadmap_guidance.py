@@ -8,12 +8,10 @@ an exam record.
 """
 from __future__ import annotations
 
-import json
 import unittest
 
 from tools.claude_cli.testing import FakeClaude
-from .verification.roadmap_guidance import (GUIDANCE_LABEL, RoadmapGuidance,
-                                            deterministic_sequence, generate)
+from .verification.roadmap_guidance import (GUIDANCE_LABEL, deterministic_sequence, generate)
 from .verification.schemas import InfraStatus
 
 # --- real topic content per exam (names from data.ts; ids are internal) -----------------

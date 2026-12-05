@@ -8,7 +8,6 @@ Run: python -m unittest tools.exam_builder.test_designation
 """
 from __future__ import annotations
 
-import json
 import unittest
 from dataclasses import replace
 from types import SimpleNamespace

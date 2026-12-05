@@ -15,12 +15,12 @@ import contextvars
 import re
 import time
 from dataclasses import dataclass, field as dc_field
-from typing import Any, Callable, Dict, List, Optional
+from typing import Callable, Optional
 from urllib.parse import urlparse
 
 from ..exam_authoring import extract as X
 from ..exam_authoring.record import Citation, ExamRecord, Field, Status as RecordStatus
-from ..exam_authoring.sources import FetchError, load_document, load_html, load_pdf, same_estate
+from ..exam_authoring.sources import FetchError, load_document, load_pdf, same_estate
 from . import admit_card as D_ADMIT
 from . import application as D_APPLICATION
 from . import compat as COMPAT
@@ -31,7 +31,7 @@ from . import pattern as D_PATTERN
 from . import pyq as D_PYQ
 from . import results as D_RESULTS
 from . import syllabus as D_SYLLABUS
-from .completeness import CompletenessState, ExamCompletenessReport, evaluate_completeness
+from .completeness import ExamCompletenessReport, evaluate_completeness
 from .contract import CONTRACT, Coverage, coverage_from
 from .discover import DiscoveredDoc, DocKind, Relevance, SourceSet, classify_kind, discover, exam_aliases
 from .gate import BuildState

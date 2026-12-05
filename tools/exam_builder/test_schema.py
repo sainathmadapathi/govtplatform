@@ -13,7 +13,7 @@ Run: python -m tools.exam_builder.test_schema
 from __future__ import annotations
 
 from ..exam_authoring.record import Citation, Field as LegacyField, Status as LegacyStatus
-from .compat import (describe_field_states, fact_from_field, field_from_fact, round_trips,
+from .compat import (describe_field_states, round_trips,
                      status_from_legacy, status_to_legacy, to_legacy_provenance,
                      verification_level_for)
 from .evidence import EvidenceStatus

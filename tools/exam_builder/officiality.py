@@ -23,7 +23,6 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field as dc_field
-from urllib.parse import urlparse
 
 from .evidence import Evidence, EvidenceStatus, normalise_ws
 from .sources_compat import safe_load_html
