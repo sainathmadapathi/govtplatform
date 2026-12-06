@@ -8,6 +8,20 @@ venv/
 node_modules/
 dist/
 archive/
+.pytest_cache/
+
+# SQLite side files of the live database (govos.db itself is tracked; .gitattributes keeps it out of archives)
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Local scratch output and logs
+scratch/
+*.log
+*.tmp
+
+# Claude Code worktrees (separate checkouts of this repository)
+.claude/worktrees/
 
 
 

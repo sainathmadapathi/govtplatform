@@ -35,8 +35,8 @@ This file is loaded into every session, so it holds only what must be true on ev
 ```bash
 npm run dev                         # Vite on :3000, proxies /api to :5000
 python app.py                       # API + built frontend on :5000
-npm run build                       # dist/index.html (runs export:authored and docs first)
-npx tsc --noEmit                    # type check — not part of build; must stay clean
+npm run build                       # tsc, then dist/index.html (runs export:authored and docs first)
+npx tsc --noEmit                    # type check — npm run build runs it first; must stay clean
 npm run check:frontend              # headless frontend checks
 python -m pytest tools test_*.py -q # backend suite; never starts the real Claude CLI
 npm run export:authored             # exam_data/authored_exams.json from src/data.ts

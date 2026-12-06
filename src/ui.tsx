@@ -14008,7 +14008,8 @@ export const PracticeApplicationSimulator: React.FC<PracticeApplicationSimulator
     signType: 'VALID_RUNNING_HAND',
     photoUpload: null,
     signUpload: null,
-    declarationAgreed: true
+    // The candidate ticks the declaration themselves; it was pre-ticked.
+    declarationAgreed: false
   };
 
   const [form, setForm] = useState<FormState>(initialFormState);
@@ -14364,17 +14365,22 @@ export const PracticeApplicationSimulator: React.FC<PracticeApplicationSimulator
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
               <span className="badge badge-demo" style={{ background: 'rgba(59, 130, 246, 0.2)', color: '#235ddd', border: '1px solid rgba(59, 130, 246, 0.4)' }}>
-                📝 REAL SSC APPLICATION SIMULATOR + FILE VERIFIER
+                📝 SSC APPLICATION PRACTICE SIMULATOR + FILE CHECKER
               </span>
               <span style={{ fontSize: '0.8rem', color: '#137638', fontWeight: 700 }}>
                 • Live File Analysis & Diagnostics
               </span>
             </div>
             <h3 style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>
-              Practice Mock Application & Document Verifier
+              SSC Practice Application & Document Checker
             </h3>
             <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', margin: '4px 0 0 0' }}>
               Upload your real photo & signature or test preset traps. Platform automatically inspects KB file sizes, aspect ratios, and numerical inputs.
+            </p>
+            <p role="note" style={{ color: 'var(--text-secondary)', fontSize: '0.82rem', margin: '6px 0 0 0' }}>
+              Practice only: nothing here is sent to SSC, and no real application is made or submitted — apply on SSC's own portal.
+              The file checks run in this browser against the limits SSC's notice states; passing them does not guarantee the
+              SSC portal will accept your files. The candidate details already filled in are illustrative sample data, not yours.
             </p>
           </div>
 
@@ -14432,7 +14438,7 @@ export const PracticeApplicationSimulator: React.FC<PracticeApplicationSimulator
                   1. Candidate's Personal Details
                 </h4>
                 <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                  Fields must strictly match your Class 10 (Matriculation) Certificate.
+                  Fields must strictly match your Class 10 (Matriculation) Certificate. The values filled in below are illustrative sample data; change them to practise.
                 </span>
               </div>
 

@@ -51,8 +51,8 @@ self-contained `dist/index.html` with no runtime CDN dependencies (Google Fonts 
 ```bash
 npm run dev                # Vite dev server on :3000, proxies /api -> :5000
 python app.py              # Flask API + static server on :5000 (override with PORT)
-npm run build              # -> dist/index.html, fully self-contained
-npx tsc --noEmit           # type check (NOT part of build — currently clean, keep it so)
+npm run build              # tsc --noEmit, then vite build -> dist/index.html, fully self-contained
+npx tsc --noEmit           # type check on its own (a type error now fails the build; keep it clean)
 npm run export:authored    # exam_data/authored_exams.json from src/data.ts (also runs before `npm run build`)
 npm run check:frontend     # headless checks of the Claude-facing frontend contract (assistant fallback, services fail soft)
 npm run docs               # regenerate docs/GovOS_Guide.html, the one-file project guide (also runs in prebuild)
@@ -2340,7 +2340,10 @@ Remaining by design, not defects:
     Labels say "not chosen yet" and point at section 01; the statistics slice appears when
     the chosen post actually needs statistics, read from the post, not from its id.
   - The application simulator records real elapsed time and a score of passed checks over
-    checks run; both were constants (120 seconds, 100 − 25 × mistakes).
+    checks run; both were constants (120 seconds, 100 − 25 × mistakes). It is labelled as SSC
+    application *practice* (it was "REAL SSC APPLICATION SIMULATOR"): nothing is sent to SSC, its file checks
+    do not guarantee the portal accepts a file, its pre-filled candidate is marked as sample data, and the
+    declaration is left for the candidate to tick (it was pre-ticked).
   - Counts inside answer text are placeholders (`{posts}`, `{resources}`, `{syllabus}`,
     `{exam}`) filled by `fillCounts()` from the register, so "25 verified links" cannot
     survive the library growing to 38.
