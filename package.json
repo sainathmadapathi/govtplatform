@@ -9,7 +9,7 @@
     "docs": "python tools/docs/build_guide.py",
     "export:authored": "node tools/export_authored_exams.mjs",
     "check:frontend": "node tools/frontend_checks/run.mjs",
-    "build": "vite build",
+    "build": "tsc --noEmit && vite build",
     "preview": "vite preview"
   },
   "dependencies": {

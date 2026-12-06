@@ -7,7 +7,6 @@ result declaration, routed through the deterministic + Claude gate, behaves corr
 """
 from __future__ import annotations
 
-import json
 import unittest
 
 from .verification.adapters import claim_from_result

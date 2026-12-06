@@ -213,6 +213,7 @@ import {
   calendarDaysBetween,
   reportsService,
   writeStored,
+  readStoredJson,
   type StudyPlanPrefs
 } from './services';
 
@@ -950,6 +951,23 @@ export const Header: React.FC<HeaderProps> = ({
   // The bar takes the colour of whatever sits under it, so it blends into each field instead of floating as a
   // white strip; on a dark field its own type turns light. Sampled on scroll (one read per frame) and on a view change.
   const barRef = useRef<HTMLElement>(null);
+  // Which way the nav has more to scroll to, so its edge fades only there. The fade used to sit on the right edge
+  // always: on a wide screen and at the end of the scroll it dimmed the last item and hinted at nothing.
+  const navRef = useRef<HTMLElement>(null);
+  const [navMore, setNavMore] = useState('');
+  useEffect(() => {
+    const el = navRef.current;
+    if (!el) return;
+    const read = () => {
+      const left = el.scrollLeft > 2;
+      const right = el.scrollLeft + el.clientWidth < el.scrollWidth - 2;
+      setNavMore([left ? 'left' : '', right ? 'right' : ''].filter(Boolean).join(' '));
+    };
+    read();
+    el.addEventListener('scroll', read, { passive: true });
+    window.addEventListener('resize', read);
+    return () => { el.removeEventListener('scroll', read); window.removeEventListener('resize', read); };
+  }, [activeTab]);
   const [surface, setSurface] = useState<{ rgb: string; dark: boolean }>({ rgb: '255, 250, 242', dark: false });
   useEffect(() => {
     let raf = 0;
@@ -1037,7 +1055,7 @@ export const Header: React.FC<HeaderProps> = ({
         </span>
       </div>
 
-      <nav style={{ display: 'flex', alignItems: 'center', gap: '6px', overflowX: 'auto', flexWrap: 'wrap' }}>
+      <nav ref={navRef} data-more={navMore} aria-label="Main" style={{ display: 'flex', alignItems: 'center', gap: '6px', overflowX: 'auto', flexWrap: 'wrap' }}>
         {activeTab === 'FINDER' ? (
           <button
             className="nav-link active-home-pill"
@@ -2558,6 +2576,8 @@ export const ExamFinder: React.FC<ExamFinderProps> = ({
     storageService.getBookmarkedExams()
   );
   const [showInteractionsModal, setShowInteractionsModal] = useState<boolean>(false);
+  const interactionsDialogRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(interactionsDialogRef, showInteractionsModal);
   const refreshRecommendations = () => {
     setRecommendations(storageService.getPersonalizedRecommendations(exams));
     setInteractions(storageService.getUserInteractions());
@@ -2789,6 +2809,13 @@ export const ExamFinder: React.FC<ExamFinderProps> = ({
           </div>
         </div>
 
+        {/* With nothing done yet there is nothing to rank by; it used to show every card as "0% activity match". */}
+        {recommendations.length > 0 && !recommendations.slice(0, 3).some(r => r.fromActivity) && (
+          <div role="status" style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginBottom: '14px' }}>
+            Nothing to rank by yet: search, open, track or bookmark an exam and this shortlist will follow what you do.
+          </div>
+        )}
+
         {/* Recommendation Cards Grid */}
         <div className="grid-3">
           {recommendations.slice(0, 3).map((rec) => {
@@ -2835,7 +2862,7 @@ export const ExamFinder: React.FC<ExamFinderProps> = ({
                       }}
                     >
                       <Sparkles size={12} />
-                      {matchPercent}% activity match
+                      {rec.fromActivity ? `${matchPercent}% activity match` : 'No activity yet'}
                     </span>
 
                     <span
@@ -2961,6 +2988,7 @@ export const ExamFinder: React.FC<ExamFinderProps> = ({
           onClick={() => setShowInteractionsModal(false)}
         >
           <div
+            ref={interactionsDialogRef} role="dialog" aria-modal="true" aria-label="Activity log" tabIndex={-1}
             className="glass-card"
             style={{
               maxWidth: '720px',
@@ -3369,7 +3397,6 @@ export const EligibilityCalculator: React.FC<EligibilityCalculatorProps> = ({
     branch: '',
     percentage: 0,
     category: 'GENERAL',
-    gender: 'Male',
     domicileState: '',
     nationality: 'INDIAN',
   });
@@ -6989,6 +7016,8 @@ export const AdminVerificationPanel: React.FC<AdminVerificationPanelProps> = ({ 
   const [syllabusRevisions, setSyllabusRevisions] = useState<SyllabusRevision[]>([]);
   const [revisionBusy, setRevisionBusy] = useState<boolean>(false);
   const [revisionError, setRevisionError] = useState<string | null>(null);
+  /** The revisions read failed: not "none applied". */
+  const [revisionsUnread, setRevisionsUnread] = useState(false);
   const emptyRevisionForm = {
     kind: 'AMEND' as SyllabusRevision['kind'],
     topicId: syllabusExam.syllabus[0]?.id || '',
@@ -7012,18 +7041,22 @@ export const AdminVerificationPanel: React.FC<AdminVerificationPanelProps> = ({ 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [syllabusExam.id]);
 
-  const loadSyllabusMeta = async () => {
-    const [watch, revisions] = await Promise.all([
-      syllabusLiveService.watch(syllabusExam.id, syllabusVerifiedOn),
-      syllabusLiveService.revisions(syllabusExam.id)
-    ]);
-    setSyllabusWatch(watch);
-    setSyllabusRevisions(revisions);
-  };
+  // A failed read is said to have failed (it used to read as "None" applied), and a read for an exam the picker has
+  // since left is dropped instead of showing that exam's revisions under the new one.
   useEffect(() => {
-    if (activeTab === 'CORRIGENDUM') loadSyllabusMeta();
+    if (activeTab !== 'CORRIGENDUM') return;
+    let cancelled = false;
+    Promise.all([
+      syllabusLiveService.watch(syllabusExam.id, syllabusVerifiedOn),
+      syllabusLiveService.revisionsOrNull(syllabusExam.id)
+    ]).then(([watch, revisions]) => {
+      if (cancelled) return;
+      setSyllabusWatch(watch);
+      setSyllabusRevisions(revisions || []);
+      setRevisionsUnread(revisions === null);
+    });
+    return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    // (syllabusExam.id included so switching exam re-reads its board and revisions)
   }, [activeTab, syllabusExam.id]);
 
   /** Record one verifier decision about the syllabus, citing the notice it came from. */
@@ -7067,8 +7100,11 @@ export const AdminVerificationPanel: React.FC<AdminVerificationPanelProps> = ({ 
   };
 
   const undoSyllabusRevision = async (id: string) => {
+    setRevisionError(null);
     if (await syllabusLiveService.retireRevision(id)) {
       setSyllabusRevisions(prev => prev.filter(r => r.id !== id));
+    } else {
+      setRevisionError('Not undone: the GovOS server did not confirm it, so the revision is still applied for candidates.');
     }
   };
 
@@ -7097,6 +7133,8 @@ export const AdminVerificationPanel: React.FC<AdminVerificationPanelProps> = ({ 
   const [openExtractId, setOpenExtractId] = useState<number | null>(null);
   const [libraryAdditions, setLibraryAdditions] = useState<ResourceAddition[]>([]);
   const [addingId, setAddingId] = useState<number | null>(null);
+  /** A review action the server did not confirm (promote, add to library, approve a fact). They used to fail silently. */
+  const [researchActionError, setResearchActionError] = useState<string | null>(null);
 
   /** Publish a promoted finding to the candidate-facing library, at runtime, labelled as verifier-approved. */
   const addFindingToLibrary = async (f: ResearchFinding) => {
@@ -7116,6 +7154,7 @@ export const AdminVerificationPanel: React.FC<AdminVerificationPanelProps> = ({ 
         : undefined
     });
     if (added) setLibraryAdditions(prev => [added, ...prev]);
+    setResearchActionError(added ? null : `"${f.title}" was not added to the Resource Library: the GovOS server did not confirm it.`);
     setAddingId(null);
   };
 
@@ -7246,6 +7285,7 @@ export const AdminVerificationPanel: React.FC<AdminVerificationPanelProps> = ({ 
 
   const setFindingStatus = async (id: number, status: ResearchFinding['reviewStatus']) => {
     const ok = await researchService.setFindingStatus(id, status);
+    setResearchActionError(ok ? null : 'That review was not saved: the GovOS server did not confirm it, so the finding is unchanged.');
     if (!ok) return;
     const patch = (list: ResearchFinding[]) => list.map(f => (f.id === id ? { ...f, reviewStatus: status } : f));
     setResearchRun(prev => (prev ? { ...prev, results: patch(prev.results) } : prev));
@@ -7264,6 +7304,7 @@ export const AdminVerificationPanel: React.FC<AdminVerificationPanelProps> = ({ 
 
   const setFactStatus = async (id: number, status: ResearchFactStatus) => {
     const ok = await researchService.setFactStatus(id, status);
+    setResearchActionError(ok ? null : `The fact was not marked ${status}: the GovOS server did not confirm it.`);
     if (!ok) return;
     setResearchFacts(prev => prev.map(f => (f.id === id
       ? { ...f, status, reviewedAt: new Date().toISOString() } : f)));
@@ -7728,7 +7769,9 @@ export const AdminVerificationPanel: React.FC<AdminVerificationPanelProps> = ({ 
               <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '8px' }}>
                 Active revisions ({syllabusRevisions.length})
               </div>
-              {syllabusRevisions.length === 0 ? (
+              {revisionsUnread ? (
+                <div role="status" style={{ fontSize: '0.84rem', color: '#af5109' }}>The revisions could not be read just now (the GovOS server did not answer). This is not "none applied": open this tab again to retry.</div>
+              ) : syllabusRevisions.length === 0 ? (
                 <div style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>None. Candidates see the register's syllabus exactly as verified on {syllabusVerifiedOn}.</div>
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -7938,6 +7981,12 @@ export const AdminVerificationPanel: React.FC<AdminVerificationPanelProps> = ({ 
                   <AlertTriangle size={15} /> {researchError.error}
                 </div>
               )
+          )}
+
+          {researchActionError && (
+            <div role="alert" style={{ padding: '12px 16px', borderRadius: 'var(--radius-md)', background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.35)', fontSize: '0.84rem', color: '#b71f1f', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <AlertTriangle size={15} /> {researchActionError}
+            </div>
           )}
 
           <ClaudeJobsPanel jobs={claudeJobs} onRefresh={refreshJobs} onCancel={cancelClaudeJob} onRetry={retryClaudeJob} />
@@ -8227,6 +8276,53 @@ interface NotificationCenterModalProps {
   onNotificationAction: (notif: CandidateNotification) => void;
 }
 
+// ---- Dialog focus --------------------------------------------------------------------------------------------
+
+/** Open dialogs, innermost last: only the top one keeps Tab inside itself. */
+const openDialogs: HTMLElement[] = [];
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), iframe, [tabindex]:not([tabindex="-1"])';
+
+/**
+ * While `open`, focus moves into the dialog at `ref`, Tab and Shift+Tab cycle inside it, and on closing focus
+ * goes back to what had it before. Dialogs used to leave focus on the page behind them, so a keyboard user tabbed
+ * through hidden content and lost their place when the dialog closed. The element needs tabIndex={-1}.
+ */
+export function useDialogFocus(ref: React.RefObject<HTMLElement>, open: boolean = true): void {
+  useEffect(() => {
+    if (!open) return;
+    const el = ref.current;
+    if (!el) return;
+    const before = document.activeElement as HTMLElement | null;
+    openDialogs.push(el);
+    const focusables = () => Array.from(el.querySelectorAll<HTMLElement>(FOCUSABLE))
+      .filter(n => n.getClientRects().length > 0);
+    if (!el.contains(document.activeElement)) (focusables()[0] || el).focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Tab' || openDialogs[openDialogs.length - 1] !== el) return;
+      const list = focusables();
+      if (list.length === 0) { e.preventDefault(); el.focus(); return; }
+      const first = list[0];
+      const last = list[list.length - 1];
+      const inside = el.contains(document.activeElement);
+      if (e.shiftKey && (!inside || document.activeElement === first || document.activeElement === el)) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && (!inside || document.activeElement === last)) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      const i = openDialogs.lastIndexOf(el);
+      if (i >= 0) openDialogs.splice(i, 1);
+      if (before && before.isConnected) before.focus();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+}
+
 export const NotificationCenterModal: React.FC<NotificationCenterModalProps> = ({
   isOpen,
   onClose,
@@ -8237,6 +8333,8 @@ export const NotificationCenterModal: React.FC<NotificationCenterModalProps> = (
   onNotificationAction
 }) => {
   const [filterTab, setFilterTab] = useState<'ALL' | 'UNREAD' | 'URGENT'>('ALL');
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(dialogRef, isOpen);
 
   if (!isOpen) return null;
 
@@ -8289,6 +8387,7 @@ export const NotificationCenterModal: React.FC<NotificationCenterModalProps> = (
       onClick={onClose}
     >
       <div 
+        ref={dialogRef} role="dialog" aria-modal="true" aria-label="Candidate notifications" tabIndex={-1}
         style={{
           width: '100%',
           maxWidth: '560px',
@@ -8631,6 +8730,8 @@ export const NotificationPreferencesModal: React.FC<NotificationPreferencesModal
     setSaveSuccessMsg('');
     setSaveError('');
   }, [isOpen]);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(dialogRef, isOpen);
 
   if (!isOpen) return null;
 
@@ -8692,6 +8793,7 @@ export const NotificationPreferencesModal: React.FC<NotificationPreferencesModal
       onClick={onClose}
     >
       <div 
+        ref={dialogRef} role="dialog" aria-modal="true" aria-label="Notification and reminder preferences" tabIndex={-1}
         className="glass-card"
         style={{
           width: '100%',
@@ -8988,6 +9090,8 @@ export const ResourceReaderModal: React.FC<ResourceReaderModalProps> = ({
   resource,
   onClose
 }) => {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(dialogRef, !!resource);
   if (!resource) return null;
 
   const isPdf = isPdfResource(resource);
@@ -9018,6 +9122,7 @@ export const ResourceReaderModal: React.FC<ResourceReaderModalProps> = ({
       padding: '20px'
     }}>
       <div 
+        ref={dialogRef} role="dialog" aria-modal="true" aria-label={`Reader: ${resource.title}`} tabIndex={-1}
         className="glass-card"
         style={{
           width: '100%',
@@ -13903,7 +14008,8 @@ export const PracticeApplicationSimulator: React.FC<PracticeApplicationSimulator
     signType: 'VALID_RUNNING_HAND',
     photoUpload: null,
     signUpload: null,
-    declarationAgreed: true
+    // The candidate ticks the declaration themselves; it was pre-ticked.
+    declarationAgreed: false
   };
 
   const [form, setForm] = useState<FormState>(initialFormState);
@@ -14259,17 +14365,22 @@ export const PracticeApplicationSimulator: React.FC<PracticeApplicationSimulator
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
               <span className="badge badge-demo" style={{ background: 'rgba(59, 130, 246, 0.2)', color: '#235ddd', border: '1px solid rgba(59, 130, 246, 0.4)' }}>
-                📝 REAL SSC APPLICATION SIMULATOR + FILE VERIFIER
+                📝 SSC APPLICATION PRACTICE SIMULATOR + FILE CHECKER
               </span>
               <span style={{ fontSize: '0.8rem', color: '#137638', fontWeight: 700 }}>
                 • Live File Analysis & Diagnostics
               </span>
             </div>
             <h3 style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>
-              Practice Mock Application & Document Verifier
+              SSC Practice Application & Document Checker
             </h3>
             <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', margin: '4px 0 0 0' }}>
               Upload your real photo & signature or test preset traps. Platform automatically inspects KB file sizes, aspect ratios, and numerical inputs.
+            </p>
+            <p role="note" style={{ color: 'var(--text-secondary)', fontSize: '0.82rem', margin: '6px 0 0 0' }}>
+              Practice only: nothing here is sent to SSC, and no real application is made or submitted — apply on SSC's own portal.
+              The file checks run in this browser against the limits SSC's notice states; passing them does not guarantee the
+              SSC portal will accept your files. The candidate details already filled in are illustrative sample data, not yours.
             </p>
           </div>
 
@@ -14327,7 +14438,7 @@ export const PracticeApplicationSimulator: React.FC<PracticeApplicationSimulator
                   1. Candidate's Personal Details
                 </h4>
                 <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                  Fields must strictly match your Class 10 (Matriculation) Certificate.
+                  Fields must strictly match your Class 10 (Matriculation) Certificate. The values filled in below are illustrative sample data; change them to practise.
                 </span>
               </div>
 
@@ -16552,15 +16663,9 @@ interface ExamDayChecklistSectionProps {
 
 /** One exam's exam-day ticks, under that exam's own key. */
 export const examChecklistKey = (examId: string) => `govos_checklist_${examId}`;
-export const readExamChecklist = (key: string): Record<string, boolean> => {
-  try {
-    const saved = localStorage.getItem(key);
-    if (saved) return JSON.parse(saved);
-  } catch (e) {
-    console.warn('Checklist localstorage read error:', e);
-  }
-  return {};
-};
+/** A corrupt or wrong-shaped value (`"null"` used to be read as the tick map and then indexed) is set aside, not used. */
+export const readExamChecklist = (key: string): Record<string, boolean> =>
+  readStoredJson<Record<string, boolean>>(key, v => !!v && typeof v === 'object' && !Array.isArray(v), {});
 const writeExamChecklist = (key: string, ids: Record<string, boolean>) => {
   writeStored(key, JSON.stringify(ids));   // a refused save is announced by the shell
 };
@@ -21581,6 +21686,8 @@ const SyllabusTreeMap: React.FC<{
   const [pan, setPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [dragging, setDragging] = useState<boolean>(false);
   const [fullScreen, setFullScreen] = useState<boolean>(false);
+  const fullScreenRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(fullScreenRef, fullScreen);
   const dragRef = useRef<{ x: number; y: number; px: number; py: number } | null>(null);
   // Every pointer currently down on the canvas: one is a drag, two are a pinch.
   const pointersRef = useRef<Map<number, { x: number; y: number }>>(new Map());
@@ -22108,7 +22215,7 @@ const SyllabusTreeMap: React.FC<{
         // or the card collapses to the height of its own header.
         style={{ padding: 'clamp(12px, 3vw, 32px)', display: 'flex', alignItems: 'stretch', justifyContent: 'center' }}
       >
-        <div style={{ flex: 1, minWidth: 0, maxWidth: '1500px', display: 'flex', flexDirection: 'column' }}>{card}</div>
+        <div ref={fullScreenRef} role="dialog" aria-modal="true" aria-label="Syllabus map, full screen" tabIndex={-1} style={{ flex: 1, minWidth: 0, maxWidth: '1500px', display: 'flex', flexDirection: 'column' }}>{card}</div>
       </div>,
       document.body
     );

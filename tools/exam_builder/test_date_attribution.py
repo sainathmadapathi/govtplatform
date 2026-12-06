@@ -11,10 +11,8 @@ Run: python -m unittest tools.exam_builder.test_date_attribution
 """
 from __future__ import annotations
 
-import json
 import unittest
 
-from ..exam_authoring.record import Status
 from .attribution import check_dates
 from .test_attribution import FakeProvider, published, read
 

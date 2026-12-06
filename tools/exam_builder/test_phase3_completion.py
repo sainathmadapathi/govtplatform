@@ -35,14 +35,13 @@ from . import publish as P
 from .completeness import CompletenessState, evaluate_completeness
 from .discover import DiscoveredDoc, DocKind
 from .gate import BuildState, GateDecision, evaluate as gate_evaluate
-from .materialize import (EngineState, ExamRegistry, RegistryRejected, RUNTIME_EXAM_REQUIRED,
-                          build_exam, materialize_exam, validate_runtime_exam)
+from .materialize import (EngineState, ExamRegistry, RegistryRejected, build_exam, materialize_exam, validate_runtime_exam)
 from .overlay import ExamFactOverlay, OverlayKind, apply_overlays_to_exam_dict
 from .resolve import Authority, ResolvedExam
 from . import test_phase2_acquisition as F
 from .test_materialize import _passing_build, _passing_record, patch_build, stsb
 from ..exam_authoring import extract as X
-from ..exam_authoring.record import Citation, ExamRecord, Field, Status
+from ..exam_authoring.record import Field, Status
 from ..exam_authoring.sources import Document
 
 DATA_TS = os.path.join('src', 'data.ts')

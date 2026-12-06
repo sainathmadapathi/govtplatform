@@ -51,7 +51,7 @@ from ..exam_authoring.sources import estate_of, same_estate
 from .authority_discovery import exam_words_for, extract_links
 from .claims import ClaimResolution, Resolution, SourceClaim, reconcile
 from .discover import DocKind, Relevance, gate
-from .evidence import EvidenceStatus, normalise_ws
+from .evidence import EvidenceStatus
 from .pyq import identity_from_text
 from .resource_roles import classify_link
 from .source_graph import SourceClass, normalize_url, now_iso

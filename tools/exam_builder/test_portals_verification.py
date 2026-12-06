@@ -12,7 +12,6 @@ infrastructure, never NOT_PUBLISHED, and a discovered-but-unsupported URL is nev
 """
 from __future__ import annotations
 
-import json
 import unittest
 
 from .verification.adapters import claim_from_portal, portal_officiality, resource_officiality

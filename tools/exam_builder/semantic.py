@@ -23,7 +23,7 @@ No specification below names an authority, and none may.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field as dc_field
+from dataclasses import dataclass
 from typing import Callable, Iterable
 
 from .evidence import Evidence, Extracted, normalise_ws, verified_or_none

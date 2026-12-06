@@ -35,7 +35,7 @@ from .schema import Fact, SourceEvidence, Status
 from .source_graph import (DiscoveryLimits, DiscoveryRun, EdgeKind, NodeStatus, NodeType, SearchState, SourceClass,
                            SourceGraph, SourceGraphStore, coverage_report, normalize_url, role_by_claude,
                            role_search_state, CLAUDE_ROLE_REASON)
-from .source_trust import DEFAULT_PROFILE_PATH, SourceTrustProfile, TrustRegistry, classify_source
+from .source_trust import DEFAULT_PROFILE_PATH, TrustRegistry, classify_source
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GROUP_I = dict(exam_id='exam-epsc-group-i-2026', title='Group-I Services', authority_name=AUTHORITY,

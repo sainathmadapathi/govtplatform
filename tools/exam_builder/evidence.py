@@ -12,7 +12,6 @@ span; it does not trust the extractor's own report of where it looked.
 from __future__ import annotations
 
 import hashlib
-import re
 from dataclasses import dataclass, field as dc_field
 from enum import Enum
 

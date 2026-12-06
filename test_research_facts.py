@@ -5,7 +5,6 @@ stored them) and reachability is stubbed, so the rules are exercised determinist
 last group proves the existing pipeline (findings review, promote gate, resource_additions) is
 untouched by this layer.
 """
-import json
 import os
 import tempfile
 import unittest

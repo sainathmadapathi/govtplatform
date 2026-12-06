@@ -8,7 +8,6 @@ another exam's or cycle's clause can never verify it.
 """
 from __future__ import annotations
 
-import json
 import unittest
 
 from .verification.adapters import claim_from_faq

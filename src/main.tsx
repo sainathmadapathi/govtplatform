@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useState, useRef } from 'react';
 import ReactDOM from 'react-dom/client';
 import {
+  AlertTriangle,
   CheckCircle2,
   Flag,
   X
@@ -36,6 +37,7 @@ import {
   AIAssistant,
   assistantDestination,
   notificationDestination,
+  useDialogFocus,
   GovOSTab,
   EligibilityCalculator,
   ExamCalendar,
@@ -206,6 +208,10 @@ export const App: React.FC = () => {
   // Modals state
   const [provenanceModalData, setProvenanceModalData] = useState<DataProvenance | null>(null);
   const [reportModalData, setReportModalData] = useState<{ open: boolean; entityType: string; entityId: string } | null>(null);
+  const evidenceDialogRef = useRef<HTMLDivElement>(null);
+  const reportDialogRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(evidenceDialogRef, !!provenanceModalData);
+  useDialogFocus(reportDialogRef, !!reportModalData);
   const [reportSubmitted, setReportSubmitted] = useState<boolean>(false);
   const reportSendingRef = useRef<boolean>(false);
   const [reportDelivered, setReportDelivered] = useState<boolean>(true);
@@ -508,7 +514,7 @@ export const App: React.FC = () => {
       {/* Evidence: one panel for every cited fact on every exam */}
       {provenanceModalData && (
         <div className="modal-overlay" onClick={() => setProvenanceModalData(null)}>
-          <div className="modal-content animate-fade-in" role="dialog" aria-modal="true" aria-label="Evidence" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '640px' }}>
+          <div ref={evidenceDialogRef} tabIndex={-1} className="modal-content animate-fade-in" role="dialog" aria-modal="true" aria-label="Evidence" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '640px' }}>
             <EvidencePanel provenance={provenanceModalData} onClose={() => setProvenanceModalData(null)} />
           </div>
         </div>
@@ -517,7 +523,7 @@ export const App: React.FC = () => {
       {/* User Report Incorrect Information Modal */}
       {reportModalData && (
         <div className="modal-overlay" onClick={() => { if (!reportDescription.trim()) setReportModalData(null); /* a started report survives a stray click; Cancel or Escape discards it */ }}>
-          <div className="modal-content animate-fade-in" role="dialog" aria-modal="true" aria-label="Report incorrect information" onClick={(e) => e.stopPropagation()}>
+          <div ref={reportDialogRef} tabIndex={-1} className="modal-content animate-fade-in" role="dialog" aria-modal="true" aria-label="Report incorrect information" onClick={(e) => e.stopPropagation()}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <Flag size={24} color="var(--rose)" />
@@ -573,7 +579,9 @@ export const App: React.FC = () => {
               </div>
             ) : (
               <div style={{ padding: '24px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px' }}>
-                <CheckCircle2 size={48} color={reportDelivered ? 'var(--emerald)' : 'var(--amber)'} />
+                {reportDelivered || reportQueued
+                  ? <CheckCircle2 size={48} color={reportDelivered ? 'var(--emerald)' : 'var(--amber)'} />
+                  : <AlertTriangle size={48} color="#b71f1f" />}
                 <h4 style={{ fontSize: '1.2rem', fontWeight: 800 }}>
                   {reportDelivered ? 'Report Submitted to Admin Queue' : reportQueued ? 'Report Saved — Will Sync Shortly' : 'Report Not Sent'}
                 </h4>

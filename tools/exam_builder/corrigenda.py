@@ -13,12 +13,12 @@ Three rules run through this module:
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
-from typing import Any, List, Optional, Tuple
+from dataclasses import dataclass
+from typing import Any, Optional
 
-from .evidence import Evidence, EvidenceStatus, normalise_ws
-from .overlay import ExamFactOverlay, ExamOverlayScope, OverlayKind
-from .schema import Fact, Scope, ScopeKind, ScopeRef, SourceDocument, SourceEvidence, Status
+from .evidence import Evidence, EvidenceStatus
+from .overlay import ExamFactOverlay, OverlayKind
+from .schema import SourceDocument, Status
 
 #: Phrases indicating a modification or correction
 _CORRIGENDA_CUES = re.compile(

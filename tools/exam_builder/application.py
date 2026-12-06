@@ -30,7 +30,7 @@ from .evidence import Evidence, EvidenceStatus, normalise_ws
 from .schema import (ApplicationField, ApplicationProcess, ApplicationStage, Fact, FeeRule,
                      RequiredDocument, Scope, ScopeKind, ScopeRef, SourceDocument,
                      SourceEvidence, Status)
-from .stages import Structure, discover_stages, procedure_regions
+from .stages import Structure, discover_stages
 
 # ============================================================== what to look for
 #: A sentence that asks the candidate to supply something. The verb is the cue; the label is

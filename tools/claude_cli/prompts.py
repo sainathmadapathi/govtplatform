@@ -21,7 +21,7 @@ from dataclasses import dataclass
 from typing import Callable
 
 from .schemas import (ATTRIBUTION_ROLES, DATE_ROLES, EXTRACTABLE_FIELDS, NAVIGATION_TARGETS,
-                      DISCOVERY_KINDS, SOURCE_ROLES, Operation)
+                      SOURCE_ROLES, Operation)
 
 #: Appended to every system prompt.
 DATA_RULES = (

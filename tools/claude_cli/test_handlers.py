@@ -27,7 +27,6 @@ from unittest import mock
 
 from . import discovery
 from .client import job_scope
-from .discovery import FetchResult
 from .exam_fixtures import A_ID, B_ID, C_ID, ExamTestCase, NoNetwork, make_hooks, run_job
 from .handlers import (AppHooks, LABEL_GENERATED, build_exam_job, default_specs, discover_sources, extract_fields,
                        generate_practice, norm_answer, norm_build, norm_discover, norm_extract, norm_practice,

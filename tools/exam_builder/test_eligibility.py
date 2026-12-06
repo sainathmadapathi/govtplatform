@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from .eligibility import (extract_age_rules, extract_eligibility, extract_qualifications,
                           extract_relaxations, extract_requirements, extract_vacancies)
-from .identity import ExamIdentity, IdentityVerdict, verify
+from .identity import ExamIdentity, verify
 from .schema import ScopeKind, SourceDocument, SourceKind, Status
 
 _FAILURES: list[str] = []

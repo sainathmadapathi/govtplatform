@@ -18,7 +18,7 @@ a stale mirror must not overturn an earlier authoritative read.
 from __future__ import annotations
 
 from .merge import MergeAction
-from .schema import ResultDeclaration, ResultKind, ResultLifecycle, Status
+from .schema import ResultDeclaration, ResultLifecycle, Status
 
 
 class ResultDecision:

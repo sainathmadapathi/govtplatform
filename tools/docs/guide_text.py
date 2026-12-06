@@ -438,9 +438,11 @@ than "saved".
 The server copy is never allowed to quietly overwrite what you chose in the browser. A test attempt can
 be added to, but never erased by a later half-empty save.""",
      """[[storageService]] writes keys such as `govos_tracked_exams`, `govos_candidate_profile`,
-`govos_mock_attempts` (capped at 50), `govos_completed_syllabus_topics` and `govos_roadmap_goals` (all listed in
+`govos_mock_attempts` (50 per exam, [[capAttemptsPerExam]]), `govos_bookmarked_exams` (apart from
+`govos_bookmarked_resources`), `govos_completed_syllabus_topics` and `govos_roadmap_goals` (all listed in
 chapter 10), then calls `/api/sqlite/*`. Server rules: `_merge_attempt` (present values only; an id under
-another exam returns 409), `_upsert_profile` (only the fields sent), and the browser's tracked list stands.
+another exam returns 409), `_upsert_profile` (only the fields sent), and the browser's tracked and bookmarked
+lists stand (the server's is adopted only by a browser with none).
 `readStoredJson` keeps unreadable JSON aside as `<key>__corrupt`. `syncAllToSQLite` is single-flight. See
 Figure 5 and {{doc:Persistence: nothing the candidate saved is silently lost}}."""),
 

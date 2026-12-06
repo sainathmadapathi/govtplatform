@@ -9,7 +9,6 @@ stays isolated by exam and cycle.
 """
 from __future__ import annotations
 
-import json
 import unittest
 
 from .verification.adapters import claim_from_cutoff

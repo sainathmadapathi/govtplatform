@@ -9,7 +9,6 @@ from __future__ import annotations
 import json
 import os
 import re
-import sqlite3
 import unittest
 
 from .context import (ExamStore, FactSheet, MAX_FACT_CHARS, MAX_QUESTION_CHARS, build_fact_sheet, citations,
@@ -18,7 +17,7 @@ from .exam_fixtures import (A_ID, A_NOTICE_URL, A_PORTAL, B_ID, B_NOTICE_URL, B_
                             clone, exam_a, exam_b, exam_empty, make_hooks, run_job)
 from .prompts import TEMPLATES
 from .schemas import NAVIGATION_TARGETS, InfraStatus, Operation
-from .testing import FakeClaude, ForbiddenClaude, envelope
+from .testing import FakeClaude, ForbiddenClaude
 
 
 def fact_id(sheet: FactSheet, label: str) -> str:

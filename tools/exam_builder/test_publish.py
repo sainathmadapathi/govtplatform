@@ -14,7 +14,7 @@ import io
 import os
 import tempfile
 
-from .publish import (IsolationViolation, PublishReport, assert_only_this_exam_changed,
+from .publish import (IsolationViolation, assert_only_this_exam_changed,
                       fingerprint, slice_exams, stage)
 
 _FAILURES: list[str] = []

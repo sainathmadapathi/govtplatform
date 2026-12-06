@@ -16,8 +16,6 @@ import unittest
 
 from . import orchestrate as O
 from . import publish as P
-from . import render as R
-from .gate import BuildState
 from .test_orchestrate import _build, _rec, _temp_register, patch_build
 from ..exam_authoring.emit import render_exam
 from ..exam_authoring.record import Citation, ExamRecord, Field, Status

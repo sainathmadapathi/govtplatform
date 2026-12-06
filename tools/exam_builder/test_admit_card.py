@@ -14,7 +14,6 @@ from .admit_card import (classify_label, classify_url, describe, may_supply_admi
 from .admit_card_merge import identity_key, merge_admit_card_events, same_event
 from .compat import admit_card_events
 from .identity import ExamIdentity
-from .merge import MergeAction
 from .schema import (AdmitCardNotice, AdmitCardNoticeKind, Fact, Scope, ScopeKind, ScopeRef,
                      SourceDocument, SourceKind, SourceOutcome, Status)
 

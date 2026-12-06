@@ -12,12 +12,12 @@ doesn't know something, it says so instead of guessing.
 
 | Exam | Authority | Read from its documents on |
 |---|---|---|
-| SSC CGL 2026 (`exam-ssc-cgl-2026`) | Staff Selection Commission | 2026-09-29 |
+| SSC CGL 2026 (`exam-ssc-cgl-2026`) | Staff Selection Commission | 2026-09-29 (Tier-I held dates 2026-12-05) |
 | UPSC Civil Services 2026 (`exam-upsc-cse-2026`) | Union Public Service Commission | 2026-09-12 (links re-pointed 2026-12-03) |
 | IBPS PO, CRP PO/MT-XVI (`exam-ibps-po-2026`) | Institute of Banking Personnel Selection | 2026-12-04 |
-| APPSC Group-I 2026 (`exam-appsc-group1-2026`) | Andhra Pradesh Public Service Commission | 2026-10-07 |
+| APPSC Group-I 2026 (`exam-appsc-group1-2026`) | Andhra Pradesh Public Service Commission | 2026-10-07 (extension 2026-12-05) |
 | APPSC Group-II 2026 (`exam-appsc-group2-2026`) | Andhra Pradesh Public Service Commission | 2026-12-04 |
-| Special TG TET 2026-II (`exam-tgtet-inservice-2026-ii`) | School Education Department, Telangana | 2026-10-06 |
+| Special TG TET 2026-II (`exam-tgtet-inservice-2026-ii`) | School Education Department, Telangana | 2026-10-06 (links re-pointed 2026-12-05) |
 | JEE (Main) 2026 (`exam-jee-main-2026`) | National Testing Agency | 2026-10-06 |
 | JEE (Main) 2027 (`exam-jee-main-2027`) | National Testing Agency | 2026-12-04 |
 
@@ -30,16 +30,29 @@ You need Python 3.12+ and Node.js 20+.
 
 ```bash
 pip install -r requirements.txt     # Flask; the OCR libraries are optional
-npm install
+npm ci                              # exact versions from package-lock.json, built for this machine's OS
 
 # development: two servers
 python app.py                       # API on http://localhost:5000
 npm run dev                         # app on http://localhost:3000 (proxies /api to :5000)
 
 # production: one server
-npm run build                       # builds dist/index.html, one self-contained file
+npm run build                       # type-checks, then builds dist/index.html, one self-contained file
 python app.py                       # serves the app and the API on :5000 (PORT to change)
 ```
+
+`node_modules` holds binaries for the OS it was installed on (esbuild, Rollup), so never copy it between machines:
+run `npm ci` on each one.
+
+To share the source, make the archive from git rather than zipping the folder:
+
+```bash
+git archive --format=zip --output govos-source.zip HEAD
+```
+
+It holds only tracked files, so `.env`, `node_modules`, `dist`, `.exam_cache`, `.exam_staging`, Python and pytest
+caches, scratch logs and `.claude/worktrees` stay out, and `.gitattributes` leaves out `govos.db` (the live
+database, with candidate data). Zipping the folder by hand includes all of them.
 
 While `app.py` runs, an hourly background loop refreshes SSC's and UPSC's notice boards, YouTube channel uploads
 and link health. Nothing refreshes while it is stopped.
@@ -51,7 +64,7 @@ holds no API keys.
 ## Checks
 
 ```bash
-npx tsc --noEmit                    # type check (the build does not type-check)
+npx tsc --noEmit                    # type check on its own (npm run build runs it first too)
 npm run check:frontend              # headless checks of the frontend's rules
 python -m pytest tools test_*.py -q # backend suite (never calls the real Claude CLI)
 ```
